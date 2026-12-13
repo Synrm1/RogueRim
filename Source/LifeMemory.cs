@@ -1,0 +1,202 @@
+using System.Collections.Generic;
+using System.Linq;
+using RimWorld;
+using UnityEngine;
+using Verse;
+
+namespace RimRogue
+{
+    // Only character data belongs here. A Thing, faction, map or relationship
+    // from the previous game would carry references to a discarded world.
+    public sealed class LifeMemory : IExposable
+    {
+        public Name name;
+        private Gender gender;
+        private long age, chronologicalAge;
+        private DevelopmentalStage stage;
+        private BackstoryDef childhood, adulthood;
+        private BodyTypeDef body;
+        private HeadTypeDef head;
+        private HairDef hair;
+        private BeardDef beard;
+        private Color hairColor, skinColor;
+        private XenotypeDef xenotype;
+        private string xenotypeName;
+        private List<GeneDef> endogenes, xenogenes;
+        private List<RememberedSkill> skills;
+        private List<RememberedTrait> traits;
+
+        public LifeMemory() { }
+
+        public LifeMemory(Pawn p)
+        {
+            name = p.Name;
+            gender = p.gender;
+            age = p.ageTracker.AgeBiologicalTicks;
+            chronologicalAge = p.ageTracker.AgeChronologicalTicks;
+            stage = p.DevelopmentalStage;
+            childhood = p.story.Childhood;
+            adulthood = p.story.Adulthood;
+            head = p.story.headType;
+            body = p.story.bodyType;
+            hair = p.story.hairDef;
+            beard = p.style?.beardDef;
+            hairColor = p.story.HairColor;
+            skinColor = p.story.SkinColorBase;
+            if (p.genes != null)
+            {
+                xenotype = p.genes.Xenotype;
+                xenotypeName = p.genes.xenotypeName;
+                endogenes = p.genes.Endogenes.Select(g => g.def).ToList();
+                xenogenes = p.genes.Xenogenes.Select(g => g.def).ToList();
+            }
+            skills = p.skills.skills.Select(s => new RememberedSkill(s)).ToList();
+            traits = p.story.traits.allTraits.Select(t => new RememberedTrait(t)).ToList();
+        }
+
+        internal Passion BasePassion(SkillDef skill) => skills.First(s => s.Def == skill).Passion;
+        internal IEnumerable<SkillDef> Skills => skills.Where(s => s.Def != null).Select(s => s.Def);
+        internal void RemoveImprint(SkillDef skill, Passion prior)
+        {
+            var record = skills.FirstOrDefault(s => s.Def == skill);
+            if (record != null && (int)record.Passion == (int)prior + 1) record.Passion = prior;
+        }
+
+        public Pawn CreateSuccessor()
+        {
+            var request = StartingPawnUtility.GetGenerationRequest(0);
+            request.FixedGender = gender;
+            request.ExcludeBiologicalAgeRange = null;
+            request.BiologicalAgeRange = null;
+            request.FixedBiologicalAge = age / (float)GenDate.TicksPerYear;
+            request.FixedChronologicalAge = chronologicalAge / (float)GenDate.TicksPerYear;
+            request.AllowedDevelopmentalStages = stage;
+            request.ForceGenerateNewPawn = true;
+            request.ForcedXenotype = xenotype;
+            StartingPawnUtility.SetGenerationRequest(0, request);
+            var p = StartingPawnUtility.RandomizeInPlace(Find.GameInitData.startingAndOptionalPawns[0]);
+            p.Name = name;
+            p.ageTracker.AgeBiologicalTicks = age;
+            p.ageTracker.AgeChronologicalTicks = chronologicalAge;
+            p.story.Childhood = childhood;
+            p.story.Adulthood = adulthood;
+
+            if (xenotype != null && p.genes != null)
+            {
+                foreach (var gene in p.genes.GenesListForReading.ToList())
+                    p.genes.RemoveGene(gene);
+                p.genes.SetXenotypeDirect(xenotype);
+                p.genes.xenotypeName = xenotypeName;
+                foreach (var gene in endogenes.Where(g => g != null)) p.genes.AddGene(gene, false);
+                foreach (var gene in xenogenes.Where(g => g != null)) p.genes.AddGene(gene, true);
+            }
+            foreach (var trait in p.story.traits.allTraits.ToList()) p.story.traits.RemoveTrait(trait);
+            foreach (var memory in traits) memory.Apply(p);
+            p.Notify_DisabledWorkTypesChanged();
+            foreach (var memory in skills) memory.Apply(p);
+
+            p.story.bodyType = body;
+            p.story.headType = head;
+            p.story.hairDef = hair;
+            p.story.HairColor = hairColor;
+            p.story.SkinColorBase = skinColor;
+            if (p.style != null && beard != null) p.style.beardDef = beard;
+            p.apparel.DestroyAll();
+            p.equipment.DestroyAllEquipment();
+            p.inventory.innerContainer.ClearAndDestroyContents();
+            Find.GameInitData.startingPossessions[p] = new List<ThingDefCount>();
+            return p;
+        }
+
+        public void ExposeData()
+        {
+            Scribe_Deep.Look(ref name, "name");
+            Scribe_Values.Look(ref gender, "gender");
+            Scribe_Values.Look(ref age, "age");
+            Scribe_Values.Look(ref chronologicalAge, "chronologicalAge");
+            Scribe_Values.Look(ref stage, "stage");
+            Scribe_Defs.Look(ref childhood, "childhood");
+            Scribe_Defs.Look(ref adulthood, "adulthood");
+            Scribe_Defs.Look(ref body, "body");
+            Scribe_Defs.Look(ref head, "head");
+            Scribe_Defs.Look(ref hair, "hair");
+            Scribe_Defs.Look(ref beard, "beard");
+            Scribe_Values.Look(ref hairColor, "hairColor");
+            Scribe_Values.Look(ref skinColor, "skinColor");
+            Scribe_Defs.Look(ref xenotype, "xenotype");
+            Scribe_Values.Look(ref xenotypeName, "xenotypeName");
+            Scribe_Collections.Look(ref endogenes, "endogenes", LookMode.Def);
+            Scribe_Collections.Look(ref xenogenes, "xenogenes", LookMode.Def);
+            Scribe_Collections.Look(ref skills, "skills", LookMode.Deep);
+            Scribe_Collections.Look(ref traits, "traits", LookMode.Deep);
+        }
+    }
+
+    public sealed class RememberedSkill : IExposable
+    {
+        private SkillDef def;
+        private int level;
+        private Passion passion;
+        private float xp;
+        public SkillDef Def => def;
+        public Passion Passion { get => passion; set => passion = value; }
+        public RememberedSkill() { }
+        public RememberedSkill(SkillRecord s)
+        {
+            def = s.def;
+            level = s.levelInt; // Raw level excludes gene aptitude and disabled-work masking.
+            passion = s.passion;
+            xp = s.xpSinceLastLevel;
+        }
+        public void Apply(Pawn p)
+        {
+            if (def == null) return;
+            var s = p.skills.GetSkill(def);
+            s.Level = level;
+            s.passion = passion;
+            s.xpSinceLastLevel = xp;
+            s.xpSinceMidnight = 0;
+        }
+        public void ExposeData()
+        {
+            Scribe_Defs.Look(ref def, "def");
+            Scribe_Values.Look(ref level, "level");
+            Scribe_Values.Look(ref passion, "passion");
+            Scribe_Values.Look(ref xp, "xp");
+        }
+    }
+
+    public sealed class RememberedTrait : IExposable
+    {
+        private TraitDef def;
+        private int degree;
+        private bool forced;
+        private GeneDef gene;
+        public RememberedTrait() { }
+        public RememberedTrait(Trait t)
+        {
+            def = t.def;
+            degree = t.Degree;
+            forced = t.ScenForced;
+            gene = t.sourceGene?.def;
+        }
+        public void Apply(Pawn p)
+        {
+            if (def == null) return;
+            var trait = new Trait(def, degree, forced);
+            if (gene != null) trait.sourceGene = p.genes?.GetGene(gene);
+            p.story.traits.GainTrait(trait, true);
+        }
+        public void ExposeData()
+        {
+            Scribe_Defs.Look(ref def, "def");
+            Scribe_Values.Look(ref degree, "degree");
+            Scribe_Values.Look(ref forced, "forced");
+            Scribe_Defs.Look(ref gene, "gene");
+        }
+    }
+}
+
+
+
+

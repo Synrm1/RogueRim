@@ -1,0 +1,32 @@
+<Defs>
+  <ScenPartDef>
+    <defName>RimRogue_Rebirth</defName>
+    <label>rebirth</label>
+    <category>Fixed</category>
+    <scenPartClass>RimRogue.RebirthPart</scenPartClass>
+    <canBeRandomlyAdded>false</canBeRandomlyAdded>
+    <canBePlayerAddedRemoved>false</canBePlayerAddedRemoved>
+  </ScenPartDef>
+  <ScenarioDef ParentName="ScenarioBase">
+    <defName>RimRogue</defName>
+    <label>Rim Rogue</label>
+    <description>You remember dying. You remember how to build a fire. Above you, the stars are unfamiliar.\n\nChoose one protagonist. Each death ends their stay on this planet. Begin the next life alone on a new world, carrying your skills, passions and traits.</description>
+    <scenario>
+      <summary>A lone colonist starts again on a fresh planet after every death.</summary>
+      <parts>
+        <li Class="ScenPart_ConfigPage_ConfigureStartingPawns">
+          <def>ConfigPage_ConfigureStartingPawns</def>
+          <pawnCount>1</pawnCount>
+          <pawnChoiceCount>3</pawnChoiceCount>
+        </li>
+        <li Class="ScenPart_PlayerPawnsArriveMethod">
+          <def>PlayerPawnsArriveMethod</def>
+          <method>Standing</method>
+        </li>
+        <li Class="ScenPart_Naked"><def>Naked</def><context>PlayerStarter</context></li>
+        <li Class="ScenPart_NoPossessions"><def>NoPossessions</def></li>
+        <li Class="RimRogue.RebirthPart"><def>RimRogue_Rebirth</def></li>
+      </parts>
+    </scenario>
+  </ScenarioDef>
+</Defs>
