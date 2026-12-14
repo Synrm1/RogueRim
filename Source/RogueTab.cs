@@ -16,6 +16,7 @@ namespace RimRogue
     {
         private readonly ShopCart cart = new ShopCart();
         private List<ThingDef> catalog, filtered;
+        private ShopFilters itemFilters, geneFilters;
         private ThingDef selected, stuff;
         private QualityCategory quality;
         private Vector2 listScroll, cartScroll, objectiveScroll;
@@ -31,6 +32,8 @@ namespace RimRogue
             owner = Current.Game.GetComponent<RogueRun>();
             catalog = DefDatabase<ThingDef>.AllDefsListForReading.Where(ShopCart.Listed)
                 .OrderBy(d => d.label, StringComparer.CurrentCultureIgnoreCase).ToList();
+            itemFilters = new ShopFilters(catalog, false);
+            geneFilters = null;
             Filter();
             selected = null;
             feedback = "";
@@ -49,8 +52,8 @@ namespace RimRogue
         private void Filter()
         {
             string query = search.Trim();
-            filtered = catalog.Where(d => d.label.IndexOf(query, StringComparison.CurrentCultureIgnoreCase) >= 0 ||
-                d.defName.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+            filtered = catalog.Where(d => itemFilters.Matches(d,(decimal)d.BaseMarketValue) && (d.label.IndexOf(query, StringComparison.CurrentCultureIgnoreCase) >= 0 ||
+                d.defName.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)).ToList();
             listScroll = Vector2.zero;
         }
 
@@ -58,9 +61,10 @@ namespace RimRogue
         {
             float left = (float)Math.Floor(w * .46f), right = left + 16, width = w - right;
             string term = Widgets.TextField(new Rect(0, 0, left, 30), search);
-            if (term != search) { search = term; Filter(); }
+            bool changed = itemFilters.Draw(new Rect(0, 36, left, 30), owner.RP * 10m - cart.Silver);
+            if (changed || term != search) { search = term; Filter(); }
             if (search == "") Widgets.Label(new Rect(7, 3, left - 14, 25), "Search items…");
-            var view = new Rect(0, 39, left, h - 42);
+            var view = new Rect(0, 73, left, h - 76);
             Rect inside = new Rect(0, 0, left - 18, Math.Max(view.height, filtered.Count * 31));
             Widgets.BeginScrollView(view, ref listScroll, inside);
             int first = Math.Max(0, (int)(listScroll.y / 31));

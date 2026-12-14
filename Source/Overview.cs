@@ -53,45 +53,42 @@ namespace RimRogue
             if (compact) Widgets.EndScrollView(); else GUI.EndGroup();
         }
 
+        private Vector2 skillScroll;
         private void DrawOverview(Rect r)
         {
-            float split = r.width * .48f;
-            Widgets.DrawBoxSolid(new Rect(0, 0, split - 6, r.height), RogueUI.Panel);
-            RogueUI.Label(new Rect(16, 12, split - 40, 27), "Protagonist", RogueUI.Cyan, GameFont.Medium);
             var hero = owner.Hero;
-            if (hero != null)
+            if (hero == null) return;
+            Widgets.DrawBoxSolid(new Rect(0,0,r.width,54),RogueUI.Panel);
+            RogueUI.Label(new Rect(14,0,90,54),"Traits",RogueUI.Cyan,GameFont.Medium);
+            string traits=string.Join(", ",hero.story.traits.allTraits.Select(t=>t.LabelCap));
+            var traitRect=new Rect(106,0,r.width-120,54);
+            RogueUI.Label(traitRect,traits.Length==0 ? "No traits" : traits.Truncate(traitRect.width),RogueUI.Muted);
+            if (traits.Length>0) TooltipHandler.TipRegion(traitRect,traits);
+
+            RogueUI.Label(new Rect(12,62,r.width-24,34),"Skills",RogueUI.Cyan,GameFont.Medium);
+            var skills=hero.skills.skills.Where(s=>!s.TotallyDisabled).OrderByDescending(s=>s.Level).ToList();
+            int rows=Math.Max(1,(skills.Count+1)/2);
+            var view=new Rect(0,102,r.width,r.height-102);
+            float rowHeight=Mathf.Clamp(view.height / rows,40f,58f);
+            bool overflow=rows*rowHeight>view.height;
+            var inside=new Rect(0,0,r.width-(overflow?18:0),Math.Max(view.height,rows*rowHeight));
+            float column=(inside.width-12)/2;
+            Widgets.BeginScrollView(view,ref skillScroll,inside);
+            for(int i=0;i<skills.Count;i++)
             {
-                var traits = string.Join(", ", hero.story.traits.allTraits.Select(t => t.LabelCap));
-                var traitRect = new Rect(16, 47, split - 44, 42);
-                RogueUI.Label(traitRect, traits.Truncate(traitRect.width), RogueUI.Muted);
-                TooltipHandler.TipRegion(traitRect, traits);
-                int i = 0;
-                foreach (var skill in hero.skills.skills.Where(s => !s.TotallyDisabled).OrderByDescending(s => s.Level).Take((int)((r.height - 106) / 39)))
-                {
-                    float y = 102 + i++ * 39;
-                    RogueUI.Label(new Rect(16, y, split - 85, 26), skill.def.LabelCap, Color.white);
-                    RogueUI.Label(new Rect(split - 70, y, 40, 26), skill.Level.ToString(), RogueUI.Gold, GameFont.Small, TextAnchor.MiddleRight);
-                    RogueUI.PassionIcon(new Rect(split - 83, y + 3, 20, 20), skill.passion);
-                    Widgets.DrawBoxSolid(new Rect(16, y + 28, split - 46, 3), RogueUI.Surface);
-                    Widgets.DrawBoxSolid(new Rect(16, y + 28, (split - 46) * skill.Level / 20f, 3), RogueUI.Cyan);
-                }
+                var skill=skills[i];
+                float x=(i/rows)*(column+12), y=i%rows*rowHeight;
+                var row=new Rect(x,y,column,rowHeight-4);
+                Widgets.DrawBoxSolid(row,RogueUI.Panel);
+                RogueUI.Label(new Rect(x+12,y,column-92,row.height-6),skill.def.LabelCap,Color.white);
+                RogueUI.PassionIcon(new Rect(row.xMax-67,row.center.y-13,20,20),skill.passion);
+                RogueUI.Label(new Rect(row.xMax-48,y,35,row.height-6),skill.Level.ToString(),RogueUI.Gold,GameFont.Small,TextAnchor.MiddleRight);
+                var bar=new Rect(x+12,row.yMax-7,column-24,3);
+                Widgets.DrawBoxSolid(bar,RogueUI.Surface);
+                bar.width*=Mathf.Clamp01(skill.Level/20f);
+                Widgets.DrawBoxSolid(bar,RogueUI.Cyan);
             }
-            float x = split + 8, width = r.width - x;
-            DrawYear(new Rect(x, 0, width, 66));
-            DrawKills(new Rect(x, 74, width, 66));
-            if (RogueUI.Button(new Rect(x, 149, width, 35), "View quests")) Select(Section.Quests);
-            RogueUI.Label(new Rect(x, 205, width, 32), "Run purchases", RogueUI.Cyan, GameFont.Medium);
-            if (RogueUI.Button(new Rect(x, 246, width, 36), "Items   /   10 silver per RP")) Select(Section.Items);
-            if (RogueUI.Button(new Rect(x, 289, width, 36), "Events   /   From 50 RP")) Select(Section.Events);
-            if (ModsConfig.BiotechActive && r.height >= 370 && RogueUI.Button(new Rect(x, 332, width, 36), "Xenogenes   /   This life only")) Select(Section.Xenogenes);
-        }
-
-        private void DrawYear(Rect r) => RogueUI.Objective(r, "Survive one year", owner.Days + " / 60 days", "+30 RP", owner.Days / 60f);
-
-        private void DrawKills(Rect r)
-        {
-            string progress = owner.Cooldown > 0 ? "Ready in " + Math.Ceiling(owner.Cooldown / (double)RimWorld.GenDate.TicksPerDay) + " days" : owner.Kills + " / 10 pawns";
-            RogueUI.Objective(r, "Defeat ten pawns", progress, "+5 RP", owner.Kills / 10f);
+            Widgets.EndScrollView();
         }
     }
 }

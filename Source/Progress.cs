@@ -7,41 +7,71 @@ using Verse;
 
 namespace RimRogue
 {
+    internal enum QuestGroup { Survival, Combat, Production, Crafting, Colony, World }
+
     internal class Goal
     {
+        public readonly QuestGroup group;
         public readonly string key, title, task;
         public readonly int target, reward, days;
-        public Goal(string key, string title, string task, int target, int reward, int days)
-        { this.key = key; this.title = title; this.task = task; this.target = target; this.reward = reward; this.days = days; }
+        public Goal(QuestGroup group, string key, string title, string task, int target, int reward, int days)
+        { this.group = group; this.key = key; this.title = title; this.task = task; this.target = target; this.reward = reward; this.days = days; }
 
         internal static readonly Goal[] All = {
-            new Goal("year","Another orbit","Survive 60 days",60,30,0),
-            new Goal("kills","Bloodied","Kill 10 pawns",10,5,30),
-            new Goal("stand","Back on your feet","Recover from being downed",1,3,15),
-            new Goal("KillsMechanoids","Scrap heap","Destroy 10 mechanoids",10,15,30),
-            new Goal("bugs","Exterminator","Kill 20 insects",20,10,30),
-            new Goal("PlantsHarvested","Bumper crop","Harvest 500 plants",500,5,15),
-            new Goal("MealsCooked","Kitchen shift","Cook 100 meals",100,5,15),
-            new Goal("ThingsConstructed","Brick by brick","Build 100 structures",100,5,15),
-            new Goal("CellsMined","Into the mountain","Mine 250 tiles",250,5,15),
-            new Goal("TimesTendedOther","Steady hands","Tend 25 injuries or illnesses",25,5,15),
-            new Goal("research","Breakthrough","Finish 5 research projects",5,10,30),
-            new Goal("Excellent","Fine workmanship","Create 5 excellent items",5,10,30),
-            new Goal("Masterwork","Master artisan","Create a masterwork",1,15,30),
-            new Goal("Legendary","One for the ages","Create a legendary item",1,50,60),
-            new Goal("PrisonersRecruited","Second chances","Recruit 3 prisoners",3,10,30),
-            new Goal("rescue","Good neighbors","Rescue 5 downed outsiders",5,10,30),
-            new Goal("sell","Open for business","Sell goods worth 5,000 silver",5000,10,30),
-            new Goal("AnimalsTamed","Animal whisperer","Tame 10 animals",10,5,30),
-            new Goal("child","New generation","Have a child",1,20,60),
-            new Goal("travel","Long haul","Travel 100 world tiles",100,10,30),
-            new Goal("visit","Diplomatic circuit","Visit 3 foreign settlements",3,10,30),
-            new Goal("encounter","Off the beaten path","Complete 3 world encounters",3,15,30),
-            new Goal("five","Putting down roots","Survive 5 years in one life",300,100,-1),
-            new Goal("ally","Common ground","Form an alliance",1,15,0),
-            new Goal("population","A thriving colony","Reach 10 colonists",10,25,-1)
+            new Goal(QuestGroup.Survival, "year","Another orbit","Survive 60 days",60,30,0),
+            new Goal(QuestGroup.Combat, "kills","Bloodied","Kill 10 pawns",10,5,30),
+            new Goal(QuestGroup.Survival, "stand","Back on your feet","Recover from being downed",1,3,15),
+            new Goal(QuestGroup.Combat, "KillsMechanoids","Scrap heap","Destroy 10 mechanoids",10,15,30),
+            new Goal(QuestGroup.Combat, "bugs","Exterminator","Kill 20 insects",20,10,30),
+            new Goal(QuestGroup.Production, "PlantsHarvested","Bumper crop","Harvest 500 plants",500,5,15),
+            new Goal(QuestGroup.Production, "MealsCooked","Kitchen shift","Cook 100 meals",100,5,15),
+            new Goal(QuestGroup.Production, "ThingsConstructed","Brick by brick","Build 100 structures",100,5,15),
+            new Goal(QuestGroup.Production, "CellsMined","Into the mountain","Mine 250 tiles",250,5,15),
+            new Goal(QuestGroup.Survival, "TimesTendedOther","Steady hands","Tend 25 injuries or illnesses",25,5,15),
+            new Goal(QuestGroup.Colony, "research","Breakthrough","Finish 5 research projects",5,10,30),
+            new Goal(QuestGroup.Crafting, "Excellent","Fine workmanship","Create 5 excellent items",5,10,30),
+            new Goal(QuestGroup.Crafting, "Masterwork","Master artisan","Create a masterwork",1,15,30),
+            new Goal(QuestGroup.Crafting, "Legendary","One for the ages","Create a legendary item",1,50,60),
+            new Goal(QuestGroup.Colony, "PrisonersRecruited","Second chances","Recruit 3 prisoners",3,10,30),
+            new Goal(QuestGroup.Colony, "rescue","Good neighbors","Rescue 5 downed outsiders",5,10,30),
+            new Goal(QuestGroup.World, "sell","Open for business","Sell goods worth 5,000 silver",5000,10,30),
+            new Goal(QuestGroup.Production, "AnimalsTamed","Animal whisperer","Tame 10 animals",10,5,30),
+            new Goal(QuestGroup.Colony, "child","New generation","Have a child",1,20,60),
+            new Goal(QuestGroup.World, "travel","Long haul","Travel 100 world tiles",100,10,30),
+            new Goal(QuestGroup.World, "visit","Diplomatic circuit","Visit 3 foreign settlements",3,10,30),
+            new Goal(QuestGroup.World, "encounter","Off the beaten path","Complete 3 world encounters",3,15,30),
+            new Goal(QuestGroup.Survival, "five","Putting down roots","Survive 5 years in one life",300,100,-1),
+            new Goal(QuestGroup.World, "ally","Common ground","Form an alliance",1,15,0),
+            new Goal(QuestGroup.Colony, "population","A thriving colony","Reach 10 colonists",10,25,-1)
         };
         internal static readonly Dictionary<string,Goal> Index = All.ToDictionary(g => g.key);
+    }
+
+    internal sealed class StoryGoal
+    {
+        internal readonly string name, objective;
+        internal readonly int reward;
+        internal readonly bool endsLife;
+        private StoryGoal(string name,string objective,int reward,bool endsLife=true)
+        { this.name=name; this.objective=objective; this.reward=reward; this.endsLife=endsLife; }
+
+        internal static readonly StoryGoal[] All = {
+            new StoryGoal("Void awakening","Complete the Void awakening quest.",500,false),
+            new StoryGoal("Ship launch","Launch a ship with colonists aboard.",1000),
+            new StoryGoal("Royal ascent","Leave the planet with the Imperial court.",1500),
+            new StoryGoal("Archonexus","Activate the Archonexus core.",2000)
+        };
+        internal bool Enabled => name=="Void awakening" ? ModsConfig.AnomalyActive :
+            name=="Royal ascent" ? ModsConfig.RoyaltyActive : name!="Archonexus" || ModsConfig.IdeologyActive;
+
+        internal string Unlock(RogueRun owner)
+        {
+            if(name=="Void awakening") return owner.VoidShop ? "Anomaly shop unlocked" : "Unlocks the Anomaly shop";
+            if(name=="Royal ascent") return owner.RoyalShop ? "Psylink shop unlocked" : "Unlocks the psylink shop";
+            if(ModsConfig.BiotechActive && (name=="Archonexus" || !ModsConfig.IdeologyActive))
+                return owner.Archogenes ? "Archogenes unlocked" : "Unlocks archogenes";
+            return "";
+        }
     }
 
     public sealed partial class Wallet
@@ -206,19 +236,17 @@ namespace RimRogue
         internal void Story(string ending)
         {
             if (wallet == null || memory != null) return;
-            int amount;
-            switch (ending)
-            {
-                case "Void awakening": amount = 500; wallet.anomaly = true; break;
-                case "Ship launch": amount = 1000; if (!ModsConfig.IdeologyActive) wallet.archo = true; break;
-                case "Royal ascent": amount = 1500; wallet.royalty = true; break;
-                case "Archonexus": amount = 2000; wallet.archo = true; break;
-                default: return;
-            }
+            var story=StoryGoal.All.FirstOrDefault(s=>s.name==ending);
+            if(story==null) return;
+            // Unlocks persist. Each distinct completion still pays its full reward.
+            if(ending=="Void awakening") wallet.anomaly=true;
+            if(ending=="Royal ascent") wallet.royalty=true;
+            if(ending=="Archonexus" || (ending=="Ship launch" && !ModsConfig.IdeologyActive)) wallet.archo=true;
+            int amount=story.reward;
             wallet.mp += amount;
             earnedMP += amount;
             Messages.Message(ending + " · +" + amount + " MP.",MessageTypeDefOf.PositiveEvent,false);
-            if (ending == "Void awakening") return;
+            if (!story.endsLife) return;
             outcome = ending;
             shipEnding = true;
             RecordDeath(hero);

@@ -65,7 +65,8 @@ namespace RimRogue
             private Start preview;
             private Vector2 details;
             private string page="Passions", query="";
-            private List<Option> options;
+            private List<Option> options, endogenes;
+            private ShopFilters filters;
             private void Confirm(int cost,Action action)
             {
                 if (run.RP<=run.MP-cost) { action(); return; }
@@ -106,18 +107,31 @@ namespace RimRogue
             private void Upgrades(Rect area)
             {
                 if(page=="Anomaly" && !run.VoidShop) { RogueUI.Label(area,"Complete Void awakening to unlock Anomaly traits and abilities.",RogueUI.Muted); return; }
-                string term=Widgets.TextField(new Rect(0,area.y,area.width*.4f,30),query);
-                if(term=="") RogueUI.Label(new Rect(8,area.y,area.width*.4f-8,30),"Search "+page.ToLower()+"…",RogueUI.Muted);
-                string info=page=="Endogenes"?"200 MP per complexity · Fixed price":page=="Traits"?
+                bool genes=page=="Endogenes";
+                float available=area.width-(genes ? RogueUI.ArchogeneWidth+12 : 0);
+                float searchWidth=genes ? Math.Max(130,available-255) : area.width*.4f;
+                if(genes) RogueUI.ArchogeneHint(area.xMax,area.y,run);
+                string term=Widgets.TextField(new Rect(0,area.y,searchWidth,30),query);
+                if(term=="") RogueUI.Label(new Rect(8,area.y,searchWidth-8,30),"Search "+page.ToLower()+"…",RogueUI.Muted);
+                string info=genes?(available-searchWidth<240 ? "200 MP per complexity" : "200 MP per complexity · Fixed price"):page=="Traits"?
                     run.PermanentTraits().Count()+" traits · "+Slots+" regular slots · Drawbacks grant MP":"Permanent traits, abilities and void touched";
-                RogueUI.Label(new Rect(area.width*.4f+12,area.y,area.width*.6f-12,30),info,RogueUI.Muted);
-                if(options==null || term!=query)
+                RogueUI.Label(new Rect(searchWidth+12,area.y,available-searchWidth-12,30),info,RogueUI.Muted);
+                if(genes && endogenes==null)
+                {
+                    endogenes=run.Catalog(page).ToList();
+                    filters=new ShopFilters(endogenes.Select(o=>o.def),true);
+                }
+                bool changed=genes && filters.Draw(new Rect(0,area.y+36,area.width,30),run.MP);
+                if(changed || options==null || term!=query)
                 {
                     query=term; scroll=Vector2.zero;
-                    options=run.Catalog(page).Where(o=>o.name.IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0)
+                    var source=genes ? endogenes.Where(o=>filters.Matches(o.def,run.Paid(o) ? 0 : o.cost)) : run.Catalog(page);
+                    options=source.Where(o=>o.name.IndexOf(query.Trim(),StringComparison.OrdinalIgnoreCase)>=0 ||
+                        o.def.defName.IndexOf(query.Trim(),StringComparison.OrdinalIgnoreCase)>=0)
                         .OrderByDescending(run.Paid).ThenBy(o=>o.name).ToList();
                 }
-                Rect view=new Rect(0,area.y+40,area.width,area.height-40);
+                float offset=genes?74:40;
+                Rect view=new Rect(0,area.y+offset,area.width,area.height-offset);
                 Rect full=new Rect(0,0,view.width-18,Math.Max(view.height,options.Count*45));
                 Widgets.BeginScrollView(view,ref scroll,full);
                 int first=Math.Max(0,(int)(scroll.y/45));
@@ -129,7 +143,7 @@ namespace RimRogue
                     string block=run.Block(o);
                     Rect row=new Rect(0,i*45,full.width,42);
                     Widgets.DrawBoxSolid(row,i%2==0?RogueUI.Panel:RogueUI.Surface);
-                    if(o.def is GeneDef g) Widgets.DrawTextureFitted(new Rect(6,row.y+4,34,34),g.Icon,1f);
+                    if(o.def is GeneDef g) ShopFilters.GeneIcon(new Rect(6,row.y+4,34,34),g);
                     float x=o.def is GeneDef?48:10;
                     RogueUI.Label(new Rect(x,row.y,row.width-x-270,42),o.name.Truncate(row.width-x-270),Color.white);
                     TooltipHandler.TipRegion(row.LeftPart(.6f),o.info);

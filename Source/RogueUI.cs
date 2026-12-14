@@ -63,22 +63,24 @@ namespace RimRogue
             return active && Widgets.ButtonInvisible(r);
         }
 
+        internal const float ArchogeneWidth = 186f;
+        internal static void ArchogeneHint(float right, float y, RogueRun run)
+        {
+            var rect = new Rect(right - ArchogeneWidth, y, ArchogeneWidth, 30);
+            Widgets.DrawBoxSolid(rect, Surface);
+            Widgets.DrawHighlightIfMouseover(rect);
+            Label(rect, run.Archogenes ? "Archogenes unlocked" : "Archogenes locked  ?",
+                run.Archogenes ? Cyan : Gold, GameFont.Small, TextAnchor.MiddleCenter);
+            string hint = ModsConfig.IdeologyActive
+                ? "Complete the Archonexus ending to unlock archogenes."
+                : "Without Ideology, complete the ship ending to unlock archogenes.";
+            TooltipHandler.TipRegion(rect, run.Archogenes ? "Archogenes are available in both gene shops." : hint);
+        }
+
         internal static void PassionIcon(Rect r, Passion passion)
         {
             if (passion != Passion.None)
                 Widgets.DrawTextureFitted(r, passion == Passion.Minor ? SkillUI.PassionMinorIcon : SkillUI.PassionMajorIcon, 1f);
-        }
-
-        internal static void Objective(Rect r, string title, string progress, string reward, float fraction)
-        {
-            Widgets.DrawBoxSolid(r, Panel);
-            Label(new Rect(r.x + 12, r.y + 4, r.width - 120, 24), title, Color.white);
-            Label(new Rect(r.xMax - 90, r.y + 4, 76, 24), reward, Gold, GameFont.Small, TextAnchor.MiddleRight);
-            Label(new Rect(r.x + 12, r.y + 28, r.width - 24, 23), progress, Muted);
-            Rect track = new Rect(r.x + 12, r.yMax - 8, r.width - 24, 3);
-            Widgets.DrawBoxSolid(track, Surface);
-            track.width *= Mathf.Clamp01(fraction);
-            Widgets.DrawBoxSolid(track, Cyan);
         }
     }
 }

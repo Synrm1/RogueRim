@@ -6,7 +6,7 @@ A RimWorld 1.7 mod about one colonist living successive lives on different plane
 
 1. Enable [Harmony for RimWorld](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077) before Core.
 2. Replace the previous Rim Rogue folder with this repository folder under RimWorld's Mods directory. Keep only one copy. The path should end in `Mods/RogueRim-main/About/About.xml` when using the GitHub ZIP.
-3. Enable **Rim Rogue** after Core and your expansions. Start a new colony with the **Rim Rogue** scenario. The first life is a solo naked start.
+3. Enable **Rim Rogue** after Core and your expansions. Start a new colony with the **Rim Rogue** scenario. The first life is a solo naked start. All Rim Rogue candidates and rerolls start without traits or passions. You choose upgrades in the opening shop.
 4. Open the **Rim Rogue** tab on the bottom bar. **Options → Mod settings → Rim Rogue** controls item, trait, gene and scenario exclusions.
 
 ## Lives and points
@@ -15,7 +15,7 @@ You begin at **0 RP / 500 MP**. RP pays for purchases during play. Your availabl
 
 At the start and between lives, choose passions, traits and permanent genes. A minor passion reserves 100 MP and a major passion reserves 500 MP total. Trait prices use rarity, degree and strength. Drawbacks grant MP that must be available to give back when refunded. The trait limit follows the game's generation range. Mods that replace trait generation independently may use different limits.
 
-With Biotech, endogenes cost **200 MP per complexity** with no escalation. Xenogenes start at **100 RP per complexity** and each purchase multiplies subsequent prices by 1.2 for this life. Prices round up. Archogenes unlock through Archonexus, or through the ship ending when Ideology is disabled.
+With Biotech, endogenes cost **200 MP per complexity** with no escalation. Xenogenes start at **100 RP per complexity** with a 100 RP minimum, including zero-complexity genes. Each purchase multiplies subsequent prices by 1.2 for this life. Prices round up. Archogenes unlock through Archonexus, or through the ship ending when Ideology is disabled.
 
 Your protagonist keeps their skills, passions, traits, endogenes, Anomaly abilities and void touched status. Each new world generates a fresh pawn at the original age. Old possessions, relationships, health conditions, titles, xenogenes, psylinks and psycasts stay behind. A new scenario can supply fresh gear and conditions. History records the previous planet, time, outcome and actual points gained. For saves created before age tracking, the first load supplies the age baseline.
 
@@ -25,10 +25,11 @@ The game saves a checkpoint before replacing the world. Load it to retry selecti
 
 ## Quests and purchases
 
-- The Quests page tracks timed offers and 25 minor objectives. Timed quests round threat points to the nearest integer, multiply by 0.25 and round to whole RP. Both steps round halves up. The same reward appears in the vanilla quest description before acceptance.
+- The Quests page has separate Minor, Major and Story tabs. Minor quests are grouped into Survival, Combat, Production, Crafting, Colony and World. Timed quests round threat points to the nearest integer, multiply by 0.25 and round to whole RP. Both steps round halves up. The same reward appears in the vanilla quest description before acceptance.
 - Personal goals include survival, recovery, Bloodied, insect kills, having a child and caravan travel. Colony work counts across free colonists. Visits count distinct foreign settlements per set. World encounters count successful site quests. Once-only goals reset with the next world.
+- Filter items and genes by category, source mod or expansion, and affordability. Gene shops also filter by complexity. Skin tones have color previews.
 - Items cost 1 RP per 10 silver, rounded up for the cart. Weather and random quests cost 50 RP, caravans 100, orbital traders 200 and psychic pulses 250.
-- Void awakening awards 500 MP and opens the Anomaly shop without ending the life. Ship launch, Royal ascent and Archonexus award 1,000, 1,500 and 2,000 MP respectively and start rebirth.
+- Story quests pay their full MP reward on each new completion, including after a shop has unlocked. Void awakening awards 500 MP and opens the Anomaly shop without ending the life. Ship launch, Royal ascent and Archonexus award 1,000, 1,500 and 2,000 MP respectively and start rebirth.
 - Royal ascent opens psylink upgrades at 500 RP per level. Vanilla psycasts cost 200 RP per level of the ability. With Vanilla Psycasts Expanded, the configured level limit applies and the mod sells only levels.
 
 ## Testing and building

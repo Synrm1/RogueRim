@@ -42,13 +42,22 @@ namespace RimRogue
             return negative ? -25*(power+rarity+1) : 50*(power+rarity+1);
         }
         internal static int Slots => Math.Max(0, ((IntRange)AccessTools.Field(typeof(PawnGenerator),"TraitsCountRange").GetValue(null)).max);
+        private string TraitDescription(TraitDegreeData data)
+        {
+            if (string.IsNullOrEmpty(data.description)) return data.LabelCap;
+            // Match RimWorld's Trait.TipString for both {PAWN_...} and [PAWN_...] grammar.
+            if (hero != null)
+                return data.description.Formatted(hero.Named("PAWN")).AdjustedFor(hero, "PAWN", true).Resolve();
+            return memory?.DescribeTrait(data.description) ?? data.LabelCap;
+        }
+
         internal IEnumerable<Option> Catalog(string page)
         {
             if (page=="Endogenes" && ModsConfig.BiotechActive)
             {
                 foreach(var g in DefDatabase<GeneDef>.AllDefs)
                     if (AllowedGene(g) || wallet.upgrades.ContainsKey("g/"+g.defName))
-                        yield return new Option(g,"g",Math.Max(0,g.biostatCpx)*200,tip:g.DescriptionFull);
+                        yield return new Option(g,"g",Math.Max(0,g.biostatCpx)*200,ShopFilters.GeneName(g),g.DescriptionFull);
             }
             if (page=="Anomaly" && (!ModsConfig.AnomalyActive || !VoidShop)) yield break;
             if (page=="Traits" || page=="Anomaly")
@@ -56,7 +65,7 @@ namespace RimRogue
                 foreach(var d in DefDatabase<TraitDef>.AllDefs.Where(t=>Anomaly(t)==(page=="Anomaly")))
                     foreach(var data in d.degreeDatas)
                     {
-                        var entry=new Option(d,"t",TraitPrice(d,data),data.LabelCap,data.description,"/"+data.degree);
+                        var entry=new Option(d,"t",TraitPrice(d,data),data.LabelCap,TraitDescription(data),"/"+data.degree);
                         if (!Filters.Blocked(d) || wallet.upgrades.ContainsKey(entry.key)) yield return entry;
                     }
             }

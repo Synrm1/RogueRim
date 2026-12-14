@@ -63,6 +63,19 @@ namespace RimRogue
             traits = p.story.traits.allTraits.Where(t => t.sourceGene == null || p.genes.Endogenes.Contains(t.sourceGene)).Select(t => new RememberedTrait(t)).ToList();
         }
 
+        // A checkpoint can outlive the pawn reference if the body was destroyed.
+        internal string DescribeTrait(string description)
+        {
+            string With(string key, string value) => description
+                .Replace("[PAWN_" + key + "]", value).Replace("{PAWN_" + key + "}", value);
+            string who = name?.ToStringShort ?? "Protagonist";
+            description = With("nameDef", who);
+            description = With("nameIndef", who);
+            description = With("pronoun", gender.GetPronoun());
+            description = With("objective", gender.GetObjective());
+            return With("possessive", gender.GetPossessive());
+        }
+
         internal IEnumerable<SkillDef> Skills => skills.Select(s => s.Def).Where(d => d != null);
         internal Passion BasePassion(SkillDef def) => skills.First(s => s.Def == def).Passion;
         internal void RemoveImprint(SkillDef skill, Passion prior, Passion applied)

@@ -9,6 +9,19 @@ namespace RimRogue
 {
     public sealed class RebirthPart : ScenPart
     {
+        public override void Notify_PawnGenerated(Pawn pawn, PawnGenerationContext context, bool redressed)
+        {
+            // This scenario callback runs for every candidate and reroll, before any
+            // purchased upgrades or a successor's saved skills and traits are applied.
+            if (context != PawnGenerationContext.PlayerStarter || Find.GameInitData == null) return;
+            var traits = pawn.story?.traits;
+            if (traits != null)
+                foreach (var trait in traits.allTraits.ToList()) traits.RemoveTrait(trait);
+            if (pawn.skills != null)
+                foreach (var skill in pawn.skills.skills) skill.passion = Passion.None;
+            pawn.Notify_DisabledWorkTypesChanged();
+        }
+
         public override void Notify_PawnDied(Corpse corpse)
         {
             Current.Game.GetComponent<RogueRun>()?.RecordDeath(corpse?.InnerPawn);

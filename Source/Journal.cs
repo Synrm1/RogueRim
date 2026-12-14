@@ -55,42 +55,95 @@ namespace RimRogue
     public sealed partial class RogueTab
     {
         private Vector2 journal;
+        private static readonly QuestGroup[] groups = (QuestGroup[])Enum.GetValues(typeof(QuestGroup));
+        private static readonly ILookup<QuestGroup,Goal> goalsByGroup=Goal.All.ToLookup(g=>g.group);
+        private QuestGroup selectedGroup;
+        private Vector2 majorScroll, storyScroll;
+        private int questPage;
+
+        private void DrawStories(Rect area)
+        {
+            var stories=StoryGoal.All.Where(s=>s.Enabled).ToList();
+            var full=new Rect(0,0,area.width-18,Math.Max(area.height,stories.Count*82+42));
+            Widgets.BeginScrollView(area,ref storyScroll,full);
+            RogueUI.Label(new Rect(0,0,full.width,36),"Repeatable · Every completion awards MP, even after an unlock.",RogueUI.Muted);
+            float y=40;
+            foreach(var story in stories)
+            {
+                var row=new Rect(0,y,full.width,78);
+                Widgets.DrawBoxSolid(row,RogueUI.Panel);
+                RogueUI.Label(new Rect(12,y+4,row.width-164,24),story.name,RogueUI.Cyan);
+                RogueUI.Label(new Rect(row.xMax-144,y+4,130,24),"+"+story.reward.ToString("N0")+" MP",RogueUI.Gold,GameFont.Small,TextAnchor.MiddleRight);
+                RogueUI.Label(new Rect(12,y+27,row.width-24,23),story.objective,Color.white);
+                string unlock=story.Unlock(owner);
+                string fate=story.endsLife ? "Begins a new life" : "Current life continues";
+                RogueUI.Label(new Rect(12,y+50,row.width-24,23),fate+(unlock==""?"":"  ·  "+unlock),RogueUI.Muted);
+                y+=82;
+            }
+            Widgets.EndScrollView();
+        }
+
         private void DrawQuests(float width,float height)
         {
             var timed=Find.QuestManager.ActiveQuestsListForReading.Where(RogueRun.Major).ToList();
-            float w=width-18;
-            var full=new Rect(0,0,w,Math.Max(height,84+Math.Max(1,timed.Count)*38+Goal.All.Length*50));
-            Widgets.BeginScrollView(new Rect(0,0,width,height),ref objectiveScroll,full);
-            RogueUI.Label(new Rect(0,0,w,36),"Major quests",RogueUI.Cyan,GameFont.Medium);
-            float y=38;
-            if(timed.Count==0) RogueUI.Label(new Rect(8,y,w-8,36),"No timed quests available.",RogueUI.Muted);
-            foreach(var q in timed)
+            float tab=width/3;
+            if(RogueUI.Button(new Rect(0,0,tab-3,35),"Minor quests",selected:questPage==0)) questPage=0;
+            if(RogueUI.Button(new Rect(tab,0,tab-3,35),"Major quests  ·  "+timed.Count,selected:questPage==1)) questPage=1;
+            if(RogueUI.Button(new Rect(2*tab,0,tab-3,35),"Story quests",selected:questPage==2)) questPage=2;
+            var area=new Rect(0,45,width,height-45);
+            if(questPage==2) { DrawStories(area); return; }
+            if(questPage==1)
             {
-                Rect row=new Rect(0,y,w,36);
-                Widgets.DrawBoxSolid(row,RogueUI.Panel);
-                RogueUI.Label(new Rect(10,y,w-235,36),(q.name ?? "Quest").Truncate(w-235),Color.white);
-                RogueUI.Label(new Rect(w-220,y,110,36),q.EverAccepted?"Active":"Offered",RogueUI.Muted);
-                RogueUI.Label(new Rect(w-110,y,110,36),"+"+RogueRun.Reward(q.points)+" RP",RogueUI.Gold);
-                TooltipHandler.TipRegion(row,q.points.ToString("0.###")+" threat points · RP is limited by available capacity.");
-                y+=38;
+                if(timed.Count==0)
+                {
+                    RogueUI.Label(new Rect(8,48,width-8,36),"No timed quests available.",RogueUI.Muted);
+                    return;
+                }
+                var majorArea=new Rect(0,0,width-18,Math.Max(area.height,timed.Count*38));
+                Widgets.BeginScrollView(area,ref majorScroll,majorArea);
+                int i=0;
+                foreach(var q in timed)
+                {
+                    Rect row=new Rect(0,i++*38,majorArea.width,36);
+                    Widgets.DrawBoxSolid(row,RogueUI.Panel);
+                    RogueUI.Label(new Rect(10,row.y,row.width-235,36),(q.name ?? "Quest").Truncate(row.width-235),Color.white);
+                    RogueUI.Label(new Rect(row.xMax-220,row.y,110,36),q.EverAccepted?"Active":"Offered",RogueUI.Muted);
+                    RogueUI.Label(new Rect(row.xMax-110,row.y,110,36),"+"+RogueRun.Reward(q.points)+" RP",RogueUI.Gold);
+                    TooltipHandler.TipRegion(row,q.points.ToString("0.###")+" threat points · RP is limited by available capacity.");
+                }
+                Widgets.EndScrollView();
+                return;
             }
-            if(timed.Count==0)y+=38;
-            RogueUI.Label(new Rect(0,y,w,40),"Minor quests",RogueUI.Cyan,GameFont.Medium);
+            float y=47;
+            float cell=width/groups.Length;
+            for(int i=0;i<groups.Length;i++)
+            {
+                var group=groups[i];
+                if(RogueUI.Button(new Rect(i*cell,y,cell-3,32),group.ToString(),selected:group==selectedGroup))
+                {
+                    selectedGroup=group;
+                    objectiveScroll=Vector2.zero;
+                }
+            }
             y+=40;
+            var view=new Rect(0,y,width,height-y);
+            var goals=goalsByGroup[selectedGroup];
+            float w=width-18;
+            var full=new Rect(0,0,w,Math.Max(view.height,goals.Count()*50));
+            Widgets.BeginScrollView(view,ref objectiveScroll,full);
             int n=0;
-            foreach(var g in Goal.All)
+            foreach(var g in goals)
             {
                 int rest=owner.Remaining(g.key);
                 string progress=rest<0?"Complete":rest>0?"Ready in "+Math.Ceiling(rest/(double)GenDate.TicksPerDay)+"d":
                     g.key=="ally"?owner.Progress(g.key)+" factions":owner.Progress(g.key)+" / "+g.target;
-                Rect row=new Rect(0,y,w,47);
+                Rect row=new Rect(0,n*50,w,47);
                 Widgets.DrawBoxSolid(row,n++%2==0?RogueUI.Panel:RogueUI.Surface);
-                RogueUI.Label(new Rect(10,y,w-236,23),g.title,Color.white);
-                RogueUI.Label(new Rect(10,y+22,w-236,22),g.task,RogueUI.Muted,GameFont.Tiny);
-                RogueUI.Label(new Rect(w-220,y,129,46),progress,RogueUI.Muted);
-                RogueUI.Label(new Rect(w-90,y,90,46),"+"+g.reward+" RP",RogueUI.Gold);
+                RogueUI.Label(new Rect(10,row.y,w-236,23),g.title,Color.white);
+                RogueUI.Label(new Rect(10,row.y+22,w-236,22),g.task,RogueUI.Muted,GameFont.Tiny);
+                RogueUI.Label(new Rect(w-220,row.y,129,46),progress,rest<0?RogueUI.Cyan:RogueUI.Muted);
+                RogueUI.Label(new Rect(w-90,row.y,90,46),"+"+g.reward+" RP",RogueUI.Gold);
                 TooltipHandler.TipRegion(row,g.days<0?"Once this life":g.days>0?g.days+" day cooldown":g.key=="ally"?"Once per faction":"Repeats each year");
-                y+=50;
             }
             Widgets.EndScrollView();
         }

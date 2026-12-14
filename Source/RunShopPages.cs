@@ -49,17 +49,27 @@ namespace RimRogue
 
         private void DrawGenes(Rect rect)
         {
-            string query = Widgets.TextField(new Rect(0, 0, rect.width, 30), geneQuery);
-            if (query == "") RogueUI.Label(new Rect(7, 0, rect.width - 14, 30), "Search xenogenes", RogueUI.Muted);
-            if (foundGenes == null || geneQuery != query)
+            float searchWidth = rect.width - RogueUI.ArchogeneWidth - 12;
+            RogueUI.ArchogeneHint(rect.xMax, 0, owner);
+            string query = Widgets.TextField(new Rect(0, 0, searchWidth, 30), geneQuery);
+            if (query == "") RogueUI.Label(new Rect(7, 0, searchWidth - 14, 30), "Search xenogenes", RogueUI.Muted);
+            if (geneCatalog == null)
+            {
+                geneCatalog = DefDatabase<GeneDef>.AllDefs.Where(owner.AllowedGene).OrderBy(ShopFilters.GeneName).ToList();
+                geneFilters = new ShopFilters(geneCatalog, true);
+            }
+            bool changed = geneFilters.Draw(new Rect(0,36,rect.width,30),owner.RP);
+            if (changed || foundGenes == null || geneQuery != query)
             {
                 geneQuery = query;
-                if (geneCatalog == null) geneCatalog = DefDatabase<GeneDef>.AllDefs.Where(owner.AllowedGene).OrderBy(g => g.label).ToList();
-                foundGenes = geneCatalog.Where(g => g.label.IndexOf(query.Trim(), StringComparison.CurrentCultureIgnoreCase) >= 0).ToList();
+                string term = query.Trim();
+                foundGenes = geneCatalog.Where(g => geneFilters.Matches(g,owner.GenePrice(g)) &&
+                    (ShopFilters.GeneName(g).IndexOf(term,StringComparison.CurrentCultureIgnoreCase)>=0 ||
+                     g.defName.IndexOf(term,StringComparison.OrdinalIgnoreCase)>=0)).ToList();
                 geneScroll = Vector2.zero;
             }
-            RogueUI.Label(new Rect(0, 32, rect.width, 36), "100 RP per complexity. Each purchase raises this life’s prices by 20%.", RogueUI.Muted);
-            var view = new Rect(0, 74, rect.width, rect.height - 116);
+            RogueUI.Label(new Rect(0, 68, rect.width, 36), "100 RP per complexity · 100 RP minimum · +20% per purchase this life", RogueUI.Muted);
+            var view = new Rect(0, 108, rect.width, rect.height - 150);
             var inside = new Rect(0, 0, view.width - 18, Math.Max(view.height, foundGenes.Count * 46));
             Widgets.BeginScrollView(view, ref geneScroll, inside);
             int first = Math.Max(0, (int)(geneScroll.y / 46));
@@ -68,8 +78,8 @@ namespace RimRogue
                 GeneDef gene = foundGenes[i];
                 var row = new Rect(0, i * 46, inside.width, 42);
                 Widgets.DrawBoxSolid(row, i % 2 == 0 ? RogueUI.Panel : RogueUI.Surface);
-                Widgets.DrawTextureFitted(new Rect(5, row.y + 3, 36, 36), gene.Icon, 1f);
-                RogueUI.Label(new Rect(48, row.y, row.width - 302, 42), gene.LabelCap.ToString().Truncate(row.width - 302), Color.white);
+                ShopFilters.GeneIcon(new Rect(5, row.y + 3, 36, 36), gene);
+                RogueUI.Label(new Rect(48, row.y, row.width - 302, 42), ShopFilters.GeneName(gene).Truncate(row.width - 302), Color.white);
                 RogueUI.Label(new Rect(row.xMax - 245, row.y, 102, 42), gene.biostatCpx + " complexity", RogueUI.Muted);
                 TooltipHandler.TipRegion(row.LeftPart(.63f), () => gene.DescriptionFull, gene.shortHash);
                 long price = owner.GenePrice(gene);
@@ -79,7 +89,9 @@ namespace RimRogue
                 string label = owned ? "Already present" : missing ? "Prerequisite" : price + " RP";
                 if (RogueUI.Button(new Rect(row.xMax - 139, row.y + 4, 133, 34), label, owner.Here && genes != null && !owned && !missing && owner.RP >= price,
                     hint: missing ? "Requires " + gene.prerequisite.label : "Apply this xenogene for the current life."))
-                    feedback = owner.BuyGene(gene) ? gene.LabelCap + " applied." : "Purchase unavailable.";
+                {
+                    feedback = owner.BuyGene(gene) ? ShopFilters.GeneName(gene) + " applied." : "Purchase unavailable.";
+                }
             }
             if (foundGenes.Count == 0) RogueUI.Label(new Rect(8, 0, inside.width - 16, 40), "No matching xenogenes.", RogueUI.Muted);
             Widgets.EndScrollView();
