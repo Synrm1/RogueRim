@@ -21,7 +21,7 @@ namespace RimRogue
         private Pawn hero;
         private LifeMemory memory;
         private int life = 1;
-        private Dialog_MessageBox deathDialog;
+        private BoundaryWindow boundary;
         private bool changingWorld;
 
         public RogueRun(Game game) { this.game = game; }
@@ -31,13 +31,14 @@ namespace RimRogue
             if (!game.Scenario.AllParts.Any(part => part is RebirthPart)) return;
             hero = game.InitData.startingAndOptionalPawns[0];
             InitializeEconomy();
+            openingPending = life == 1;
         }
 
         public void RecordDeath(Pawn dead)
         {
             if (dead == null || dead != hero || memory != null) return;
             memory = new LifeMemory(dead);
-            foreach (var kv in priorPassions) memory.RemoveImprint(kv.Key, kv.Value);
+            foreach (var kv in priorPassions) memory.RemoveImprint(kv.Key, kv.Value, AppliedPassion(kv.Key, kv.Value));
         }
 
         public override void GameComponentUpdate()
@@ -45,17 +46,9 @@ namespace RimRogue
             if (Current.ProgramState != ProgramState.Playing || changingWorld || AwaitShipCredits()) return;
             // Also catches deaths that produce no corpse, including off-map deaths.
             if (memory == null && hero != null && hero.Dead) RecordDeath(hero);
-            if (memory == null || (betweenLives != null && Find.WindowStack.IsOpen(betweenLives)) || (deathDialog != null && Find.WindowStack.IsOpen(deathDialog))) return;
-            Find.TickManager.Pause();
-            deathDialog = new Dialog_MessageBox(
-                (shipEnding ? "Ship launched. The archotech imprint gained 1,000 MP on " : memory.name.ToStringShort + " has died on ") + Find.World.info.name +
-                ". Skills, passions and traits survive the crossing.",
-                "Begin life " + (life + 1), BeginNextLife, wallet.passions.Count > 0 ? "Refund passion upgrades" : null,
-                wallet.passions.Count > 0 ? (Action)OpenImprints : null, title: "Rim Rogue · Life " + life + " ended",
-                layer: WindowLayer.Super);
-            deathDialog.forcePause = true;
-            deathDialog.closeOnCancel = false;
-            Find.WindowStack.Add(deathDialog);
+            if ((!openingPending && memory == null) || (boundary != null && Find.WindowStack.IsOpen(boundary))) return;
+            boundary = new BoundaryWindow(this);
+            Find.WindowStack.Add(boundary);
         }
 
         private void BeginNextLife()
@@ -135,8 +128,3 @@ namespace RimRogue
         }
     }
 }
-
-
-
-
-

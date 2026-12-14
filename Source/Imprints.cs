@@ -1,8 +1,6 @@
 using System;
-using System.Linq;
 using System.Collections.Generic;
 using RimWorld;
-using UnityEngine;
 using Verse;
 
 namespace RimRogue
@@ -11,62 +9,46 @@ namespace RimRogue
     {
         private const int LegacyPassionCost = 25;
         private Dictionary<SkillDef, Passion> priorPassions = new Dictionary<SkillDef, Passion>();
+        private static int PassionPrice(Passion tier) => tier == Passion.Major ? 500 : tier == Passion.Minor ? 100 : 0;
+
+        private int Reserved(SkillDef def) => wallet.passions.Contains(def) ? LegacyPassionCost :
+            wallet.purchased.TryGetValue(def, out var tier) ? PassionPrice(tier) : 0;
+
+        private Passion Natural(SkillDef skill) => memory != null ? memory.BasePassion(skill) :
+            priorPassions.TryGetValue(skill, out var prior) ? prior : hero.skills.GetSkill(skill).passion;
+
+        private Passion AppliedPassion(SkillDef skill, Passion natural)
+        {
+            if (wallet.passions.Contains(skill)) return natural == Passion.None ? Passion.Minor : Passion.Major;
+            return wallet.purchased.TryGetValue(skill, out var tier) && tier > natural ? tier : natural;
+        }
 
         private void ApplyImprints(Pawn pawn)
         {
-            foreach (var def in wallet.passions)
+            foreach (var skill in pawn.skills.skills)
             {
-                var skill = pawn.skills.GetSkill(def);
-                if (skill.passion >= Passion.Major) continue;
-                priorPassions[def] = skill.passion;
-                skill.passion++;
+                var tier = AppliedPassion(skill.def, skill.passion);
+                if (tier == skill.passion) continue;
+                priorPassions[skill.def] = skill.passion;
+                skill.passion = tier;
             }
         }
 
-        private void OpenImprints()
+        private void SetPassion(SkillDef def, Passion tier)
         {
-            betweenLives = new Imprints(this);
-            Find.WindowStack.Add(betweenLives);
-        }
-
-        private sealed class Imprints : Window
-        {
-            private readonly RogueRun run;
-            private readonly List<SkillDef> skills;
-            private Vector2 scroll;
-            public override Vector2 InitialSize => new Vector2(570, 465);
-
-            public Imprints(RogueRun run)
-            {
-                this.run = run;
-                skills = run.wallet.passions.OrderBy(d => d.label).ToList();
-                forcePause = true; doCloseButton = true; layer = WindowLayer.Super;
-            }
-
-            public override void DoWindowContents(Rect rect)
-            {
-                Text.Font = GameFont.Medium;
-                Widgets.Label(new Rect(0, 0, rect.width, 35), "Passion refunds");
-                Text.Font = GameFont.Small;
-                Widgets.Label(new Rect(0, 41, rect.width, 46),
-                    run.RP + " RP / " + run.MP + " MP   ·   Refund a previously purchased upgrade.");
-                var view = new Rect(0, 87, rect.width, rect.height - 144);
-                var inside = new Rect(0, 0, view.width - 18, Math.Max(view.height, skills.Count * 34));
-                Widgets.BeginScrollView(view, ref scroll, inside);
-                for (int i = 0; i < skills.Count; i++)
-                {
-                    var skill = skills[i];
-                    Widgets.Label(new Rect(0, i * 34 + 2, inside.width - 192, 30), skill.LabelCap);
-                    if (Widgets.ButtonText(new Rect(inside.width - 185, i * 34, 182, 29), "Refund " + LegacyPassionCost + " MP"))
-                    {
-                        run.wallet.passions.Remove(skill);
-                        skills.RemoveAt(i);
-                        break;
-                    }
-                }
-                Widgets.EndScrollView();
-            }
+            if (changingWorld || (!openingPending && memory == null)) return;
+            var natural = Natural(def);
+            int reserved = Reserved(def);
+            if (tier == Passion.None && reserved == 0) return;
+            if (tier != Passion.None && (tier <= AppliedPassion(def, natural) || PassionPrice(tier) - reserved > MP)) return;
+            wallet.passions.Remove(def);
+            if (tier == Passion.None) wallet.purchased.Remove(def);
+            else wallet.purchased[def] = tier;
+            wallet.rp = Math.Min(wallet.rp, MP);
+            if (memory != null) return;
+            if (tier == Passion.None) priorPassions.Remove(def);
+            else priorPassions[def] = natural;
+            hero.skills.GetSkill(def).passion = AppliedPassion(def, natural);
         }
     }
 }
-

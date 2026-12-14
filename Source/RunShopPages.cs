@@ -1,0 +1,89 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using RimWorld;
+using UnityEngine;
+using Verse;
+
+namespace RimRogue
+{
+    public sealed partial class RogueTab
+    {
+        private List<EventOffer> offers;
+        private Map offerMap;
+        private List<GeneDef> geneCatalog, foundGenes;
+        private string eventGroup = "Weather", geneQuery = "";
+        private Vector2 offerScroll, geneScroll;
+
+        private void DrawEvents(Rect rect)
+        {
+            if (!owner.Here) { RogueUI.Label(rect, "Open the protagonist’s map to request an event.", RogueUI.Muted); return; }
+            if (offers == null || offerMap != owner.Hero.Map)
+            {
+                offerMap = owner.Hero.Map;
+                offers = EventOffer.For(offerMap).ToList();
+            }
+            string[] groups = {"Weather", "Caravans", "Orbital traders", "Psychic pulses", "Quests"};
+            if (RogueUI.Button(new Rect(0, 0, Math.Min(220, rect.width), 32), eventGroup + "  ▾"))
+                Find.WindowStack.Add(new FloatMenu(groups.Select(g => new FloatMenuOption(g, () =>
+                { eventGroup = g; offerScroll = Vector2.zero; feedback = ""; })).ToList()));
+            var choices = offers.Where(o => o.Group == eventGroup).ToList();
+            var view = new Rect(0, 42, rect.width, rect.height - 83);
+            var inside = new Rect(0, 0, view.width - 18, Math.Max(view.height, choices.Count * 46));
+            Widgets.BeginScrollView(view, ref offerScroll, inside);
+            if (choices.Count == 0) RogueUI.Label(new Rect(8, 0, inside.width - 16, 46), "No available " + eventGroup.ToLower() + " for this map.", RogueUI.Muted);
+            for (int i = 0; i < choices.Count; i++)
+            {
+                var offer = choices[i];
+                var row = new Rect(0, i * 46, inside.width, 42);
+                Widgets.DrawBoxSolid(row, i % 2 == 0 ? RogueUI.Panel : RogueUI.Surface);
+                RogueUI.Label(new Rect(12, row.y, row.width - 152, 42), offer.Name.Truncate(row.width - 152), Color.white);
+                TooltipHandler.TipRegion(row.LeftPart(.6f), offer.Name);
+                if (RogueUI.Button(new Rect(row.xMax - 132, row.y + 4, 126, 34), "Call · " + offer.Price + " RP", owner.RP >= offer.Price,
+                        hint: "Costs " + offer.Price + " RP when the event starts."))
+                    feedback = owner.BuyEvent(offer) ? offer.Name + " started." : "Unavailable under current map conditions. No RP spent.";
+            }
+            Widgets.EndScrollView();
+            RogueUI.Label(new Rect(0, rect.yMax - 36, rect.width, 34), feedback == "" ? "Choose an event type and variant. Each purchase takes effect immediately." : feedback, RogueUI.Muted);
+        }
+
+        private void DrawGenes(Rect rect)
+        {
+            string query = Widgets.TextField(new Rect(0, 0, rect.width, 30), geneQuery);
+            if (query == "") RogueUI.Label(new Rect(7, 0, rect.width - 14, 30), "Search xenogenes", RogueUI.Muted);
+            if (foundGenes == null || geneQuery != query)
+            {
+                geneQuery = query;
+                if (geneCatalog == null) geneCatalog = DefDatabase<GeneDef>.AllDefs.OrderBy(g => g.label).ToList();
+                foundGenes = geneCatalog.Where(g => g.label.IndexOf(query.Trim(), StringComparison.CurrentCultureIgnoreCase) >= 0).ToList();
+                geneScroll = Vector2.zero;
+            }
+            RogueUI.Label(new Rect(0, 32, rect.width, 36), "100 RP per complexity. Each purchase raises this life’s prices by 20%.", RogueUI.Muted);
+            var view = new Rect(0, 74, rect.width, rect.height - 116);
+            var inside = new Rect(0, 0, view.width - 18, Math.Max(view.height, foundGenes.Count * 46));
+            Widgets.BeginScrollView(view, ref geneScroll, inside);
+            int first = Math.Max(0, (int)(geneScroll.y / 46));
+            for (int i = first; i < Math.Min(foundGenes.Count, first + (int)(view.height / 46) + 2); i++)
+            {
+                GeneDef gene = foundGenes[i];
+                var row = new Rect(0, i * 46, inside.width, 42);
+                Widgets.DrawBoxSolid(row, i % 2 == 0 ? RogueUI.Panel : RogueUI.Surface);
+                Widgets.DrawTextureFitted(new Rect(5, row.y + 3, 36, 36), gene.Icon, 1f);
+                RogueUI.Label(new Rect(48, row.y, row.width - 302, 42), gene.LabelCap.ToString().Truncate(row.width - 302), Color.white);
+                RogueUI.Label(new Rect(row.xMax - 245, row.y, 102, 42), gene.biostatCpx + " complexity", RogueUI.Muted);
+                TooltipHandler.TipRegion(row.LeftPart(.63f), () => gene.DescriptionFull, gene.shortHash);
+                long price = owner.GenePrice(gene);
+                var genes = owner.Hero?.genes;
+                bool owned = genes?.HasGene(gene) == true;
+                bool missing = gene.prerequisite != null && genes?.HasActiveGene(gene.prerequisite) != true;
+                string label = owned ? "Already present" : missing ? "Prerequisite" : price + " RP";
+                if (RogueUI.Button(new Rect(row.xMax - 139, row.y + 4, 133, 34), label, owner.Here && genes != null && !owned && !missing && owner.RP >= price,
+                    hint: missing ? "Requires " + gene.prerequisite.label : "Apply this xenogene for the current life."))
+                    feedback = owner.BuyGene(gene) ? gene.LabelCap + " applied." : "Purchase unavailable.";
+            }
+            if (foundGenes.Count == 0) RogueUI.Label(new Rect(8, 0, inside.width - 16, 40), "No matching xenogenes.", RogueUI.Muted);
+            Widgets.EndScrollView();
+            RogueUI.Label(new Rect(0, rect.yMax - 36, rect.width, 34), feedback == "" ? "Reincarnation clears xenogenes and resets their prices." : feedback, RogueUI.Muted);
+        }
+    }
+}

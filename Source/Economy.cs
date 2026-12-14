@@ -9,15 +9,18 @@ namespace RimRogue
     public sealed class Wallet : IExposable
     {
         public int rp, mp = 500;
+        public Dictionary<SkillDef, Passion> purchased = new Dictionary<SkillDef, Passion>();
         public List<SkillDef> passions = new List<SkillDef>();
         public void ExposeData()
         {
             // Older saves omitted these values when they equaled the original defaults.
             Scribe_Values.Look(ref rp, "rp", 5, forceSave: true);
             Scribe_Values.Look(ref mp, "mp", 50, forceSave: true);
+            Scribe_Collections.Look(ref purchased, "purchasedPassions", LookMode.Def, LookMode.Value);
             Scribe_Collections.Look(ref passions, "reservedPassions", LookMode.Def);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
+                if (purchased == null) purchased = new Dictionary<SkillDef, Passion>();
                 if (passions == null) passions = new List<SkillDef>();
                 passions.RemoveAll(d => d == null);
             }
@@ -31,13 +34,14 @@ namespace RimRogue
         private bool shipEnding;
         private HashSet<int> settled = new HashSet<int>();
         private List<Thing> parcels = new List<Thing>();
-        private Window betweenLives;
+        private bool openingPending;
+        private int genePurchases;
 
         public Pawn Hero => hero;
         public bool Active => hero != null || memory != null;
         public int Life => life;
         public int RP => wallet?.rp ?? 0;
-        public int MP => wallet == null ? 0 : wallet.mp - LegacyPassionCost * wallet.passions.Count;
+        public int MP => wallet == null ? 0 : wallet.mp - LegacyPassionCost * wallet.passions.Count - wallet.purchased.Values.Sum(PassionPrice);
         public int Days => Math.Max(0, Find.TickManager.TicksGame - yearStart) / GenDate.TicksPerDay;
         public int Cooldown => Math.Max(0, killReady - Find.TickManager.TicksGame);
         public int Kills => Math.Max(0, PawnKills - killsAtStart);
@@ -68,6 +72,8 @@ namespace RimRogue
 
         private void ExposeEconomy()
         {
+            Scribe_Values.Look(ref openingPending, "openingImprint");
+            Scribe_Values.Look(ref genePurchases, "genePurchases");
             Scribe_Deep.Look(ref wallet, "imprintWallet");
             Scribe_Collections.Look(ref priorPassions, "priorPassions", LookMode.Def, LookMode.Value);
             if (Scribe.mode == LoadSaveMode.PostLoadInit && priorPassions == null)

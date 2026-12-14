@@ -5,6 +5,7 @@
     <description>Consult the archotech imprint, review objectives, and requisition supplies.</description>
     <workerClass>RimRogue.RogueButton</workerClass>
     <tabWindowClass>RimRogue.RogueTab</tabWindowClass>
+    <iconPath>RimRogue/Imprint</iconPath>
     <order>355</order>
     <validWithoutMap>true</validWithoutMap>
   </MainButtonDef>

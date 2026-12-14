@@ -1,0 +1,84 @@
+using System;
+using RimWorld;
+using UnityEngine;
+using Verse;
+
+namespace RimRogue
+{
+    [StaticConstructorOnStartup]
+    internal static class RogueUI
+    {
+        internal static readonly Color Panel = new Color32(27, 39, 45, 255);
+        internal static readonly Color Surface = new Color32(37, 54, 60, 255);
+        internal static readonly Color Cyan = new Color32(123, 224, 211, 255);
+        internal static readonly Color Gold = new Color32(246, 201, 131, 255);
+        internal static readonly Color Muted = new Color32(195, 207, 207, 255);
+        private static readonly Texture2D horizon = ContentFinder<Texture2D>.Get("RimRogue/Horizon");
+        private static readonly Texture2D mark = ContentFinder<Texture2D>.Get("RimRogue/Imprint");
+
+        internal static void Label(Rect r, string text, Color color, GameFont size = GameFont.Small,
+            TextAnchor anchor = TextAnchor.MiddleLeft)
+        {
+            var previousColor = GUI.color;
+            var previousFont = Text.Font;
+            var previousAnchor = Text.Anchor;
+            GUI.color = color;
+            Text.Font = size;
+            Text.Anchor = anchor;
+            Widgets.Label(r, text);
+            Text.Anchor = previousAnchor;
+            Text.Font = previousFont;
+            GUI.color = previousColor;
+        }
+
+        internal static void Header(Rect r, RogueRun run, string caption)
+        {
+            GUI.DrawTexture(r, horizon, ScaleMode.StretchToFill);
+            Widgets.DrawBoxSolid(new Rect(r.x, r.y, 3, r.height), Cyan);
+            var portrait = new Rect(r.x + 14, r.y + 9, 62, 62);
+            Widgets.DrawBoxSolid(portrait, Panel);
+            if (run.Hero != null)
+                GUI.DrawTexture(portrait, PortraitsCache.Get(run.Hero, portrait.size, Rot4.South));
+            else GUI.DrawTexture(portrait.ContractedBy(9), mark);
+            float left = portrait.xMax + 12;
+            string balance = run.RP + " RP / " + run.MP + " MP";
+            float walletWidth = Text.CalcSize(balance).x + 32;
+            float nameWidth = r.xMax - walletWidth - left - 16;
+            Label(new Rect(left, r.y + 7, nameWidth, 19), caption, Cyan, GameFont.Tiny);
+            Label(new Rect(left, r.y + 23, nameWidth, 29), run.ProtagonistName.Truncate(nameWidth), Color.white, GameFont.Medium);
+            Label(new Rect(left, r.y + 53, nameWidth, 21), "Life " + run.Life, Muted);
+            var wallet = new Rect(r.xMax - walletWidth - 14, r.y + 20, walletWidth, 40);
+            Widgets.DrawBoxSolid(wallet, Panel);
+            Label(wallet, balance, Gold, GameFont.Small, TextAnchor.MiddleCenter);
+            TooltipHandler.TipRegion(wallet, "RoguePoints buy goods during a life. MaxPoints cap your balance and reserve permanent upgrades.");
+        }
+
+        internal static bool Button(Rect r, string label, bool active = true, bool selected = false, string hint = null)
+        {
+            Widgets.DrawBoxSolid(r, selected ? new Color32(45, 83, 83, 255) : active ? Surface : Panel);
+            if (selected) Widgets.DrawBoxSolid(new Rect(r.x, r.yMax - 3, r.width, 3), Cyan);
+            if (active) Widgets.DrawHighlightIfMouseover(r);
+            Label(r.ContractedBy(2), label, selected ? Cyan : active ? Color.white : new Color32(151, 163, 168, 255), GameFont.Small, TextAnchor.MiddleCenter);
+            if (!string.IsNullOrEmpty(hint)) TooltipHandler.TipRegion(r, hint);
+            return active && Widgets.ButtonInvisible(r);
+        }
+
+        internal static void PassionIcon(Rect r, Passion passion)
+        {
+            if (passion != Passion.None)
+                Widgets.DrawTextureFitted(r, passion == Passion.Minor ? SkillUI.PassionMinorIcon : SkillUI.PassionMajorIcon, 1f);
+        }
+
+        internal static void Objective(Rect r, string title, string progress, string reward, float fraction)
+        {
+            Widgets.DrawBoxSolid(r, Panel);
+            Label(new Rect(r.x + 12, r.y + 4, r.width - 120, 24), title, Color.white);
+            Label(new Rect(r.xMax - 90, r.y + 4, 76, 24), reward, Gold, GameFont.Small, TextAnchor.MiddleRight);
+            Label(new Rect(r.x + 12, r.y + 28, r.width - 24, 23), progress, Muted);
+            Rect track = new Rect(r.x + 12, r.yMax - 8, r.width - 24, 3);
+            Widgets.DrawBoxSolid(track, Surface);
+            track.width *= Mathf.Clamp01(fraction);
+            Widgets.DrawBoxSolid(track, Cyan);
+        }
+    }
+}

@@ -30,13 +30,17 @@ Check out while the protagonist is standing on the map you have open. Goods arri
 
 RP rewards fill the wallet up to available MP. Timers and kill progress start fresh on each planet. Migrated Prototype 1 runs begin their new objectives when loaded.
 
-Timed quests appear in the Quests tab. Major-quest payouts, event purchases and new passion purchases are disabled until their amounts are specified.
+The Overview shows the protagonist, current life, traits, highest skills, and minor quest progress. Timed quests appear under Quests. Major-quest payouts await specified amounts.
+
+In Events, choose a variant and pay RP when it starts. Weather costs 50, a caravan 100, an orbital trader 200, a psychic soothe or drone 250, and a random quest offer 50. Caravan and orbital trader kinds are selectable. Psychic pulses target the selected gender.
+
+With Biotech, the Xenogenes page applies a gene to the protagonist for this life. Base cost is 100 RP per point of complexity. Each purchase multiplies the next price by 1.2, rounded up to whole RP at checkout. All xenogenes and the purchase count reset on reincarnation. Endogenes carry over.
 
 ## Between lives
 
-Choose **Begin life** to reincarnate alone on a new planet. Earlier saves keep their wallet and purchased passions. For an existing passion purchase, **Refund passion upgrades** releases the original 25 MP reservation.
+The opening screen and the end-of-life screen show the permanent passion options. Minor reserves 100 MP and major reserves 500 MP total. Upgrading a purchased minor passion to major reserves another 400 MP. Refunds release the reserved MP. Existing 25 MP purchases keep their original reservation until changed or refunded.
 
-The outline's trait shop, permanent genotype purchases, escalating xenogene prices and Archonexus ending remain future work.
+Choose **Enter colony** to finish the first setup or **Begin life** to reincarnate. The trait shop awaits a price schedule, and the Archonexus ending remains future work.
 
 ## Source
 

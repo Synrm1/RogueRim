@@ -22,7 +22,7 @@ namespace RimRogue
         private Color hairColor, skinColor;
         private XenotypeDef xenotype;
         private string xenotypeName;
-        private List<GeneDef> endogenes, xenogenes;
+        private List<GeneDef> endogenes;
         private List<RememberedSkill> skills;
         private List<RememberedTrait> traits;
 
@@ -48,16 +48,23 @@ namespace RimRogue
                 xenotype = p.genes.Xenotype;
                 xenotypeName = p.genes.xenotypeName;
                 endogenes = p.genes.Endogenes.Select(g => g.def).ToList();
-                xenogenes = p.genes.Xenogenes.Select(g => g.def).ToList();
             }
             skills = p.skills.skills.Select(s => new RememberedSkill(s)).ToList();
-            traits = p.story.traits.allTraits.Select(t => new RememberedTrait(t)).ToList();
+            if (p.genes != null)
+                foreach (var gene in p.genes.Xenogenes.Where(g => g.Active && g.def.passionMod != null))
+                {
+                    var record = skills.FirstOrDefault(s => s.Def == gene.def.passionMod.skill);
+                    if (record != null) record.Passion = gene.NewPassionForOnRemoval(p.skills.GetSkill(record.Def));
+                }
+            traits = p.story.traits.allTraits.Where(t => t.sourceGene == null || p.genes.Endogenes.Contains(t.sourceGene)).Select(t => new RememberedTrait(t)).ToList();
         }
 
-        internal void RemoveImprint(SkillDef skill, Passion prior)
+        internal IEnumerable<SkillDef> Skills => skills.Select(s => s.Def).Where(d => d != null);
+        internal Passion BasePassion(SkillDef def) => skills.First(s => s.Def == def).Passion;
+        internal void RemoveImprint(SkillDef skill, Passion prior, Passion applied)
         {
             var record = skills.FirstOrDefault(s => s.Def == skill);
-            if (record != null && (int)record.Passion == (int)prior + 1) record.Passion = prior;
+            if (record != null && record.Passion == applied) record.Passion = prior;
         }
 
         public Pawn CreateSuccessor()
@@ -79,14 +86,13 @@ namespace RimRogue
             p.story.Childhood = childhood;
             p.story.Adulthood = adulthood;
 
-            if (xenotype != null && p.genes != null)
+            if (endogenes != null && p.genes != null)
             {
                 foreach (var gene in p.genes.GenesListForReading.ToList())
                     p.genes.RemoveGene(gene);
-                p.genes.SetXenotypeDirect(xenotype);
+                if (xenotype != null) p.genes.SetXenotypeDirect(xenotype);
                 p.genes.xenotypeName = xenotypeName;
                 foreach (var gene in endogenes.Where(g => g != null)) p.genes.AddGene(gene, false);
-                foreach (var gene in xenogenes.Where(g => g != null)) p.genes.AddGene(gene, true);
             }
             foreach (var trait in p.story.traits.allTraits.ToList()) p.story.traits.RemoveTrait(trait);
             foreach (var memory in traits) memory.Apply(p);
@@ -124,7 +130,6 @@ namespace RimRogue
             Scribe_Defs.Look(ref xenotype, "xenotype");
             Scribe_Values.Look(ref xenotypeName, "xenotypeName");
             Scribe_Collections.Look(ref endogenes, "endogenes", LookMode.Def);
-            Scribe_Collections.Look(ref xenogenes, "xenogenes", LookMode.Def);
             Scribe_Collections.Look(ref skills, "skills", LookMode.Deep);
             Scribe_Collections.Look(ref traits, "traits", LookMode.Deep);
         }
@@ -180,7 +185,7 @@ namespace RimRogue
         }
         public void Apply(Pawn p)
         {
-            if (def == null) return;
+            if (def == null || (gene != null && p.genes?.GetGene(gene) == null)) return;
             var trait = new Trait(def, degree, forced);
             if (gene != null) trait.sourceGene = p.genes?.GetGene(gene);
             p.story.traits.GainTrait(trait, true);
@@ -194,7 +199,3 @@ namespace RimRogue
         }
     }
 }
-
-
-
-
