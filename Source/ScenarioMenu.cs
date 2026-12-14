@@ -1,0 +1,146 @@
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using HarmonyLib;
+using RimWorld;
+using UnityEngine;
+using Verse;
+
+namespace RimRogue
+{
+    internal class Start
+    {
+        internal ScenarioDef def;
+        internal int price, people;
+        internal string info;
+        static T Read<T>(ScenPart p,string field) => (T)AccessTools.Field(p.GetType(),field).GetValue(p);
+        internal static List<Start> Available()
+        {
+            var result=new List<Start>();
+            foreach(var d in DefDatabase<ScenarioDef>.AllDefs)
+            {
+                if (d.scenario==null || d.defName=="RimRogue" || d.defName=="Tutorial" || Filters.Blocked(d)) continue;
+                try
+                {
+                    var parts=d.scenario.AllParts.ToList();
+                    var setup=parts.OfType<ScenPart_ConfigPage_ConfigureStartingPawnsBase>().FirstOrDefault();
+                    if (setup==null) continue;
+                    int pawns=(int)AccessTools.Property(setup.GetType(),"TotalPawnCount").GetValue(setup);
+                    if (pawns<1) continue;
+                    double wealth=0;
+                    foreach(var p in parts)
+                    {
+                        if (p is ScenPart_ThingCount && (p is ScenPart_StartingThing_Defined || p is ScenPart_ScatterThings))
+                        {
+                            var thing=Read<ThingDef>(p,"thingDef");
+                            if (thing==null) continue;
+                            var material=Read<ThingDef>(p,"stuff") ?? (thing.MadeFromStuff ? GenStuff.DefaultStuffFor(thing) : null);
+                            wealth+=Math.Max(0,Read<int>(p,"count"))*StatDefOf.MarketValue.Worker.GetValue(StatRequest.For(thing,material,QualityCategory.Normal),true);
+                        }
+                        if (p is ScenPart_StartingAnimal) wealth+=(Read<PawnKindDef>(p,"animalKind")?.race.BaseMarketValue ?? 0)*Math.Max(0,Read<int>(p,"count"));
+                        if (p is ScenPart_StartingMech) wealth+=Read<PawnKindDef>(p,"mechKind")?.race.BaseMarketValue ?? 0;
+                    }
+                    int cost=(int)Math.Min(int.MaxValue,Math.Ceiling(Math.Max(0,wealth)/10));
+                    result.Add(new Start{def=d,people=pawns,price=cost,info=pawns+" starting colonist"+(pawns==1?"":"s")+
+                        "  ·  "+wealth.ToString("N1")+" silver ÷ 10  ·  "+cost+" MP\n\n"+d.scenario.GetFullInformationText()});
+                }
+                catch(Exception e) { Log.Warning("[Rim Rogue] Cannot preview "+d.defName+" — "+e.Message); }
+            }
+            return result.OrderBy(s=>s.price).ToList();
+        }
+    }
+
+    public sealed partial class RogueRun
+    {
+        internal void Choose(Start choice)
+        {
+            if (memory==null || changingWorld || (choice!=null && (Filters.Blocked(choice.def) || choice.price>MP+wallet.deposit))) return;
+            wallet.scenario=choice?.def.defName;
+            wallet.deposit=choice?.price ?? 0;
+            wallet.rp=Math.Min(wallet.rp,MP);
+        }
+        private sealed partial class BoundaryWindow
+        {
+            private List<Start> starts;
+            private Start preview;
+            private Vector2 details;
+            private string page="Passions", query="";
+            private List<Option> options;
+            private void Confirm(int cost,Action action)
+            {
+                if (run.RP<=run.MP-cost) { action(); return; }
+                var dialog=Dialog_MessageBox.CreateConfirmation("Your balance will fall from "+run.RP+" RP to "+(run.MP-cost)+" RP.",action);
+                dialog.layer=WindowLayer.Super;
+                Find.WindowStack.Add(dialog);
+            }
+            private void Scenarios(Rect area)
+            {
+                if(starts==null)
+                {
+                    starts=Start.Available();
+                    preview=starts.FirstOrDefault(s=>s.def.defName==run.wallet.scenario) ?? starts.FirstOrDefault();
+                }
+                float split=area.width*.4f;
+                Rect left=new Rect(0,area.y,split,area.height-44);
+                Rect content=new Rect(0,0,left.width-18,Math.Max(left.height,starts.Count*44));
+                Widgets.BeginScrollView(left,ref scroll,content);
+                int i=0;
+                foreach(var s in starts)
+                {
+                    if(RogueUI.Button(new Rect(0,44*i++,content.width,41),s.def.LabelCap+" · "+s.price+" MP",true,preview==s))
+                    { preview=s; details=Vector2.zero; }
+                }
+                Widgets.EndScrollView();
+                if(RogueUI.Button(new Rect(0,area.yMax-36,split-6,36),"Solo start · 0 MP",true,run.wallet.scenario==null)) run.Choose(null);
+                if(preview==null) return;
+                var right=new Rect(split+10,area.y,area.width-split-10,area.height-44);
+                var text=new Rect(0,0,right.width-18,Math.Max(right.height,Text.CalcHeight(preview.info,right.width-18)+16));
+                Widgets.BeginScrollView(right,ref details,text);
+                Widgets.Label(text,preview.info);
+                Widgets.EndScrollView();
+                int delta=preview.price-run.wallet.deposit;
+                bool selected=run.wallet.scenario==preview.def.defName;
+                if(RogueUI.Button(new Rect(right.x,area.yMax-36,right.width,36),selected?"Selected · refunded at life’s end":"Reserve "+preview.price+" MP for this life",!selected && delta<=run.MP,selected))
+                    Confirm(delta,()=>run.Choose(preview));
+            }
+            private void Upgrades(Rect area)
+            {
+                if(page=="Anomaly" && !run.VoidShop) { RogueUI.Label(area,"Complete Void awakening to unlock Anomaly traits and abilities.",RogueUI.Muted); return; }
+                string term=Widgets.TextField(new Rect(0,area.y,area.width*.4f,30),query);
+                if(term=="") RogueUI.Label(new Rect(8,area.y,area.width*.4f-8,30),"Search "+page.ToLower()+"…",RogueUI.Muted);
+                string info=page=="Endogenes"?"200 MP per complexity · Fixed price":page=="Traits"?
+                    run.PermanentTraits().Count()+" traits · "+Slots+" regular slots · Drawbacks grant MP":"Permanent traits, abilities and void touched";
+                RogueUI.Label(new Rect(area.width*.4f+12,area.y,area.width*.6f-12,30),info,RogueUI.Muted);
+                if(options==null || term!=query)
+                {
+                    query=term; scroll=Vector2.zero;
+                    options=run.Catalog(page).Where(o=>o.name.IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0)
+                        .OrderByDescending(run.Paid).ThenBy(o=>o.name).ToList();
+                }
+                Rect view=new Rect(0,area.y+40,area.width,area.height-40);
+                Rect full=new Rect(0,0,view.width-18,Math.Max(view.height,options.Count*45));
+                Widgets.BeginScrollView(view,ref scroll,full);
+                int first=Math.Max(0,(int)(scroll.y/45));
+                for(int i=first;i<Math.Min(options.Count,first+view.height/45+2);i++)
+                {
+                    var o=options[i];
+                    bool paid=run.Paid(o);
+                    int delta=run.Delta(o);
+                    string block=run.Block(o);
+                    Rect row=new Rect(0,i*45,full.width,42);
+                    Widgets.DrawBoxSolid(row,i%2==0?RogueUI.Panel:RogueUI.Surface);
+                    if(o.def is GeneDef g) Widgets.DrawTextureFitted(new Rect(6,row.y+4,34,34),g.Icon,1f);
+                    float x=o.def is GeneDef?48:10;
+                    RogueUI.Label(new Rect(x,row.y,row.width-x-270,42),o.name.Truncate(row.width-x-270),Color.white);
+                    TooltipHandler.TipRegion(row.LeftPart(.6f),o.info);
+                    RogueUI.Label(new Rect(row.xMax-259,row.y,102,42),(o.cost<0?"+":"")+Math.Abs(o.cost)+" MP",RogueUI.Gold);
+                    string label=block ?? (paid?(delta>0?"Return bonus":"Refund"):delta>run.MP?"Need "+(delta-run.MP)+" MP":"Select");
+                    if(RogueUI.Button(new Rect(row.xMax-154,row.y+4,149,34),label,block==null && delta<=run.MP,paid,o.info))
+                        Confirm(delta,()=>run.Toggle(o));
+                }
+                if(options.Count==0) RogueUI.Label(new Rect(8,0,full.width-8,36),"No matching entries.",RogueUI.Muted);
+                Widgets.EndScrollView();
+            }
+        }
+    }
+}

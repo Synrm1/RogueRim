@@ -21,7 +21,8 @@ namespace RimRogue
         public decimal Silver => rows.Sum(r => r.silver);
         public int Cost => (int)decimal.Ceiling(Silver / 10m);
 
-        internal static bool Listed(ThingDef d) => ThingSetMakerUtility.CanGenerate(d)
+        internal static bool Listed(ThingDef d) => !Filters.Blocked(d) && Eligible(d);
+        internal static bool Eligible(ThingDef d) => ThingSetMakerUtility.CanGenerate(d)
             && d.BaseMarketValue > 0f && !float.IsInfinity(d.BaseMarketValue);
 
         internal static Thing Make(ThingDef def, ThingDef stuff, QualityCategory quality)

@@ -9,11 +9,11 @@ namespace RimRogue
     public sealed partial class RogueRun
     {
         internal string ProtagonistName => hero?.Name?.ToStringShort ?? memory?.name?.ToStringShort ?? "Protagonist";
-        private sealed class BoundaryWindow : Window
+        private sealed partial class BoundaryWindow : Window
         {
             private readonly RogueRun run;
             private Vector2 scroll;
-            public override Vector2 InitialSize => new Vector2(Math.Min(760, UI.screenWidth - 24), Math.Min(610, UI.screenHeight - 30));
+            public override Vector2 InitialSize => new Vector2(Math.Min(860, UI.screenWidth - 24), Math.Min(670, UI.screenHeight - 30));
 
             internal BoundaryWindow(RogueRun run)
             {
@@ -29,11 +29,29 @@ namespace RimRogue
             {
                 bool first = run.memory == null;
                 RogueUI.Header(new Rect(0, 0, r.width, 80), run, first ? "RIM ROGUE  /  ARCHOTECH IMPRINT" : "RIM ROGUE  /  BETWEEN LIVES");
-                string intro = first ? "Your archotech blessing will carry your skills and traits into the next world."
-                    : run.shipEnding ? "Ship launched. Your imprint gained 1,000 MP." : "This life has ended. Your next life begins on a new planet.";
-                RogueUI.Label(new Rect(0, 85, r.width, 36), intro, RogueUI.Muted);
-                RogueUI.Label(new Rect(0, 126, r.width, 28), "Permanent passions", Color.white, GameFont.Medium);
-                RogueUI.Label(new Rect(0, 156, r.width, 35), "Each purchase lowers your RP limit. You can refund it here between lives.", RogueUI.Muted);
+                string intro = first ? "Choose what your soul will carry. Reserved MP lowers your RP limit." :
+                    (run.outcome ?? "Life ended")+"  ·  "+(run.wallet.scenario==null?"Solo start":DefDatabase<ScenarioDef>.GetNamedSilentFail(run.wallet.scenario)?.label)+"  ·  Scenario MP returns after this life.";
+                RogueUI.Label(new Rect(0,84,r.width,32),intro,RogueUI.Muted);
+                var pages = new[]{"Passions","Traits","Endogenes","Anomaly","Scenario"}
+                    .Where(p=>(p!="Scenario" || !first) && (p!="Anomaly" || ModsConfig.AnomalyActive) && (p!="Endogenes" || ModsConfig.BiotechActive)).ToList();
+                float cell=r.width/pages.Count;
+                for(int j=0;j<pages.Count;j++)
+                    if(RogueUI.Button(new Rect(j*cell,121,cell-3,34),pages[j],true,page==pages[j]))
+                    { page=pages[j]; options=null; query=""; scroll=Vector2.zero; }
+                var area=new Rect(0,166,r.width,r.height-220);
+                if(page=="Scenario") Scenarios(area);
+                else if(page!="Passions") Upgrades(area);
+                else Passions(r,first);
+                if(RogueUI.Button(new Rect(r.width-220,r.yMax-39,220,38), first ? "Enter colony" : "Begin life "+(run.Life+1), selected:true))
+                {
+                    Close(false);
+                    if(first) { ApplyUpgrades(run.hero,run.wallet); run.openingPending=false; }
+                    else run.BeginNextLife();
+                }
+            }
+            private void Passions(Rect r,bool first)
+            {
+                RogueUI.Label(new Rect(0,158,r.width,32),"Reserve MP for a passion. Refund it here between lives.",RogueUI.Muted);
                 var skills = first ? run.hero.skills.skills.Where(s => !s.TotallyDisabled).Select(s => s.def) : run.memory.Skills;
                 var sorted = skills.OrderBy(s => s.label).ToList();
                 var view = new Rect(0, 196, r.width, r.height - 250);
@@ -55,12 +73,6 @@ namespace RimRogue
                         run.SetPassion(skill, Passion.None);
                 }
                 Widgets.EndScrollView();
-                if (RogueUI.Button(new Rect(r.width - 220, r.yMax - 39, 220, 38), first ? "Enter colony" : "Begin life " + (run.Life + 1), selected: true))
-                {
-                    Close(false);
-                    if (first) run.openingPending = false;
-                    else run.BeginNextLife();
-                }
             }
 
             private void DrawChoice(Rect r, SkillDef skill, Passion tier)

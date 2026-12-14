@@ -1,47 +1,38 @@
-# Rim Rogue · Prototype 2
+# Rim Rogue
 
-A character-focused roguelike scenario for RimWorld 1.7.5028. Play as one pawn across successive worlds, earn RP from objectives and spend it on items.
+A RimWorld 1.7 mod about one colonist living successive lives on different planets. The repository includes the compiled assembly.
 
-## Install and play
+## Install
 
-1. Close RimWorld. If you installed Prototype 1, move its RimRogue folder outside Mods. Both builds use the same package ID so existing runs can load.
-2. Extract this archive into RimWorld's Mods folder. The mod metadata belongs at Mods/RimRogue/About/About.xml.
-3. Enable Rim Rogue · Prototype 2. Start a new colony with the Rim Rogue scenario, or load a Prototype 1 Rim Rogue save.
-4. Open **Rim Rogue** on the bottom bar. A new run starts at **0 RP / 500 MP**.
+1. Enable [Harmony for RimWorld](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077) before Core.
+2. Replace the previous Rim Rogue folder with this repository folder under RimWorld's Mods directory. Keep only one copy. The path should end in `Mods/RogueRim-main/About/About.xml` when using the GitHub ZIP.
+3. Enable **Rim Rogue** after Core and your expansions. Start a new colony with the **Rim Rogue** scenario. The first life is a solo naked start.
+4. Open the **Rim Rogue** tab on the bottom bar. **Options → Mod settings → Rim Rogue** controls item, trait, gene and scenario exclusions.
 
-The first life starts alone and naked. Skills, XP, passions, traits and the wallet follow the protagonist across planets. Each rebirth generates a fresh world. Equipment, clothing, inventory and the previous colony stay behind.
+## Lives and points
 
-## The item shop
+You begin at **0 RP / 500 MP**. RP pays for purchases during play. Your available MP caps your RP. Reserving MP below your current balance discards excess RP. Refunds restore capacity. They cannot restore discarded RP.
 
-Search by item name or definition ID. Choose a material or quality where supported, enter a quantity and add it to the cart. The catalog comes from the active game's generatable items and packable buildings with positive market value. The contents depend on your expansions and mods. Catalog items with variable contents use the game generator.
+At the start and between lives, choose passions, traits and permanent genes. A minor passion reserves 100 MP and a major passion reserves 500 MP total. Trait prices use rarity, degree and strength. Drawbacks grant MP that must be available to give back when refunded. The trait limit follows the game's generation range. Mods that replace trait generation independently may use different limits.
 
-One RP buys 10 silver of market value. The shop prepares the actual items, adds their values together, and rounds the final RP charge up once. Five steel cost 1 RP. Five steel plus one industrial medicine cost 3 RP. Remove an unwanted cart row with ×. Closing the tab clears the unpaid cart.
+With Biotech, endogenes cost **200 MP per complexity** with no escalation. Xenogenes start at **100 RP per complexity** and each purchase multiplies subsequent prices by 1.2 for this life. Prices round up. Archogenes unlock through Archonexus, or through the ship ending when Ideology is disabled.
 
-Check out while the protagonist is standing on the map you have open. Goods arrive near them. If the area is full, paid stacks wait in the current world's delivery queue and retry as space opens up.
+Your protagonist keeps their skills, passions, traits, endogenes, Anomaly abilities and void touched status. Each new world generates a fresh pawn at the original age. Old possessions, relationships, health conditions, titles, xenogenes, psylinks and psycasts stay behind. A new scenario can supply fresh gear and conditions. History records the previous planet, time, outcome and actual points gained. For saves created before age tracking, the first load supplies the age baseline.
 
-## Quests and events
+After a life ends, preview a scenario or keep the free solo start. Scenario MP returns when that life ends. The estimate sums the normal market value of defined starting and scattered goods, fixed animals and mechs, divides by ten and rounds up. Colonists, random pets, research and custom scripted assets have no fixed price in this estimate. The picker reads scenario definitions with standard starting pawn configuration. Custom scenarios requiring their own setup pages may need separate compatibility work.
 
-| Objective | Reward |
-|---|---|
-| Survive 60 days on one planet | 30 RP, repeatable each year |
-| Protagonist kills 10 pawns | 5 RP, followed by a 30-day cooldown on that world |
-| Complete the Void Awakening quest with Anomaly | +500 MP capacity and the run continues |
-| Launch an occupied colony ship | +1,000 MP capacity and a new life after the credits |
+The game saves a checkpoint before replacing the world. Load it to retry selection or generation.
 
-RP rewards fill the wallet up to available MP. Timers and kill progress start fresh on each planet. Migrated Prototype 1 runs begin their new objectives when loaded.
+## Quests and purchases
 
-The Overview shows the protagonist, current life, traits, highest skills, and minor quest progress. Timed quests appear under Quests. Major-quest payouts await specified amounts.
+- The Quests page tracks timed offers and 25 minor objectives. Timed quests round threat points to the nearest integer, multiply by 0.25 and round to whole RP. Both steps round halves up. The same reward appears in the vanilla quest description before acceptance.
+- Personal goals include survival, recovery, Bloodied, insect kills, having a child and caravan travel. Colony work counts across free colonists. Visits count distinct foreign settlements per set. World encounters count successful site quests. Once-only goals reset with the next world.
+- Items cost 1 RP per 10 silver, rounded up for the cart. Weather and random quests cost 50 RP, caravans 100, orbital traders 200 and psychic pulses 250.
+- Void awakening awards 500 MP and opens the Anomaly shop without ending the life. Ship launch, Royal ascent and Archonexus award 1,000, 1,500 and 2,000 MP respectively and start rebirth.
+- Royal ascent opens psylink upgrades at 500 RP per level. Vanilla psycasts cost 200 RP per level of the ability. With Vanilla Psycasts Expanded, the configured level limit applies and the mod sells only levels.
 
-In Events, choose a variant and pay RP when it starts. Weather costs 50, a caravan 100, an orbital trader 200, a psychic soothe or drone 250, and a random quest offer 50. Caravan and orbital trader kinds are selectable. Psychic pulses target the selected gender.
+## Testing and building
 
-With Biotech, the Xenogenes page applies a gene to the protagonist for this life. Base cost is 100 RP per point of complexity. Each purchase multiplies the next price by 1.2, rounded up to whole RP at checkout. All xenogenes and the purchase count reset on reincarnation. Endogenes carry over.
+Enable development mode for **Rim Rogue → Dev**. Use a spare save. You can fill RP, add MP, reset cooldowns, simulate story endings or end the life. These commands change the run.
 
-## Between lives
-
-The opening screen and the end-of-life screen show the permanent passion options. Minor reserves 100 MP and major reserves 500 MP total. Upgrading a purchased minor passion to major reserves another 400 MP. Refunds release the reserved MP. Existing 25 MP purchases keep their original reservation until changed or refunded.
-
-Choose **Enter colony** to finish the first setup or **Begin life** to reincarnate. The trait shop awaits a price schedule, and the Archonexus ending remains future work.
-
-## Source
-
-The archive includes the compiled assembly and C# source. To rebuild on Windows with PowerShell 7, run `./Source/Build.ps1 -RimWorldPath 'path/to/RimWorld'` from the mod folder.
+To rebuild on Windows, run `./Source/Build.ps1` in PowerShell 7. Pass `-RimWorldPath` and `-HarmonyPath` for a custom game directory and a path to the 1.7 Harmony mod's `0Harmony.dll`.

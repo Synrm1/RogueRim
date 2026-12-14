@@ -27,6 +27,7 @@ namespace RimRogue
         public override void PreOpen()
         {
             base.PreOpen();
+            geneCatalog = foundGenes = null;
             owner = Current.Game.GetComponent<RogueRun>();
             catalog = DefDatabase<ThingDef>.AllDefsListForReading.Where(ShopCart.Listed)
                 .OrderBy(d => d.label, StringComparer.CurrentCultureIgnoreCase).ToList();
@@ -128,21 +129,6 @@ namespace RimRogue
             Widgets.Label(new Rect(right, h - 52, width * .5f, 42), cart.Silver.ToString("0.##") + " silver");
             if (RogueUI.Button(new Rect(right + width * .48f, h - 52, width * .52f, 38), "Buy · " + cart.Cost + " RP", cart.Count > 0 && owner.Here && cart.Cost <= owner.RP, selected: cart.Count > 0))
                 feedback = owner.Buy(cart) ? "Order received." : "Check your balance and the protagonist’s map.";
-        }
-
-        private void DrawQuests(float width, float height)
-        {
-            var quests = Find.QuestManager.ActiveQuestsListForReading.Where(q => !q.hidden && q.acceptanceExpireTick > 0).ToList();
-            var bounds = new Rect(0, 0, width, height);
-            var full = new Rect(0, 0, width - 18, Math.Max(height, 208 + 34 * quests.Count));
-            Widgets.BeginScrollView(bounds, ref objectiveScroll, full);
-            DrawYear(new Rect(0, 0, full.width, 64));
-            DrawKills(new Rect(0, 72, full.width, 64));
-            RogueUI.Label(new Rect(0, 150, full.width, 31), "Timed quests", RogueUI.Cyan, GameFont.Medium);
-            if (quests.Count == 0) RogueUI.Label(new Rect(0, 187, full.width, 32), "No active timed quests.", RogueUI.Muted);
-            for (int i = 0; i < quests.Count; i++)
-                RogueUI.Label(new Rect(0, 187 + i * 34, full.width, 34), quests[i].name, Color.white);
-            Widgets.EndScrollView();
         }
 
     }

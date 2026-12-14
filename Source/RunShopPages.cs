@@ -54,7 +54,7 @@ namespace RimRogue
             if (foundGenes == null || geneQuery != query)
             {
                 geneQuery = query;
-                if (geneCatalog == null) geneCatalog = DefDatabase<GeneDef>.AllDefs.OrderBy(g => g.label).ToList();
+                if (geneCatalog == null) geneCatalog = DefDatabase<GeneDef>.AllDefs.Where(owner.AllowedGene).OrderBy(g => g.label).ToList();
                 foundGenes = geneCatalog.Where(g => g.label.IndexOf(query.Trim(), StringComparison.CurrentCultureIgnoreCase) >= 0).ToList();
                 geneScroll = Vector2.zero;
             }

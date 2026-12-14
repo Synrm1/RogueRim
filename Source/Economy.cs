@@ -6,13 +6,14 @@ using Verse;
 
 namespace RimRogue
 {
-    public sealed class Wallet : IExposable
+    public sealed partial class Wallet : IExposable
     {
         public int rp, mp = 500;
         public Dictionary<SkillDef, Passion> purchased = new Dictionary<SkillDef, Passion>();
         public List<SkillDef> passions = new List<SkillDef>();
         public void ExposeData()
         {
+            SaveProgress();
             // Older saves omitted these values when they equaled the original defaults.
             Scribe_Values.Look(ref rp, "rp", 5, forceSave: true);
             Scribe_Values.Look(ref mp, "mp", 50, forceSave: true);
@@ -41,7 +42,7 @@ namespace RimRogue
         public bool Active => hero != null || memory != null;
         public int Life => life;
         public int RP => wallet?.rp ?? 0;
-        public int MP => wallet == null ? 0 : wallet.mp - LegacyPassionCost * wallet.passions.Count - wallet.purchased.Values.Sum(PassionPrice);
+        public int MP => wallet == null ? 0 : Math.Max(0, wallet.mp - wallet.deposit - wallet.upgrades.Values.Sum() - LegacyPassionCost * wallet.passions.Count - wallet.purchased.Values.Sum(PassionPrice));
         public int Days => Math.Max(0, Find.TickManager.TicksGame - yearStart) / GenDate.TicksPerDay;
         public int Cooldown => Math.Max(0, killReady - Find.TickManager.TicksGame);
         public int Kills => Math.Max(0, PawnKills - killsAtStart);
@@ -53,6 +54,7 @@ namespace RimRogue
         {
             if (wallet == null) wallet = new Wallet();
             yearStart = Find.TickManager.TicksGame;
+            InitProgress();
             launchesSeen = Find.StoryWatcher.statsRecord.colonistsLaunched;
             killsAtStart = PawnKills;
             foreach (var q in Find.QuestManager.QuestsListForReading)
@@ -62,6 +64,7 @@ namespace RimRogue
         public override void LoadedGame()
         {
             // Prototype 1 saves have the hero reference but no currency or quest history.
+            if (wallet != null) InitProgress();
             if (Active && wallet == null) InitializeEconomy();
             else if (hero != null && killsAtStart < 0)
             {
@@ -72,6 +75,7 @@ namespace RimRogue
 
         private void ExposeEconomy()
         {
+            SaveGoals();
             Scribe_Values.Look(ref openingPending, "openingImprint");
             Scribe_Values.Look(ref genePurchases, "genePurchases");
             Scribe_Deep.Look(ref wallet, "imprintWallet");
@@ -112,21 +116,15 @@ namespace RimRogue
                 killReady = tick + 30 * GenDate.TicksPerDay;
                 Award("Ten pawn kills", 5);
             }
-            foreach (var quest in Find.QuestManager.QuestsListForReading)
-            {
-                if (quest.State != QuestState.EndedSuccess || !settled.Add(quest.id)) continue;
-                if (quest.root?.defName == "EndGame_VoidAwakening")
-                {
-                    wallet.mp += 500;
-                    Messages.Message("Void awakening complete · Capacity +500 MP.", MessageTypeDefOf.PositiveEvent, false);
-                }
-            }
+            CheckGoals();
+            foreach (var quest in Find.QuestManager.QuestsListForReading) Settle(quest);
         }
 
         private void Award(string reason, int reward)
         {
             int gained = Math.Min(reward, MP - wallet.rp);
             wallet.rp += gained;
+            earnedRP += gained;
             Messages.Message(reason + " · +" + gained + " RP" + (gained < reward ? " (capacity reached)." : "."), MessageTypeDefOf.PositiveEvent, false);
         }
 
@@ -158,11 +156,10 @@ namespace RimRogue
             if (!shipEnding && launches > launchesSeen)
             {
                 launchesSeen = launches;
-                shipEnding = true;
-                wallet.mp += 1000;
-                RecordDeath(hero);
+                Story("Ship launch");
             }
             if (!shipEnding) return false;
+            if (ShipCountdown.CountingDown || ArchonexusCountdown.CountdownActivated) return true;
             var credits = Find.WindowStack.WindowOfType<Screen_Credits>();
             if (credits == null || !credits.wonGame) return false;
             credits.exitToMainMenu = false;

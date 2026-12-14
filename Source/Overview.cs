@@ -7,7 +7,7 @@ namespace RimRogue
 {
     public sealed partial class RogueTab
     {
-        private enum Section { Overview, Items, Events, Xenogenes, Quests }
+        private enum Section { Overview, Items, Events, Xenogenes, Psycasts, Quests, History, Dev }
         private Section page;
         private Vector2 bodyScroll;
         private static readonly Section[] sections = (Section[])Enum.GetValues(typeof(Section));
@@ -15,6 +15,7 @@ namespace RimRogue
         private void Select(Section section)
         {
             page = section;
+            journal = Vector2.zero;
             feedback = "";
             offers = null;
             bodyScroll = Vector2.zero;
@@ -24,11 +25,12 @@ namespace RimRogue
         {
             if (owner == null || owner != Current.Game.GetComponent<RogueRun>()) return;
             RogueUI.Header(new Rect(0, 0, rect.width, 80), owner, "RIM ROGUE  /  ARCHOTECH IMPRINT");
-            int count = sections.Length - (ModsConfig.BiotechActive ? 0 : 1);
+            int count = sections.Length - (ModsConfig.BiotechActive ? 0 : 1) - (ModsConfig.RoyaltyActive ? 0 : 1) - (Prefs.DevMode ? 0 : 1);
             float cell = rect.width / count;
             int index = 0;
             foreach (var section in sections)
             {
+                if (section == Section.Psycasts && !ModsConfig.RoyaltyActive || section == Section.Dev && !Prefs.DevMode) continue;
                 if (section == Section.Xenogenes && !ModsConfig.BiotechActive) continue;
                 if (RogueUI.Button(new Rect(index++ * cell, 88, cell - 3, 34), section.ToString(), selected: page == section)) Select(section);
             }
@@ -43,6 +45,9 @@ namespace RimRogue
                 case Section.Items: DrawShop(area.width, area.height); break;
                 case Section.Events: DrawEvents(area); break;
                 case Section.Xenogenes: DrawGenes(area); break;
+                case Section.History: History(area); break;
+                case Section.Dev: Dev(area); break;
+                case Section.Psycasts: Psychic(area); break;
                 case Section.Quests: DrawQuests(area.width, area.height); break;
             }
             if (compact) Widgets.EndScrollView(); else GUI.EndGroup();

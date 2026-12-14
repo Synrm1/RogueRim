@@ -1,0 +1,132 @@
+using System;
+using System.Linq;
+using HarmonyLib;
+using RimWorld;
+using RimWorld.Planet;
+using Verse;
+using Verse.AI;
+
+namespace RimRogue
+{
+    // Observe completed game events. Never replace the game's results.
+    internal static class Hooks
+    {
+        internal static void Install()
+        {
+            var h = new Harmony("rimrogue.rebirth");
+            void Watch(Type type, string method, string after, string before = null)
+            {
+                try
+                {
+                    var target = AccessTools.Method(type,method);
+                    h.Patch(target, before == null ? null : new HarmonyMethod(typeof(Hooks),before),
+                        after == null ? null : new HarmonyMethod(typeof(Hooks),after));
+                }
+                catch(Exception e) { Log.Error("[Rim Rogue] Cannot observe " + type.Name + "." + method + " — " + e); }
+            }
+            Watch(typeof(MainTabWindow_Quests),"DoDescription",nameof(Preview));
+            Watch(typeof(Pawn_RecordsTracker),"AddTo",nameof(Added));
+            Watch(typeof(Pawn_RecordsTracker),"Increment",nameof(Recorded));
+            Watch(typeof(Pawn_HealthTracker),"MakeUndowned",nameof(Recovered));
+            Watch(typeof(Pawn),"Kill",nameof(Killed),nameof(Dying));
+            Watch(typeof(GenRecipe),"PostProcessProduct",nameof(Crafted));
+            Watch(typeof(ResearchManager),"FinishProject",nameof(Research),nameof(ResearchStart));
+            Watch(typeof(Pawn_JobTracker),"EndCurrentJob",null,nameof(Rescued));
+            Watch(typeof(TradeDeal),"TryExecute",nameof(Traded),nameof(Trading));
+            Watch(typeof(QuestManager),"Notify_PawnBorn",nameof(Born));
+            Watch(typeof(WorldObject),"set_Tile",nameof(Moved),nameof(Moving));
+            Watch(typeof(Quest),"End",nameof(Finished),nameof(Finishing));
+            Watch(typeof(ArchonexusCountdown),"EndGame",nameof(Archonexus));
+            Watch(typeof(QuestPart_EndGame),"Notify_QuestSignalReceived",nameof(Royal));
+        }
+        static void Preview(UnityEngine.Rect __0, ref float __1, Quest ___selected)
+        {
+            if (RogueRun.Live==null || ___selected==null || !RogueRun.Major(___selected) || ___selected.EverAccepted) return;
+            RogueUI.Label(new UnityEngine.Rect(__0.x,__1+4,__0.width,28),
+                "Rim Rogue reward  ·  "+RogueRun.Reward(___selected.points)+" RP",RogueUI.Gold);
+            __1+=34;
+        }
+        static void Added(RecordDef __0, float __1, Pawn ___pawn)
+        {
+            if (Goal.Index.ContainsKey(__0.defName) && ___pawn.IsFreeColonist) RogueRun.Live?.Advance(__0.defName,(int)__1);
+        }
+        static void Recorded(RecordDef __0, Pawn ___pawn)
+        {
+            if (Goal.Index.ContainsKey(__0.defName) && ___pawn.IsFreeColonist) RogueRun.Live?.Advance(__0.defName);
+        }
+        static void Recovered(Pawn ___pawn)
+        {
+            var r = RogueRun.Live;
+            if (r?.Hero == ___pawn && !___pawn.Dead && !___pawn.Downed) r?.Advance("stand");
+        }
+        static void Dying(Pawn __instance, DamageInfo? __0, Hediff __1)
+        {
+            var r = RogueRun.Live;
+            if (r?.Hero == __instance) r.outcome = __1?.LabelCap.ToString() ?? __0?.Def?.label ?? "Death";
+        }
+        static void Killed(Pawn __instance, DamageInfo? __0)
+        {
+            var r = RogueRun.Live;
+            if (r == null) return;
+            if (__instance == r.Hero)
+            {
+                if (__instance.Dead) r.RecordDeath(__instance);
+                else r.outcome = null;
+            }
+            else if (__instance.Dead && __instance.RaceProps.Insect && __0?.Instigator == r.Hero) r.Advance("bugs");
+        }
+        static void Crafted(Thing __result, Pawn __2)
+        {
+            if (__2?.IsFreeColonist == true && __result != null && __result.TryGetQuality(out var q) && q >= QualityCategory.Excellent)
+                RogueRun.Live?.Advance(q.ToString());
+        }
+        static void ResearchStart(ResearchProjectDef __0, out bool __state) => __state = !__0.IsFinished;
+        static void Research(ResearchProjectDef __0, bool __state)
+        {
+            if (__state && __0.IsFinished) RogueRun.Live?.Advance("research");
+        }
+        static void Rescued(JobCondition __0, Pawn ___pawn, Job ___curJob)
+        {
+            if (__0 != JobCondition.Succeeded || ___curJob?.def != JobDefOf.Rescue || !___pawn.IsFreeColonist) return;
+            var p = ___curJob.targetA.Pawn;
+            if (p != null && !p.Dead && p.RaceProps.Humanlike && p.Faction != Faction.OfPlayer && !p.IsPrisoner)
+                RogueRun.Live?.Rescue(p);
+        }
+        static void Trading(TradeDeal __instance, out float __state)
+        {
+            __state = RogueRun.Live == null || TradeSession.giftMode ? 0 :
+                __instance.AllTradeables.Where(t=> !t.IsCurrency && t.ActionToDo == TradeAction.PlayerSells)
+                .Sum(t=>Math.Abs(t.CountToTransfer) * t.GetPriceFor(TradeAction.PlayerSells));
+        }
+        static void Traded(bool __result, bool __0, float __state)
+        {
+            if (__result && __0 && __state > 0) RogueRun.Live?.Sold(__state);
+        }
+        static void Born(Thing __0, Thing __1, Pawn __2, Pawn __3)
+        {
+            var r = RogueRun.Live;
+            if (r != null && __0 is Pawn baby && !baby.Dead && (r.Hero == __1 || r.Hero == __2 || r.Hero == __3)) r.Advance("child");
+        }
+        static void Moving(WorldObject __instance, out PlanetTile __state) => __state = __instance.Tile;
+        static void Moved(WorldObject __instance, PlanetTile __state)
+        {
+            if (!(__instance is Caravan c) || !c.Spawned || !__state.Valid || !c.Tile.Valid || c.Tile == __state) return;
+            var r = RogueRun.Live;
+            if (r == null || !c.PawnsListForReading.Contains(r.Hero)) return;
+            r.Advance("travel");
+            r.Visit(Find.WorldObjects.SettlementAt(c.Tile));
+        }
+        static void Finishing(Quest __instance)
+        {
+            if (RogueRun.Live != null && __instance.PartsListForReading.OfType<QuestPart_SpawnWorldObject>().Any(p=>p.worldObject is Site))
+                RogueRun.Live.RememberSite(__instance.id);
+        }
+        static void Finished(Quest __instance) => RogueRun.Live?.Settle(__instance);
+        static void Archonexus() => RogueRun.Live?.Story("Archonexus");
+        static void Royal(QuestPart_EndGame __instance, Signal __0)
+        {
+            if (__instance.inSignal == __0.tag && __instance.quest?.root?.defName == "EndGame_RoyalAscent")
+                RogueRun.Live?.Story("Royal ascent");
+        }
+    }
+}

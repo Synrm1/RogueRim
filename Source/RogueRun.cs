@@ -28,7 +28,7 @@ namespace RimRogue
 
         public override void StartedNewGame()
         {
-            if (!game.Scenario.AllParts.Any(part => part is RebirthPart)) return;
+            if (wallet == null && !game.Scenario.AllParts.Any(part => part is RebirthPart)) return;
             hero = game.InitData.startingAndOptionalPawns[0];
             InitializeEconomy();
             openingPending = life == 1;
@@ -38,6 +38,8 @@ namespace RimRogue
         {
             if (dead == null || dead != hero || memory != null) return;
             memory = new LifeMemory(dead);
+            memory.Prepare(wallet);
+            Archive();
             foreach (var kv in priorPassions) memory.RemoveImprint(kv.Key, kv.Value, AppliedPassion(kv.Key, kv.Value));
         }
 
@@ -74,6 +76,8 @@ namespace RimRogue
             var nextLife = life + 1;
             var inherited = memory;
             var nextWallet = wallet;
+            var scenario = DefDatabase<ScenarioDef>.GetNamedSilentFail(wallet.scenario ?? "RimRogue");
+            if (scenario == null) { scenario = DefDatabase<ScenarioDef>.GetNamed("RimRogue"); wallet.deposit = 0; }
 
             LongEventHandler.QueueLongEvent(() =>
             {
@@ -89,7 +93,7 @@ namespace RimRogue
                     permadeath = commitment,
                     mapSize = previous.initialMapSize.x
                 };
-                next.Scenario = DefDatabase<ScenarioDef>.GetNamed("RimRogue").scenario;
+                next.Scenario = scenario.scenario;
                 next.Scenario.PreConfigure();
                 next.storyteller = new Storyteller(storyteller.def, storyteller.difficultyDef, storyteller.difficulty);
                 next.World = WorldGenerator.GenerateWorld(previous.planetCoverage, Guid.NewGuid().ToString("N"),
@@ -104,7 +108,8 @@ namespace RimRogue
                     faction.ideos.PrimaryIdeo.initialPlayerIdeo = true;
                 }
                 next.Scenario.PostIdeoChosen();
-                var successor = inherited.CreateSuccessor();
+                var successor = inherited.CreateSuccessor(wallet.scenario == null);
+                ApplyUpgrades(successor, nextWallet);
                 next.InitData.PrepForMapGen();
                 next.Scenario.PreMapGenerate();
                 var run = next.GetComponent<RogueRun>();

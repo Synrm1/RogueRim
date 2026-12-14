@@ -26,10 +26,14 @@ namespace RimRogue
         private List<RememberedSkill> skills;
         private List<RememberedTrait> traits;
 
+        private List<AbilityDef> powers;
+        internal bool touched;
         public LifeMemory() { }
 
         public LifeMemory(Pawn p)
         {
+            powers = p.abilities?.abilities.Where(a => RogueRun.Anomaly(a.def)).Select(a => a.def).ToList();
+            touched = p.health.hediffSet.hediffs.Any(h=>h.def.defName == "VoidTouched");
             name = p.Name;
             gender = p.gender;
             age = p.ageTracker.AgeBiologicalTicks;
@@ -67,7 +71,22 @@ namespace RimRogue
             if (record != null && record.Passion == applied) record.Passion = prior;
         }
 
-        public Pawn CreateSuccessor()
+        internal IEnumerable<GeneDef> Genes => endogenes ?? Enumerable.Empty<GeneDef>();
+        internal IEnumerable<TraitDef> Traits => traits.Where(t=>t.Def != null && !t.FromGene).Select(t=>t.Def);
+        internal bool HasPower(AbilityDef d) => powers?.Contains(d) == true;
+        internal void Prepare(Wallet w)
+        {
+            age = w.firstAge;
+            chronologicalAge = w.firstChrono;
+            stage = w.firstStage;
+            var paid = w.upgrades;
+            endogenes?.RemoveAll(g=>g != null && paid.ContainsKey("g/"+g.defName));
+            traits.RemoveAll(t=>t.Purchased(paid));
+            powers?.RemoveAll(a=>paid.ContainsKey("a/"+a.defName) || (a.defName=="VoidTerror" && touched));
+            if (paid.ContainsKey("v/VoidTouched")) touched = false;
+        }
+
+        public Pawn CreateSuccessor(bool naked = true)
         {
             var request = StartingPawnUtility.GetGenerationRequest(0);
             request.FixedGender = gender;
@@ -105,6 +124,13 @@ namespace RimRogue
             p.story.HairColor = hairColor;
             p.story.SkinColorBase = skinColor;
             if (p.style != null && beard != null) p.style.beardDef = beard;
+            if (ModsConfig.AnomalyActive)
+            {
+                if (touched) p.health.AddHediff(DefDatabase<HediffDef>.GetNamed("VoidTouched"));
+                if (powers != null) foreach (var d in powers)
+                    if (d != null && p.abilities.GetAbility(d) == null) p.abilities.GainAbility(d);
+            }
+            if (!naked) return p;
             p.apparel.DestroyAll();
             p.equipment.DestroyAllEquipment();
             p.inventory.innerContainer.ClearAndDestroyContents();
@@ -114,6 +140,8 @@ namespace RimRogue
 
         public void ExposeData()
         {
+            Scribe_Collections.Look(ref powers,"powers",LookMode.Def);
+            Scribe_Values.Look(ref touched,"touched");
             Scribe_Deep.Look(ref name, "name");
             Scribe_Values.Look(ref gender, "gender");
             Scribe_Values.Look(ref age, "age");
@@ -175,6 +203,10 @@ namespace RimRogue
         private int degree;
         private bool forced;
         private GeneDef gene;
+        internal TraitDef Def => def;
+        internal bool FromGene => gene != null;
+        internal bool Purchased(Dictionary<string,int> paid) => gene != null ? paid.ContainsKey("g/"+gene.defName) :
+            def != null && paid.ContainsKey("t/"+def.defName+"/"+degree);
         public RememberedTrait() { }
         public RememberedTrait(Trait t)
         {

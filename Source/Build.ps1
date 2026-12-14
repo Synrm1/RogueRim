@@ -1,6 +1,11 @@
 param(
-    [string] $RimWorldPath = "${env:ProgramFiles(x86)}\Steam\steamapps\common\RimWorld"
+    [string] $RimWorldPath = "${env:ProgramFiles(x86)}\Steam\steamapps\common\RimWorld",
+    [string] $HarmonyPath
 )
+if (!$HarmonyPath) {
+    $HarmonyPath = Join-Path $RimWorldPath '..\..\workshop\content\294100\2009463077\1.7\Assemblies\0Harmony.dll'
+}
+$HarmonyPath = (Resolve-Path -LiteralPath $HarmonyPath -ErrorAction Stop).Path
 $ErrorActionPreference = 'Stop'
 # PowerShell 7 includes the Roslyn C# compiler. Reference the installed game runtime.
 foreach ($lib in 'Microsoft.CodeAnalysis','Microsoft.CodeAnalysis.CSharp') {
@@ -12,6 +17,7 @@ $trees = [Microsoft.CodeAnalysis.SyntaxTree[]] @(
     }
 )
 $references = [Microsoft.CodeAnalysis.MetadataReference[]] @(
+    [Microsoft.CodeAnalysis.MetadataReference]::CreateFromFile($HarmonyPath)
     foreach ($file in Get-ChildItem $RimWorldPath -Filter '*.dll') {
         try { [Reflection.AssemblyName]::GetAssemblyName($file.FullName) | Out-Null }
         catch [BadImageFormatException] { continue }
