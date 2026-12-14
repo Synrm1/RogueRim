@@ -8,14 +8,13 @@ namespace RimRogue
 {
     public sealed class Wallet : IExposable
     {
-        public int rp = 5, mp = 50;
-        public bool supplyStartUnlocked;
+        public int rp, mp = 500;
         public List<SkillDef> passions = new List<SkillDef>();
         public void ExposeData()
         {
-            Scribe_Values.Look(ref rp, "rp", 5);
-            Scribe_Values.Look(ref mp, "mp", 50);
-            Scribe_Values.Look(ref supplyStartUnlocked, "supplyStartUnlocked");
+            // Older saves omitted these values when they equaled the original defaults.
+            Scribe_Values.Look(ref rp, "rp", 5, forceSave: true);
+            Scribe_Values.Look(ref mp, "mp", 50, forceSave: true);
             Scribe_Collections.Look(ref passions, "reservedPassions", LookMode.Def);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
@@ -32,27 +31,26 @@ namespace RimRogue
         private bool shipEnding;
         private HashSet<int> settled = new HashSet<int>();
         private List<Thing> parcels = new List<Thing>();
-        private bool supplyStart;
         private Window betweenLives;
 
         public Pawn Hero => hero;
         public bool Active => hero != null || memory != null;
         public int Life => life;
         public int RP => wallet?.rp ?? 0;
-        public int MP => wallet == null ? 0 : wallet.mp - PassionCost * wallet.passions.Count;
+        public int MP => wallet == null ? 0 : wallet.mp - LegacyPassionCost * wallet.passions.Count;
         public int Days => Math.Max(0, Find.TickManager.TicksGame - yearStart) / GenDate.TicksPerDay;
         public int Cooldown => Math.Max(0, killReady - Find.TickManager.TicksGame);
-        public int Kills => Math.Max(0, HumanKills - killsAtStart);
-        public bool SuppliesUnlocked => wallet?.supplyStartUnlocked == true;
+        public int Kills => Math.Max(0, PawnKills - killsAtStart);
         public bool Here => hero != null && !hero.Dead && hero.Spawned && hero.Map == Find.CurrentMap && memory == null;
-        private int HumanKills => hero?.records?.GetAsInt(RecordDefOf.KillsHumanlikes) ?? 0;
+        private int PawnKills => hero?.records?.GetAsInt(RecordDefOf.Kills) ?? 0;
+        private int legacyKillBaseline;
 
         private void InitializeEconomy()
         {
             if (wallet == null) wallet = new Wallet();
             yearStart = Find.TickManager.TicksGame;
             launchesSeen = Find.StoryWatcher.statsRecord.colonistsLaunched;
-            killsAtStart = HumanKills;
+            killsAtStart = PawnKills;
             foreach (var q in Find.QuestManager.QuestsListForReading)
                 if (q.State == QuestState.EndedSuccess) settled.Add(q.id);
         }
@@ -61,6 +59,11 @@ namespace RimRogue
         {
             // Prototype 1 saves have the hero reference but no currency or quest history.
             if (Active && wallet == null) InitializeEconomy();
+            else if (hero != null && killsAtStart < 0)
+            {
+                int previousProgress = Math.Max(0, hero.records.GetAsInt(RecordDefOf.KillsHumanlikes) - legacyKillBaseline);
+                killsAtStart = Math.Max(0, PawnKills - previousProgress);
+            }
         }
 
         private void ExposeEconomy()
@@ -72,7 +75,9 @@ namespace RimRogue
             Scribe_Values.Look(ref yearStart, "survivalStarted");
             Scribe_Values.Look(ref launchesSeen, "launchesSeen");
             Scribe_Values.Look(ref shipEnding, "shipEnding");
-            Scribe_Values.Look(ref killsAtStart, "killBaseline");
+            Scribe_Values.Look(ref killsAtStart, "pawnKillBaseline", -1);
+            if (Scribe.mode == LoadSaveMode.LoadingVars && killsAtStart < 0)
+                Scribe_Values.Look(ref legacyKillBaseline, "killBaseline");
             Scribe_Values.Look(ref killReady, "killReadyTick");
             Scribe_Collections.Look(ref settled, "settledQuests", LookMode.Value);
             Scribe_Collections.Look(ref parcels, "paidGoods", LookMode.Deep);
@@ -92,14 +97,14 @@ namespace RimRogue
             while (tick - yearStart >= GenDate.TicksPerYear)
             {
                 yearStart += GenDate.TicksPerYear;
-                Award("Survived one year", 30, true);
+                Award("Survived one year", 30);
             }
-            if (tick < killReady) killsAtStart = HumanKills;
+            if (tick < killReady) killsAtStart = PawnKills;
             else if (Kills >= 10)
             {
-                killsAtStart = HumanKills;
+                killsAtStart = PawnKills;
                 killReady = tick + 30 * GenDate.TicksPerDay;
-                Award("Ten humanlike kills", 5, false);
+                Award("Ten pawn kills", 5);
             }
             foreach (var quest in Find.QuestManager.QuestsListForReading)
             {
@@ -109,21 +114,14 @@ namespace RimRogue
                     wallet.mp += 500;
                     Messages.Message("Void awakening complete · Capacity +500 MP.", MessageTypeDefOf.PositiveEvent, false);
                 }
-                else if (quest.EverAccepted && !quest.hidden && quest.acceptanceExpireTick > 0)
-                    Award(quest.name, MajorReward(quest), true);
             }
         }
 
-        internal static int MajorReward(Quest q) => q.challengeRating >= 3 ? 35 : q.challengeRating == 2 ? 20 : 10;
-
-        private void Award(string reason, int reward, bool unlock)
+        private void Award(string reason, int reward)
         {
             int gained = Math.Min(reward, MP - wallet.rp);
             wallet.rp += gained;
-            bool first = unlock && !wallet.supplyStartUnlocked;
-            if (unlock) wallet.supplyStartUnlocked = true;
-            Messages.Message(reason + " · +" + gained + " RP" + (gained < reward ? " (capacity reached)" : "") +
-                (first ? " · Provisioned landing unlocked." : "."), MessageTypeDefOf.PositiveEvent, false);
+            Messages.Message(reason + " · +" + gained + " RP" + (gained < reward ? " (capacity reached)." : "."), MessageTypeDefOf.PositiveEvent, false);
         }
 
         internal bool Buy(ShopCart cart)
@@ -147,29 +145,6 @@ namespace RimRogue
         }
         internal int Pending => parcels.Count;
 
-        internal bool BuyEvent(IncidentDef incident, int price)
-        {
-            if (!Here || RP < price) return false;
-            IIncidentTarget target = incident.targetTags.Contains(IncidentTargetTagDefOf.World) ? (IIncidentTarget)Find.World : hero.Map;
-            var parms = StorytellerUtility.DefaultParmsNow(incident.category, target);
-            if (!incident.Worker.CanFireNow(parms) || !incident.Worker.TryExecute(parms)) return false;
-            wallet.rp -= price;
-            return true;
-        }
-
-        internal bool BuyRain()
-        {
-            if (!Here || RP < 8) return false;
-            var map = hero.Map;
-            var rain = DefDatabase<WeatherDef>.GetNamed("Rain");
-            if (map.weatherDecider.ForcedWeather != null || map.weatherManager.curWeather == rain ||
-                !map.Biome.baseWeatherCommonalities.Any(w => w.weather == rain && w.commonality > 0) ||
-                !rain.temperatureRange.Includes(map.mapTemperature.OutdoorTemp)) return false;
-            map.weatherManager.TransitionTo(rain);
-            wallet.rp -= 8;
-            return true;
-        }
-
         private bool AwaitShipCredits()
         {
             if (wallet == null || hero == null) return false;
@@ -179,7 +154,6 @@ namespace RimRogue
                 launchesSeen = launches;
                 shipEnding = true;
                 wallet.mp += 1000;
-                wallet.supplyStartUnlocked = true;
                 RecordDeath(hero);
             }
             if (!shipEnding) return false;
@@ -189,23 +163,5 @@ namespace RimRogue
             return true;
         }
 
-        private void ChooseLanding()
-        {
-            if (!SuppliesUnlocked) { BeginNextLife(); return; }
-            var box = new Dialog_MessageBox("Your archotech imprint holds two landing patterns. Choose how to arrive on the next planet.",
-                "Naked landing", () => StartWith(false), "Provisioned · 3 meals, 2 medicine", () => StartWith(true),
-                title: "Choose your next start", layer: WindowLayer.Super);
-            box.closeOnCancel = false;
-            betweenLives = box;
-            Find.WindowStack.Add(box);
-        }
-        private void StartWith(bool provisions)
-        {
-            supplyStart = provisions;
-            BeginNextLife();
-        }
     }
 }
-
-
-

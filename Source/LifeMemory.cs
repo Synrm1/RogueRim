@@ -54,8 +54,6 @@ namespace RimRogue
             traits = p.story.traits.allTraits.Select(t => new RememberedTrait(t)).ToList();
         }
 
-        internal Passion BasePassion(SkillDef skill) => skills.First(s => s.Def == skill).Passion;
-        internal IEnumerable<SkillDef> Skills => skills.Where(s => s.Def != null).Select(s => s.Def);
         internal void RemoveImprint(SkillDef skill, Passion prior)
         {
             var record = skills.FirstOrDefault(s => s.Def == skill);

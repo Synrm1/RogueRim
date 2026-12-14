@@ -9,7 +9,7 @@ namespace RimRogue
 {
     public sealed partial class RogueRun
     {
-        internal const int PassionCost = 25;
+        private const int LegacyPassionCost = 25;
         private Dictionary<SkillDef, Passion> priorPassions = new Dictionary<SkillDef, Passion>();
 
         private void ApplyImprints(Pawn pawn)
@@ -21,16 +21,6 @@ namespace RimRogue
                 priorPassions[def] = skill.passion;
                 skill.passion++;
             }
-        }
-
-        internal bool ToggleImprint(SkillDef skill)
-        {
-            if (changingWorld || memory == null || !memory.Skills.Contains(skill)) return false;
-            if (wallet.passions.Remove(skill)) return true;
-            if (MP < PassionCost || memory.BasePassion(skill) >= Passion.Major) return false;
-            wallet.passions.Add(skill);
-            wallet.rp = Math.Min(wallet.rp, MP);
-            return true;
         }
 
         private void OpenImprints()
@@ -49,33 +39,30 @@ namespace RimRogue
             public Imprints(RogueRun run)
             {
                 this.run = run;
-                skills = run.memory.Skills.OrderBy(d => d.label).ToList();
+                skills = run.wallet.passions.OrderBy(d => d.label).ToList();
                 forcePause = true; doCloseButton = true; layer = WindowLayer.Super;
             }
 
             public override void DoWindowContents(Rect rect)
             {
                 Text.Font = GameFont.Medium;
-                Widgets.Label(new Rect(0, 0, rect.width, 35), "Passion imprints");
+                Widgets.Label(new Rect(0, 0, rect.width, 35), "Passion refunds");
                 Text.Font = GameFont.Small;
                 Widgets.Label(new Rect(0, 41, rect.width, 46),
-                    run.RP + " RP / " + run.MP + " MP   ·   Reserve 25 MP for one extra passion level.");
+                    run.RP + " RP / " + run.MP + " MP   ·   Refund a previously purchased upgrade.");
                 var view = new Rect(0, 87, rect.width, rect.height - 144);
                 var inside = new Rect(0, 0, view.width - 18, Math.Max(view.height, skills.Count * 34));
                 Widgets.BeginScrollView(view, ref scroll, inside);
                 for (int i = 0; i < skills.Count; i++)
                 {
                     var skill = skills[i];
-                    var passion = run.memory.BasePassion(skill);
-                    bool bought = run.wallet.passions.Contains(skill);
-                    Widgets.Label(new Rect(0, i * 34 + 2, inside.width - 192, 30), skill.LabelCap + "  ·  " + (bought && passion < Passion.Major ? passion + 1 : passion));
-                    if (!bought && (passion >= Passion.Major || run.MP < PassionCost)) continue;
-                    if (!Widgets.ButtonText(new Rect(inside.width - 185, i * 34, 182, 29), bought ? "Refund 25 MP" : "Reserve 25 MP")) continue;
-                    int after = run.MP - PassionCost;
-                    if (!bought && run.RP > after)
-                        Find.WindowStack.Add(new Dialog_MessageBox("Your balance will fall to " + after + " RP / " + after +
-                            " MP. Refunding restores capacity only.", "Reserve", () => run.ToggleImprint(skill), "Cancel", layer: WindowLayer.Super));
-                    else run.ToggleImprint(skill);
+                    Widgets.Label(new Rect(0, i * 34 + 2, inside.width - 192, 30), skill.LabelCap);
+                    if (Widgets.ButtonText(new Rect(inside.width - 185, i * 34, 182, 29), "Refund " + LegacyPassionCost + " MP"))
+                    {
+                        run.wallet.passions.Remove(skill);
+                        skills.RemoveAt(i);
+                        break;
+                    }
                 }
                 Widgets.EndScrollView();
             }

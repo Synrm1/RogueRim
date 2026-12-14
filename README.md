@@ -1,13 +1,13 @@
 # Rim Rogue · Prototype 2
 
-A character-focused roguelike scenario for RimWorld 1.7.5028. This build adds the RP economy, the shop, objectives and two landing options to the original reincarnation loop.
+A character-focused roguelike scenario for RimWorld 1.7.5028. Play as one pawn across successive worlds, earn RP from objectives and spend it on items.
 
 ## Install and play
 
 1. Close RimWorld. If you installed Prototype 1, move its RimRogue folder outside Mods. Both builds use the same package ID so existing runs can load.
 2. Extract this archive into RimWorld's Mods folder. The mod metadata belongs at Mods/RimRogue/About/About.xml.
 3. Enable Rim Rogue · Prototype 2. Start a new colony with the Rim Rogue scenario, or load a Prototype 1 Rim Rogue save.
-4. Open **Rim Rogue** on the bottom bar. Your first wallet holds **5 RP / 50 MP**. For a first order, search for industrial medicine, add one, then add one component. Checkout costs 5 RP.
+4. Open **Rim Rogue** on the bottom bar. A new run starts at **0 RP / 500 MP**.
 
 The first life starts alone and naked. Skills, XP, passions, traits and the wallet follow the protagonist across planets. Each rebirth generates a fresh world. Equipment, clothing, inventory and the previous colony stay behind.
 
@@ -24,20 +24,17 @@ Check out while the protagonist is standing on the map you have open. Goods arri
 | Objective | Reward |
 |---|---|
 | Survive 60 days on one planet | 30 RP, repeatable each year |
-| Protagonist kills 10 humanlike pawns | 5 RP, followed by a 30-day cooldown on that world |
-| Succeed at an accepted, time-limited quest | 10, 20 or 35 RP for challenge ratings 0–1, 2 or 3+ |
+| Protagonist kills 10 pawns | 5 RP, followed by a 30-day cooldown on that world |
 | Complete the Void Awakening quest with Anomaly | +500 MP capacity and the run continues |
 | Launch an occupied colony ship | +1,000 MP capacity and a new life after the credits |
 
 RP rewards fill the wallet up to available MP. Timers and kill progress start fresh on each planet. Migrated Prototype 1 runs begin their new objectives when loaded.
 
-The Events page offers rain (8 RP), a psychic soothe (15), a quest offer (20) or a trader caravan (25). The game checks whether the event can occur. An unavailable request costs nothing.
+Timed quests appear in the Quests tab. Major-quest payouts, event purchases and new passion purchases are disabled until their amounts are specified.
 
 ## Between lives
 
-Open **Passion upgrades** from the end-of-life dialog. Reserve 25 MP to boost a skill's passion by one tier for future lives. The upgrade is refundable between lives. If the new cap falls below your current balance, the shop asks you to confirm the RP loss. Refunding restores capacity. Base passions and earned skill XP survive the change.
-
-Completing a timed quest or surviving one year permanently unlocks **Provisioned landing**. On later reincarnations choose the original naked start or a fresh start with three survival meals and two industrial medicine. The end-of-life checkpoint appears in the regular load menu.
+Choose **Begin life** to reincarnate alone on a new planet. Earlier saves keep their wallet and purchased passions. For an existing passion purchase, **Refund passion upgrades** releases the original 25 MP reservation.
 
 The outline's trait shop, permanent genotype purchases, escalating xenogene prices and Archonexus ending remain future work.
 

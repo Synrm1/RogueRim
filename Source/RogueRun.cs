@@ -31,10 +31,6 @@ namespace RimRogue
             if (!game.Scenario.AllParts.Any(part => part is RebirthPart)) return;
             hero = game.InitData.startingAndOptionalPawns[0];
             InitializeEconomy();
-            Find.LetterStack.ReceiveLetter("Rim Rogue · Life " + life,
-                hero.Name.ToStringShort + " stands on " + Find.World.info.name +
-                ". This life ends when they die. Their skills and traits will follow them to the next planet.",
-                LetterDefOf.NeutralEvent, hero);
         }
 
         public void RecordDeath(Pawn dead)
@@ -53,8 +49,9 @@ namespace RimRogue
             Find.TickManager.Pause();
             deathDialog = new Dialog_MessageBox(
                 (shipEnding ? "Ship launched. The archotech imprint gained 1,000 MP on " : memory.name.ToStringShort + " has died on ") + Find.World.info.name +
-                ". Choose a landing for the next life. Skills, passions and traits survive the crossing.",
-                "Begin life " + (life + 1), ChooseLanding, "Passion upgrades", OpenImprints, title: "Rim Rogue · Life " + life + " ended",
+                ". Skills, passions and traits survive the crossing.",
+                "Begin life " + (life + 1), BeginNextLife, wallet.passions.Count > 0 ? "Refund passion upgrades" : null,
+                wallet.passions.Count > 0 ? (Action)OpenImprints : null, title: "Rim Rogue · Life " + life + " ended",
                 layer: WindowLayer.Super);
             deathDialog.forcePause = true;
             deathDialog.closeOnCancel = false;
@@ -84,7 +81,6 @@ namespace RimRogue
             var nextLife = life + 1;
             var inherited = memory;
             var nextWallet = wallet;
-            bool takeSupplies = supplyStart && wallet.supplyStartUnlocked;
 
             LongEventHandler.QueueLongEvent(() =>
             {
@@ -116,11 +112,6 @@ namespace RimRogue
                 }
                 next.Scenario.PostIdeoChosen();
                 var successor = inherited.CreateSuccessor();
-                if (takeSupplies)
-                {
-                    next.InitData.startingPossessions[successor].Add(new ThingDefCount(ThingDefOf.MealSurvivalPack, 3));
-                    next.InitData.startingPossessions[successor].Add(new ThingDefCount(ThingDefOf.MedicineIndustrial, 2));
-                }
                 next.InitData.PrepForMapGen();
                 next.Scenario.PreMapGenerate();
                 var run = next.GetComponent<RogueRun>();

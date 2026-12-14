@@ -59,7 +59,7 @@ namespace RimRogue
             Widgets.Label(new Rect(0, 0, w * .65f, 38), owner.Hero?.LabelShortCap + "  ·  Life " + owner.Life);
             Text.Font = GameFont.Small;
             Widgets.Label(new Rect(w * .65f, 6, w * .35f, 30), owner.RP + " RP / " + owner.MP + " MP");
-            string[] pages = {"Item shop", "Quests", "Events"};
+            string[] pages = {"Item shop", "Quests"};
             for (int i = 0; i < pages.Length; i++)
             {
                 var b = new Rect(i * 108, 43, 104, 29);
@@ -68,7 +68,6 @@ namespace RimRogue
             }
             if (page == 0) DrawShop(w, h);
             if (page == 1) DrawQuests(w, h);
-            if (page == 2) DrawEvents(w);
         }
 
         private void DrawShop(float w, float h)
@@ -145,36 +144,19 @@ namespace RimRogue
         {
             var quests = Find.QuestManager.ActiveQuestsListForReading.Where(q => !q.hidden && q.acceptanceExpireTick > 0).ToList();
             var bounds = new Rect(0, 86, width, height - 94);
-            var full = new Rect(0, 0, width - 18, Math.Max(bounds.height, 220 + 32 * quests.Count));
+            var full = new Rect(0, 0, width - 18, Math.Max(bounds.height, 150 + 32 * quests.Count));
             Widgets.BeginScrollView(bounds, ref objectiveScroll, full);
             Widgets.Label(new Rect(0, 0, full.width, 32), "Survive one year  ·  " + owner.Days + " / 60 days  ·  30 RP");
             Widgets.Label(new Rect(0, 36, full.width, 32), owner.Cooldown > 0 ?
-                "Ten humanlike kills  ·  Ready in " + Math.Ceiling(owner.Cooldown / (double)GenDate.TicksPerDay) + " days" :
-                "Protagonist’s humanlike kills  ·  " + owner.Kills + " / 10  ·  5 RP");
-            Widgets.Label(new Rect(0, 74, full.width, 48), owner.SuppliesUnlocked ? "Provisioned landing unlocked for future lives." :
-                "Complete a timed quest or survive one year to unlock a provisioned landing.");
-            Widgets.DrawLineHorizontal(0, 129, full.width);
-            Widgets.Label(new Rect(0, 139, full.width, 30), "Timed quests  ·  Paid on success");
-            if (quests.Count == 0) Widgets.Label(new Rect(0, 174, full.width, 30), "No active timed quests.");
+                "Ten pawn kills  ·  Ready in " + Math.Ceiling(owner.Cooldown / (double)GenDate.TicksPerDay) + " days" :
+                "Protagonist’s pawn kills  ·  " + owner.Kills + " / 10  ·  5 RP");
+            Widgets.DrawLineHorizontal(0, 76, full.width);
+            Widgets.Label(new Rect(0, 86, full.width, 30), "Timed quests");
+            if (quests.Count == 0) Widgets.Label(new Rect(0, 120, full.width, 30), "No active timed quests.");
             for (int i = 0; i < quests.Count; i++)
-                Widgets.Label(new Rect(0, 174 + i * 32, full.width, 30), quests[i].name + "  ·  " + RogueRun.MajorReward(quests[i]) + " RP");
+                Widgets.Label(new Rect(0, 120 + i * 32, full.width, 30), quests[i].name);
             Widgets.EndScrollView();
         }
 
-        private void DrawEvents(float width)
-        {
-            Widgets.Label(new Rect(0, 88, width, 34), "Request an incident on the protagonist’s map.");
-            if (Widgets.ButtonText(new Rect(0, 132, 240, 34), "Trader caravan · 25 RP"))
-                feedback = owner.BuyEvent(IncidentDefOf.TraderCaravanArrival, 25) ? "Caravan summoned." : "Unavailable here or insufficient RP.";
-            if (Widgets.ButtonText(new Rect(0, 177, 240, 34), "Quest offer · 20 RP"))
-                feedback = owner.BuyEvent(IncidentDefOf.GiveQuest_Random, 20) ? "Quest offer generated." : "Unavailable here or insufficient RP.";
-            if (Widgets.ButtonText(new Rect(0, 222, 240, 34), "Call rain · 8 RP"))
-                feedback = owner.BuyRain() ? "Rain is moving in." : "Rain unavailable here or insufficient RP.";
-            if (Widgets.ButtonText(new Rect(0, 267, 240, 34), "Psychic soothe · 15 RP"))
-                feedback = owner.BuyEvent(DefDatabase<IncidentDef>.GetNamed("PsychicSoothe"), 15) ? "Psychic soothe started." : "Unavailable here or insufficient RP.";
-            Widgets.Label(new Rect(0, 318, width, 35), feedback);
-        }
     }
 }
-
-
