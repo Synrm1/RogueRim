@@ -13,7 +13,7 @@ A RimWorld 1.7 mod about one colonist living successive lives on different plane
 
 You begin at **0 RP / 500 MP**. RP pays for purchases during play. Your available MP caps your RP. Reserving MP below your current balance discards excess RP. Refunds restore capacity. They cannot restore discarded RP.
 
-At the start and between lives, choose passions, traits and permanent genes. A minor passion reserves 100 MP and a major passion reserves 500 MP total. Trait prices use rarity, degree and strength. Drawbacks grant MP that must be available to give back when refunded. The trait limit follows the game's generation range. Mods that replace trait generation independently may use different limits.
+The first life opens with a guide to survival, rebirth and point limits. At the start and between lives, choose passions, traits and permanent genes. A minor passion reserves 100 MP and a major passion reserves 500 MP total. Trait prices use rarity, degree and strength. Drawbacks grant MP that must be available to give back when refunded. The initial trait limit follows the game's generation range. In **Traits**, confirm **Add trait slot** to spend 250 MP permanently for one additional slot across all future lives. Choosing the trait itself costs extra. Mods that replace trait generation independently may use different limits.
 
 With Biotech, endogenes cost **200 MP per complexity** with no escalation. Xenogenes start at **100 RP per complexity** with a 100 RP minimum, including zero-complexity genes. Each purchase multiplies subsequent prices by 1.2 for this life. Prices round up. Archogenes unlock through Archonexus, or through the ship ending when Ideology is disabled.
 

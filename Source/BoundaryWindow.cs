@@ -18,6 +18,7 @@ namespace RimRogue
             internal BoundaryWindow(RogueRun run)
             {
                 this.run = run;
+                if (run.memory == null) page = "Guide";
                 forcePause = true;
                 absorbInputAroundWindow = true;
                 closeOnAccept = false;
@@ -29,25 +30,63 @@ namespace RimRogue
             {
                 bool first = run.memory == null;
                 RogueUI.Header(new Rect(0, 0, r.width, 80), run, first ? "RIM ROGUE  /  ARCHOTECH IMPRINT" : "RIM ROGUE  /  BETWEEN LIVES");
-                string intro = first ? "Choose what your soul will carry. Reserved MP lowers your RP limit." :
+                string intro = page=="Guide" ? "A note in your own handwriting, dated three hundred years from now." :
+                    first ? "Choose what your soul will carry. Reserved MP lowers your RP limit." :
                     (run.outcome ?? "Life ended")+"  ·  "+(run.wallet.scenario==null?"Solo start":DefDatabase<ScenarioDef>.GetNamedSilentFail(run.wallet.scenario)?.label)+"  ·  Scenario MP returns after this life.";
                 RogueUI.Label(new Rect(0,84,r.width,32),intro,RogueUI.Muted);
                 var pages = new[]{"Passions","Traits","Endogenes","Anomaly","Scenario"}
                     .Where(p=>(p!="Scenario" || !first) && (p!="Anomaly" || ModsConfig.AnomalyActive) && (p!="Endogenes" || ModsConfig.BiotechActive)).ToList();
+                if (first) pages.Insert(0,"Guide");
                 float cell=r.width/pages.Count;
                 for(int j=0;j<pages.Count;j++)
                     if(RogueUI.Button(new Rect(j*cell,121,cell-3,34),pages[j],true,page==pages[j]))
                     { page=pages[j]; options=null; query=""; scroll=Vector2.zero; }
                 var area=new Rect(0,166,r.width,r.height-220);
-                if(page=="Scenario") Scenarios(area);
+                if(page=="Guide") Guide(area);
+                else if(page=="Scenario") Scenarios(area);
                 else if(page!="Passions") Upgrades(area);
                 else Passions(r,first);
-                if(RogueUI.Button(new Rect(r.width-220,r.yMax-39,220,38), first ? "Enter colony" : "Begin life "+(run.Life+1), selected:true))
+                if (page=="Guide")
+                {
+                    RogueUI.Label(new Rect(0,r.yMax-39,r.width-230,38),"Choose upgrades before you enter the colony.",RogueUI.Muted);
+                    if (RogueUI.Button(new Rect(r.width-220,r.yMax-39,220,38),"Choose upgrades",selected:true))
+                    { page="Passions"; scroll=Vector2.zero; }
+                }
+                else if(RogueUI.Button(new Rect(r.width-220,r.yMax-39,220,38), first ? "Enter colony" : "Begin life "+(run.Life+1), selected:true))
                 {
                     Close(false);
                     if(first) { ApplyUpgrades(run.hero,run.wallet); run.openingPending=false; }
                     else run.BeginNextLife();
                 }
+            }
+            private void Guide(Rect area)
+            {
+                var entries = new[]
+                {
+                    ("First light", "If you can read this, the transfer worked. You wake alone, naked and empty-handed. Find food and shelter. Open Rim Rogue on the bottom bar to see your quests."),
+                    ("RP  /  Rogue Points", "Complete quests to earn RP. Spend it on supplies, events and upgrades during a life. Your unspent RP travels with you when you die."),
+                    ("MP  /  Max Points", "You start with 500 MP and 0 RP. Each available MP lets you hold 1 RP. Major quests also give 10% of their RP reward as MP. Story quests give larger MP rewards."),
+                    ("Before you spend", "Reserving 100 MP for a passion leaves room for 400 RP. If your limit falls below your balance, the excess RP is lost for good. Leave room for supplies."),
+                    ("When you die", "You leave this world, your gear and your companions behind. Your skills, passions and traits survive. Change your upgrades, choose a new start and wake under another sky.")
+                };
+                float width=area.width-18;
+                float left=Math.Min(180,width*.28f);
+                float body=width-left-16;
+                var heights=entries.Select(e=>Math.Max(62f,Text.CalcHeight(e.Item2,body)+18)).ToArray();
+                Widgets.BeginScrollView(area,ref scroll,new Rect(0,0,width,Math.Max(area.height,heights.Sum()+6*(entries.Length-1))));
+                float y=0;
+                for (int i=0;i<entries.Length;i++)
+                {
+                    bool warning=i==3;
+                    var row=new Rect(0,y,width,heights[i]);
+                    Color ink=warning ? RogueUI.Gold : RogueUI.Cyan;
+                    Widgets.DrawBoxSolid(row,warning ? new Color32(58,47,35,255) : RogueUI.Panel);
+                    Widgets.DrawBoxSolid(new Rect(0,y,3,row.height),ink);
+                    RogueUI.Label(new Rect(15,y,left-23,row.height),entries[i].Item1,ink);
+                    RogueUI.Label(new Rect(left,y,body,row.height),entries[i].Item2,Color.white);
+                    y+=row.height+6;
+                }
+                Widgets.EndScrollView();
             }
             private void Passions(Rect r,bool first)
             {

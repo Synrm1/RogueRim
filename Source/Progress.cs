@@ -79,7 +79,7 @@ namespace RimRogue
         internal long firstAge = -1, firstChrono;
         internal DevelopmentalStage firstStage;
         internal bool anomaly, royalty, archo;
-        internal int deposit;
+        internal int deposit, extraTraitSlots;
         internal string scenario;
         internal List<string> history = new List<string>();
         internal Dictionary<string,int> upgrades = new Dictionary<string,int>();
@@ -92,6 +92,7 @@ namespace RimRogue
             Scribe_Values.Look(ref royalty, "royalShop");
             Scribe_Values.Look(ref archo, "archogenes");
             Scribe_Values.Look(ref deposit, "scenarioDeposit");
+            Scribe_Values.Look(ref extraTraitSlots, "extraTraitSlots", 0);
             Scribe_Values.Look(ref scenario, "scenarioChoice");
             Scribe_Collections.Look(ref upgrades, "upgrades", LookMode.Value, LookMode.Value);
             Scribe_Collections.Look(ref history, "history", LookMode.Value);

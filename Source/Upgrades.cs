@@ -70,7 +70,17 @@ namespace RimRogue
             int power = Math.Max(1,Math.Abs(data.degree)) + (Strong.Contains(id) ? 2 : 0);
             return negative ? -25*(power+rarity+1) : (Anomaly(d) ? 100 : 50)*(power+rarity+1);
         }
-        internal static int Slots => Math.Max(0, ((IntRange)AccessTools.Field(typeof(PawnGenerator),"TraitsCountRange").GetValue(null)).max);
+        private const int TraitSlotPrice = 250;
+        private int Slots => Math.Max(0, ((IntRange)AccessTools.Field(typeof(PawnGenerator),"TraitsCountRange").GetValue(null)).max)
+            + wallet.extraTraitSlots;
+        private static bool UsesSlot(TraitDef t) => t.defName!="Gay" && t.defName!="Bisexual" && t.defName!="Asexual";
+        private void AddTraitSlot()
+        {
+            if (changingWorld || (!openingPending && memory == null) || MP < TraitSlotPrice) return;
+            wallet.mp -= TraitSlotPrice;
+            wallet.extraTraitSlots++;
+            wallet.rp = Math.Min(wallet.rp, MP);
+        }
         private string TraitDescription(TraitDegreeData data)
         {
             if (string.IsNullOrEmpty(data.description)) return data.LabelCap;
@@ -140,7 +150,7 @@ namespace RimRogue
                 var traits=PermanentTraits().ToList();
                 if (traits.Contains(trait)) return "Inherited";
                 if (traits.Any(t=>t.ConflictsWith(trait) || trait.ConflictsWith(t))) return "Conflict";
-                if (traits.Count(t=>t.defName!="Gay" && t.defName!="Bisexual" && t.defName!="Asexual")>=Slots) return "No trait slots";
+                if (traits.Count(UsesSlot)>=Slots) return "No trait slots";
             }
             if (o.def is AbilityDef a && (memory!=null ? memory.HasPower(a) : hero.abilities.GetAbility(a)!=null)) return "Inherited";
             bool touched = memory?.touched ?? hero.health.hediffSet.hediffs.Any(h=>h.def.defName=="VoidTouched");
