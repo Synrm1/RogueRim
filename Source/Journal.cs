@@ -48,7 +48,7 @@ namespace RimRogue
         internal bool Learn(AbilityDef def)
         {
             if (!Here || !RoyalShop || Expanded || !ModsConfig.RoyaltyActive || !def.IsPsycast || def.level<=0 ||
-                def.level>hero.GetPsylinkLevel() || RP<def.level*200 || hero.abilities.GetAbility(def)!=null) return false;
+                PermanentCast(def) || def.level>hero.GetPsylinkLevel() || RP<def.level*200 || hero.abilities.GetAbility(def)!=null) return false;
             hero.abilities.GainAbility(def);
             if(hero.abilities.GetAbility(def)==null) return false;
             wallet.rp-=def.level*200; return true;
@@ -187,8 +187,8 @@ namespace RimRogue
         {
             if(!owner.RoyalShop) {RogueUI.Label(r,"Complete Royal ascent to unlock psylinks, psycasts and Erase Heat.",RogueUI.Muted);return;}
             int level=owner.Hero.GetPsylinkLevel(), cap=owner.LevelLimit;
-            RogueUI.Label(new Rect(0,0,r.width-210,38),"Psylink level "+level+(cap==int.MaxValue?"":" / "+cap),RogueUI.Cyan,GameFont.Medium);
-            if(RogueUI.Button(new Rect(r.width-210,0,208,38),"Gain a level · 500 RP",owner.Here && level<cap && owner.RP>=500))
+            RogueUI.Label(new Rect(0,0,r.width-210,38),"Psylink level "+level+(cap==int.MaxValue?"":" / "+cap)+"  ·  "+owner.LinkLevel+" permanent",RogueUI.Cyan,GameFont.Medium);
+            if(RogueUI.Button(new Rect(r.width-210,0,208,38),"+1 this life · 500 RP",owner.Here && level<cap && owner.RP>=500))
                 owner.LevelUp();
             float heat = owner.NeuralHeat;
             int cost = owner.HeatCost;
@@ -214,8 +214,9 @@ namespace RimRogue
                 RogueUI.Label(new Rect(10,row.y,row.width-166,40),"Level "+a.level+"  ·  "+a.LabelCap,Color.white);
                 TooltipHandler.TipRegion(row.LeftPart(.7f),a.description ?? a.label);
                 bool owned=owner.Hero.abilities.GetAbility(a)!=null;
-                if(RogueUI.Button(new Rect(row.xMax-150,row.y+3,146,34),owned?"Known":a.level*200+" RP",
-                    !owned && owner.Here && a.level<=level && owner.RP>=a.level*200)) owner.Learn(a);
+                if(RogueUI.Button(new Rect(row.xMax-150,row.y+3,146,34),owner.PermanentCast(a)?"Permanent":owned?"This life":a.level*200+" RP",
+                    !owned && !owner.PermanentCast(a) && owner.Here && a.level<=level && owner.RP>=a.level*200,
+                    hint:owner.PermanentCast(a)?"Earned through Royal Ascent.":"RP purchases last for this life only.")) owner.Learn(a);
             }
             Widgets.EndScrollView();
         }

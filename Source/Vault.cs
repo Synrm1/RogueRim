@@ -9,8 +9,6 @@ namespace RimRogue
 {
     public sealed partial class Wallet : IThingHolder
     {
-        internal bool ship, nexus;
-        internal int vaultExtras;
         internal ThingOwner<Thing> vault;
         internal HashSet<string> contracts = new HashSet<string>();
         public Wallet() { vault = new ThingOwner<Thing>(this); }
@@ -20,9 +18,6 @@ namespace RimRogue
 
         private void SaveLegacy()
         {
-            Scribe_Values.Look(ref ship,"shipMilestone");
-            Scribe_Values.Look(ref nexus,"nexusMilestone");
-            Scribe_Values.Look(ref vaultExtras,"vaultExtras");
             Scribe_Deep.Look(ref vault,"subSpaceVault",this);
             Scribe_Collections.Look(ref contracts,"contracts",LookMode.Value);
             if (Scribe.mode != LoadSaveMode.PostLoadInit) return;
@@ -40,19 +35,10 @@ namespace RimRogue
 
     public sealed partial class RogueRun
     {
-        internal bool VaultOpen => wallet?.ship == true;
-        internal int VaultSlots => VaultOpen ? 1 + wallet.vaultExtras : 0;
+        internal bool VaultOpen => VaultSlots>0;
+        internal int VaultSlots => wallet?.shipLaunches ?? 0;
         internal ThingOwner<Thing> Stored => wallet.vault;
         internal bool VaultAccessible => VaultOpen && hero != null && !hero.Dead && memory == null && !changingWorld;
-        internal const int VaultPrice = 500;
-
-        internal void BuyVaultSlot()
-        {
-            if (!VaultOpen || changingWorld || MP < VaultPrice || (memory==null && !VaultAccessible)) return;
-            wallet.mp -= VaultPrice;
-            wallet.vaultExtras++;
-            wallet.rp = Math.Min(MP,RP);
-        }
 
         internal IEnumerable<Thing> Carried()
         {
@@ -71,15 +57,6 @@ namespace RimRogue
             return Stored.TryAddOrTransfer(t,false);
         }
 
-        internal void ConfirmVaultSlot(WindowLayer layer)
-        {
-            int cap=MP-VaultPrice;
-            string loss=RP>cap ? "\nYou will lose "+(RP-cap)+" RP above the new limit." : "";
-            var dialog=Dialog_MessageBox.CreateConfirmation("Permanently add one vault slot for 500 MP?\n\nSlots    "+VaultSlots+
-                " → "+(VaultSlots+1)+"\nRP limit    "+MP+" → "+cap+loss,BuyVaultSlot);
-            dialog.layer=layer;
-            Find.WindowStack.Add(dialog);
-        }
     }
 
     public sealed partial class RogueTab
@@ -88,8 +65,7 @@ namespace RimRogue
         private void Vault(Rect area)
         {
             RogueUI.Label(new Rect(0,0,area.width-218,36),"Sub Space Vault  ·  "+owner.Stored.Count+" / "+owner.VaultSlots,RogueUI.Cyan,GameFont.Medium);
-            if(RogueUI.Button(new Rect(area.width-210,0,210,36),"Add slot · 500 MP",owner.MP>=500))
-                owner.ConfirmVaultSlot(WindowLayer.Dialog);
+            RogueUI.Label(new Rect(area.width-215,0,215,36),"+1 slot per Ship Launch",RogueUI.Gold,GameFont.Small,TextAnchor.MiddleRight);
             RogueUI.Label(new Rect(0,40,area.width,42),"Only stored items survive death. One stack uses one slot. Withdrawals go to your inventory.",RogueUI.Muted);
             float half=(area.width-12)/2;
             var carried=owner.Carried().ToList();

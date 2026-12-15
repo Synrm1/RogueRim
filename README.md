@@ -15,9 +15,9 @@ You begin at **0 RP / 500 MP**. RP pays for purchases during play. Your availabl
 
 The first life opens with a guide to survival, rebirth and point limits. At the start and between lives, choose passions, traits and permanent genes. A minor passion reserves 100 MP and a major passion reserves 500 MP total. Trait prices use rarity, degree and strength. Drawbacks grant MP that must be available to give back when refunded. The initial trait limit follows the game's generation range. In **Traits**, confirm **Add trait slot** to spend 250 MP permanently for one additional slot across all future lives. Choosing the trait itself costs extra. Mods that replace trait generation independently may use different limits.
 
-With Biotech, endogenes cost **200 MP per complexity plus 500 MP per archite**. Xenogenes start at **100 RP per complexity** with a 100 RP minimum. Each purchase multiplies the complexity price by 1.2 for this life. Round up, then add **250 RP per archite**. Archogenes unlock through Archonexus, or through the ship ending when Ideology is disabled.
+With Biotech, endogenes cost **200 MP per complexity plus 500 MP per archite**. Xenogenes start at **200 RP per complexity** with a 100 RP minimum. Each purchase multiplies the complexity price by 1.2 for this life. Round up, then add **250 RP per archite**. Archogenes unlock through Archonexus, or through the ship ending when Ideology is disabled.
 
-Your protagonist keeps their skills, passions, traits, endogenes, Anomaly abilities and void touched status. Each new world generates a fresh pawn at the original age. Old possessions, relationships, health conditions, titles, xenogenes, psylinks and psycasts stay behind. A new scenario can supply fresh gear and conditions. History records the previous planet, time, outcome and actual points gained. For saves created before age tracking, the first load supplies the age baseline.
+Your protagonist keeps their skills, passions, traits, endogenes, Anomaly abilities and void touched status. Each new world generates a fresh pawn at the original age. Possessions outside the vault, relationships, health conditions, titles, xenogenes, temporary psylink levels and temporary psycasts stay behind. A new scenario can supply fresh gear and conditions. History records the previous planet, time, outcome and actual points gained. For saves created before age tracking, the first load supplies the age baseline.
 
 From life 2 onward, the protagonist skips random starting health conditions such as addictions, tolerance, scars and disease. Companions still roll their own health conditions. Scenario effects and inherited upgrades still apply.
 
@@ -37,23 +37,28 @@ The game saves a checkpoint before replacing the world. Load it to retry selecti
 - Weather and random quests cost 50 RP, caravans 100, orbital traders 200 and psychic pulses 250. **Events → Random events** offers a positive event for 200 RP or a negative event for 100 RP. Only a successful event costs RP.
 - Story quests pay their full MP reward on each new completion, including after a shop has unlocked. Void awakening awards 500 MP and opens the Anomaly shop without ending the life. Ship launch, Royal ascent and Archonexus award 1,000, 1,500 and 2,000 MP respectively and start rebirth.
 - The Anomaly shop reads powers from creepjoiner benefit definitions, including modded additions. New ability reservations cost 400 MP, 600 for Deadlife Dust and 800 for Unnatural Healing or Psychic Slaughter. Perfect Memory costs 1,200 MP, Body Mastery 1,400 MP and Void Touched 1,800 MP. Existing supported purchases keep their original reservation until refunded. Removed powers release their reserved MP on load.
-- Royal ascent opens psylink upgrades at 500 RP per level. Vanilla psycasts cost 200 RP per level of the ability. With Vanilla Psycasts Expanded, the configured level limit applies and individual psycasts are unavailable for purchase.
+- Royal Ascent opens temporary psylink upgrades at 500 RP per level. Vanilla psycasts cost 200 RP per level of the ability. RP purchases last for the current life. With Vanilla Psycasts Expanded, the configured level limit applies and individual psycasts are unavailable for purchase.
 - **Psycasts → Erase Heat** clears all of the protagonist’s neural heat for 1 RP per heat, rounded to the nearest whole RP with halves rounded up. You need enough RP for the full cost. This also works with Vanilla Psycasts Expanded.
 
 ## Story milestones
 
 The **Legacy** tab appears between lives after your first unlock. Each milestone persists through rebirth. You can see unlocked benefits and active contract timers under **Quests → Story quests**.
 
-- **Ship Launch — Interstellar Inheritance.** The Sub Space Vault starts with one slot per protagonist. Use **Rim Rogue → Vault** while alive to move a stack, worn apparel or equipped gear into storage for free. Withdrawals go to the protagonist's inventory. Only stored items cross worlds. Each extra slot permanently costs 500 MP. You can also review the contents and buy slots between lives.
-- **Royal Ascent — Imperial Legacy.** Reserve 1,000 MP per permanent psylink level and 400 MP per level of each selected psycast. Refund dependent psycasts before lowering the link. Honor and titles reset. With Vanilla Psycasts Expanded, choose abilities in that mod.
-- **Archonexus — Transcendence.** Choose permanent bionics, implants and archotech parts only between lives. Reserve three times the normal single-item RP price in MP, without an installation surcharge. Select the body part, including the side. Refund an incompatible replacement before choosing another.
-- **Void Awakening — Beyond Humanity.** Sign Corruption Contracts between lives. Early death restarts unfinished timers. Once earned, the bonus persists along with the disadvantage. Removing a contract between lives returns its bonus, so you need that much free MP.
+- **Ship Launch — Interstellar Inheritance.** Each Ship Launch adds one Sub Space Vault slot, starting with the first launch. Use **Rim Rogue → Vault** while alive to move a stack, worn apparel or equipped gear into storage for free. Withdrawals go to the protagonist's inventory. Only stored items cross worlds. You can review stored items between lives. Slots only come from ship launches.
+- **Royal Ascent — Imperial Legacy.** Each Royal Ascent earns one permanent psylink level up to the game's limit and one random permanent psycast at that new level. After the sixth ascent, every completion draws from all remaining vanilla psycasts across levels 1–6 without repeats. Once you have them all, each completion still pays 1,500 MP. Permanent levels and powers cannot be purchased or refunded. Honor and titles reset. Vanilla Psycasts Expanded manages its own powers and level limit, including progression beyond level 6.
+- **Archonexus — Transcendence.** Unlock archogenes with Biotech. Implants and artificial parts last only for the current life.
+- **Void Awakening — Beyond Humanity.** Sign Corruption Contracts between lives and survive 60 days in a single life. Early death restarts unfinished timers. Once earned, the bonus persists along with the disadvantage. Removing a contract between lives returns its bonus, so you need that much free MP.
 
-| Contract | Penalty | Survive in one life | Temporary capacity |
-|---|---|---:|---:|
-| Hollow Hunger | Hunger rises 30% faster | 10 days | +150 MP |
-| The Long Vigil | Rest falls 40% faster | 20 days | +250 MP |
-| Echo of Agony | 20 percentage points of pain | 30 days | +400 MP |
+| Contract | Penalty | MP while active after 60 days |
+|---|---|---:|
+| Hollow Hunger | Hunger rises 30% faster | +150 MP |
+| The Long Vigil | Rest falls 40% faster | +250 MP |
+| Echo of Agony | Pain rises by 20 percentage points | +400 MP |
+| Fading Ink | Learn skills 30% more slowly | +200 MP |
+| Grave Chill | Gain immunity 25% more slowly | +250 MP |
+| Leaden Shadow | Move 15% more slowly | +300 MP |
+| Fractured Will | Mental break threshold rises by 10 percentage points | +350 MP |
+| Borrowed Hands | Global work speed falls by 25% | +400 MP |
 
 ## Testing and building
 

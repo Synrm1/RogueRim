@@ -50,7 +50,7 @@ namespace RimRogue
             }
         }
         internal bool AllowedGene(GeneDef g) => !Filters.Blocked(g) && (g.biostatArc <= 0 || wallet.archo);
-        internal bool RoyalShop => wallet.royalty;
+        internal bool RoyalShop => wallet.royalAscents>0;
         internal bool VoidShop => wallet.anomaly;
         internal bool Archogenes => wallet.archo;
         private static readonly HashSet<string> Negative = new HashSet<string>(

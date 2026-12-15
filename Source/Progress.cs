@@ -66,14 +66,19 @@ namespace RimRogue
 
         internal string Unlock(RogueRun owner)
         {
-            bool unlocked = name=="Void awakening" ? owner.VoidShop : name=="Royal ascent" ? owner.RoyalShop :
-                name=="Ship launch" ? owner.VaultOpen : owner.Transcendence;
-            string benefit = name=="Void awakening" ? "Anomaly shop and Corruption Contracts" :
-                name=="Royal ascent" ? "Psylink shop and permanent psychic upgrades" :
-                name=="Ship launch" ? "Sub Space Vault" : "Permanent implants";
-            if (ModsConfig.BiotechActive && (name=="Archonexus" || (name=="Ship launch" && !ModsConfig.IdeologyActive)))
-                benefit += " and archogenes";
-            return benefit + (unlocked ? "  ·  Unlocked" : "  ·  Locked");
+            if (name=="Ship launch")
+                return "+1 vault slot per launch  ·  "+owner.VaultSlots+" earned"+
+                    (ModsConfig.BiotechActive && !ModsConfig.IdeologyActive ? "  ·  Unlocks archogenes" : "");
+            if (name=="Royal ascent")
+            {
+                if (RogueRun.Expanded) return "+1 permanent psylink level  ·  Level "+owner.LinkLevel;
+                if (owner.AllCastsEarned) return "All permanent psycasts earned  ·  Level "+owner.LinkLevel+" (max)";
+                if (owner.LinkLevel>=owner.LevelLimit) return "Random permanent psycast from any level  ·  Level "+owner.LinkLevel+" (max)";
+                return "+1 permanent psylink level and a random permanent psycast  ·  Level "+owner.LinkLevel;
+            }
+            if (name=="Archonexus")
+                return ModsConfig.BiotechActive ? (owner.Archogenes ? "Archogenes unlocked" : "Unlocks archogenes") : "";
+            return "Anomaly shop and Corruption Contracts  ·  "+(owner.VoidShop ? "Unlocked" : "Locked");
         }
     }
 
@@ -81,7 +86,9 @@ namespace RimRogue
     {
         internal long firstAge = -1, firstChrono;
         internal DevelopmentalStage firstStage;
-        internal bool anomaly, royalty, archo;
+        internal bool anomaly, archo;
+        internal int shipLaunches, royalAscents;
+        internal List<AbilityDef> permanentCasts = new List<AbilityDef>();
         internal int deposit, extraTraitSlots;
         internal string scenario;
         internal List<string> history = new List<string>();
@@ -93,7 +100,9 @@ namespace RimRogue
             Scribe_Values.Look(ref firstChrono, "firstChrono");
             Scribe_Values.Look(ref firstStage, "firstStage");
             Scribe_Values.Look(ref anomaly, "voidShop");
-            Scribe_Values.Look(ref royalty, "royalShop");
+            Scribe_Values.Look(ref shipLaunches, "shipLaunches");
+            Scribe_Values.Look(ref royalAscents, "royalAscents");
+            Scribe_Collections.Look(ref permanentCasts,"permanentPsycasts",LookMode.Def);
             Scribe_Values.Look(ref archo, "archogenes");
             Scribe_Values.Look(ref deposit, "scenarioDeposit");
             Scribe_Values.Look(ref extraTraitSlots, "extraTraitSlots", 0);
@@ -103,10 +112,11 @@ namespace RimRogue
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 history = history ?? new List<string>();
-                // Older saves recorded these endings in the life journal only.
-                if (!ship) ship = history.Any(s=>s?.Contains("\nShip launch  ·")==true);
-                if (!nexus) nexus = history.Any(s=>s?.Contains("\nArchonexus  ·")==true);
                 upgrades = upgrades ?? new Dictionary<string,int>();
+                permanentCasts = permanentCasts ?? new List<AbilityDef>();
+                permanentCasts.RemoveAll(a=>a==null);
+                foreach (var key in upgrades.Keys.Where(k=>k.StartsWith("implant/") || k.StartsWith("link/") || k.StartsWith("cast/")).ToList())
+                    upgrades.Remove(key);
             }
         }
     }
@@ -249,14 +259,16 @@ namespace RimRogue
             if(story==null) return;
             // Unlocks persist. Each distinct completion still pays its full reward.
             if(ending=="Void awakening") wallet.anomaly=true;
-            if(ending=="Royal ascent") wallet.royalty=true;
-            if(ending=="Ship launch") wallet.ship=true;
-            if(ending=="Archonexus") wallet.nexus=true;
+            AbilityDef reward = ending=="Royal ascent" ? GrantRoyalAscent() : null;
+            if(ending=="Ship launch") wallet.shipLaunches++;
             if(ending=="Archonexus" || (ending=="Ship launch" && !ModsConfig.IdeologyActive)) wallet.archo=true;
             int amount=story.reward;
             wallet.mp += amount;
             earnedMP += amount;
-            Messages.Message(ending + " · +" + amount + " MP.",MessageTypeDefOf.PositiveEvent,false);
+            string milestone=ending=="Ship launch" ? "  ·  Vault slots "+VaultSlots :
+                ending=="Royal ascent" ? "  ·  Permanent psylink level "+LinkLevel : "";
+            if(reward!=null) milestone+="  ·  "+reward.LabelCap;
+            Messages.Message(ending + " · +" + amount + " MP"+milestone+".",MessageTypeDefOf.PositiveEvent,false);
             if (!story.endsLife) return;
             outcome = ending;
             shipEnding = true;

@@ -25,4 +25,34 @@
     <description>You feel the last moments of another life. This contract adds 20 percentage points of pain.</description>
     <stages><li><painOffset>0.20</painOffset></li></stages>
   </HediffDef>
+  <HediffDef ParentName="RimRogue_Contract">
+    <defName>RimRogue_Ink</defName>
+    <label>fading ink</label>
+    <description>The void takes a little of every lesson. Skill learning is 30% slower.</description>
+    <stages><li><statFactors><GlobalLearningFactor>0.70</GlobalLearningFactor></statFactors></li></stages>
+  </HediffDef>
+  <HediffDef ParentName="RimRogue_Contract">
+    <defName>RimRogue_Chill</defName>
+    <label>grave chill</label>
+    <description>The cold of a previous grave lingers in your blood. Immunity builds 25% more slowly.</description>
+    <stages><li><statFactors><ImmunityGainSpeed>0.75</ImmunityGainSpeed></statFactors></li></stages>
+  </HediffDef>
+  <HediffDef ParentName="RimRogue_Contract">
+    <defName>RimRogue_Shadow</defName>
+    <label>leaden shadow</label>
+    <description>Your shadow drags a step behind you. Movement speed falls by 15%.</description>
+    <stages><li><statFactors><MoveSpeed>0.85</MoveSpeed></statFactors></li></stages>
+  </HediffDef>
+  <HediffDef ParentName="RimRogue_Contract">
+    <defName>RimRogue_Will</defName>
+    <label>fractured will</label>
+    <description>A voice behind your thoughts whispers of disaster. Your mental break threshold rises by 10 percentage points.</description>
+    <stages><li><statOffsets><MentalBreakThreshold>0.10</MentalBreakThreshold></statOffsets></li></stages>
+  </HediffDef>
+  <HediffDef ParentName="RimRogue_Contract">
+    <defName>RimRogue_Hands</defName>
+    <label>borrowed hands</label>
+    <description>Sometimes your hands follow another will. Global work speed falls by 25%.</description>
+    <stages><li><statFactors><WorkSpeedGlobal>0.75</WorkSpeedGlobal></statFactors></li></stages>
+  </HediffDef>
 </Defs>

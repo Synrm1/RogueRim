@@ -8,15 +8,21 @@ namespace RimRogue
     internal sealed class Contract
     {
         internal readonly string id, name, effect;
-        internal readonly int days, credit;
+        internal const int Days = 60;
+        internal readonly int credit;
         internal string Key => "contract/"+id;
         internal HediffDef Def => DefDatabase<HediffDef>.GetNamed("RimRogue_"+id);
-        private Contract(string id,string name,string effect,int days,int credit)
-        { this.id=id; this.name=name; this.effect=effect; this.days=days; this.credit=credit; }
+        private Contract(string id,string name,string effect,int credit)
+        { this.id=id; this.name=name; this.effect=effect; this.credit=credit; }
         internal static readonly Contract[] All = {
-            new Contract("Hollow","Hollow Hunger","Hunger rises 30% faster.",10,150),
-            new Contract("Vigil","The Long Vigil","Rest falls 40% faster.",20,250),
-            new Contract("Echo","Echo of Agony","Pain increases by 20 percentage points.",30,400)
+            new Contract("Hollow","Hollow Hunger","Hunger rises 30% faster.",150),
+            new Contract("Vigil","The Long Vigil","Rest falls 40% faster.",250),
+            new Contract("Echo","Echo of Agony","Pain increases by 20 percentage points.",400),
+            new Contract("Ink","Fading Ink","Learn skills 30% more slowly.",200),
+            new Contract("Chill","Grave Chill","Gain immunity 25% more slowly.",250),
+            new Contract("Shadow","Leaden Shadow","Move 15% more slowly.",300),
+            new Contract("Will","Fractured Will","Mental break threshold rises by 10 percentage points.",350),
+            new Contract("Hands","Borrowed Hands","Global work speed falls by 25%.",400)
         };
     }
 
@@ -27,7 +33,7 @@ namespace RimRogue
         internal string ContractProgress(Contract c)
         {
             if (Vested(c)) return "+"+c.credit+" MP active";
-            int left=Math.Max(0,c.days*GenDate.TicksPerDay-(Now-started));
+            int left=Math.Max(0,Contract.Days*GenDate.TicksPerDay-(Now-started));
             return Math.Ceiling(left/(double)GenDate.TicksPerDay)+" days remaining";
         }
         private void ToggleContract(Contract c)
@@ -54,7 +60,7 @@ namespace RimRogue
             {
                 if(!Signed(c)) continue;
                 ApplyContract(hero,c);
-                if(Vested(c) || Now-started<c.days*GenDate.TicksPerDay) continue;
+                if(Vested(c) || Now-started<Contract.Days*GenDate.TicksPerDay) continue;
                 wallet.upgrades[c.Key]=-c.credit;
                 Messages.Message(c.name+" fulfilled. +"+c.credit+" MP while the contract remains active.",MessageTypeDefOf.PositiveEvent,false);
             }

@@ -68,7 +68,7 @@ namespace RimRogue
                      g.defName.IndexOf(term,StringComparison.OrdinalIgnoreCase)>=0)).ToList();
                 geneScroll = Vector2.zero;
             }
-            RogueUI.Label(new Rect(0, 68, rect.width, 36), "100 RP per complexity (min 100)  ·  +20% each purchase  ·  +250 RP per archite", RogueUI.Muted);
+            RogueUI.Label(new Rect(0, 68, rect.width, 36), "200 RP per complexity (min 100)  ·  +20% each purchase  ·  +250 RP per archite", RogueUI.Muted);
             var view = new Rect(0, 108, rect.width, rect.height - 150);
             var inside = new Rect(0, 0, view.width - 18, Math.Max(view.height, foundGenes.Count * 46));
             Widgets.BeginScrollView(view, ref geneScroll, inside);
