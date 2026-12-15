@@ -19,17 +19,22 @@ With Biotech, endogenes cost **200 MP per complexity** with no escalation. Xenog
 
 Your protagonist keeps their skills, passions, traits, endogenes, Anomaly abilities and void touched status. Each new world generates a fresh pawn at the original age. Old possessions, relationships, health conditions, titles, xenogenes, psylinks and psycasts stay behind. A new scenario can supply fresh gear and conditions. History records the previous planet, time, outcome and actual points gained. For saves created before age tracking, the first load supplies the age baseline.
 
+From life 2 onward, the protagonist skips random starting health conditions such as addictions, tolerance, scars and disease. Companions still roll their own health conditions. Scenario effects and inherited upgrades still apply.
+
 After a life ends, preview a scenario or keep the free solo start. Scenario MP returns when that life ends. The estimate sums the normal market value of defined starting and scattered goods, fixed animals and mechs, divides by ten and rounds up. Colonists, random pets, research and custom scripted assets have no fixed price in this estimate. The picker reads scenario definitions with standard starting pawn configuration. Custom scenarios requiring their own setup pages may need separate compatibility work.
 
 The game saves a checkpoint before replacing the world. Load it to retry selection or generation.
 
 ## Quests and purchases
 
-- The Quests page has separate Minor, Major and Story tabs. Minor quests are grouped into Survival, Combat, Production, Crafting, Colony and World. Timed quests round threat points to the nearest integer, multiply by 0.25 and round to whole RP. Both steps round halves up. The same reward appears in the vanilla quest description before acceptance.
+- The Quests page has separate Minor, Major and Story tabs. Minor quests are grouped into Survival, Combat, Production, Crafting, Colony and World. Major quests round threat points to the nearest integer, multiply by 0.25 and round to whole RP. They also award 10% of the listed RP as bonus MP. All steps round halves up. The MP increases capacity before the RP is credited. Both rewards appear in the vanilla quest description before acceptance.
 - Personal goals include survival, recovery, Bloodied, insect kills, having a child and caravan travel. Colony work counts across free colonists. Visits count distinct foreign settlements per set. World encounters count successful site quests. Once-only goals reset with the next world.
 - Filter items and genes by category, source mod or expansion, and affordability. Gene shops also filter by complexity. Skin tones have color previews.
-- Items cost 1 RP per 10 silver, rounded up for the cart. Weather and random quests cost 50 RP, caravans 100, orbital traders 200 and psychic pulses 250.
+- Items cost 1 RP per 10 silver, rounded up for the cart. Repeated additions of the same item, material and quality share a row. Gene banks, xenogerms and psycast trainers are excluded by default. Uncheck them individually in mod settings to make them available. Skill neurotrainers remain available.
+- **Buy & install one** purchases a single compatible artificial part or implant for the protagonist, separately from the cart. The price is the single-item RP cost plus 20%, rounded up. Choose a location if prompted and confirm the purchase. Normal cart purchases still deliver the item without installing it.
+- Weather and random quests cost 50 RP, caravans 100, orbital traders 200 and psychic pulses 250. **Events → Random events** offers a positive event for 200 RP or a negative event for 100 RP. Only a successful event costs RP.
 - Story quests pay their full MP reward on each new completion, including after a shop has unlocked. Void awakening awards 500 MP and opens the Anomaly shop without ending the life. Ship launch, Royal ascent and Archonexus award 1,000, 1,500 and 2,000 MP respectively and start rebirth.
+- The Anomaly shop reads powers from creepjoiner benefit definitions, including modded additions. New ability reservations cost 400 MP, 600 for Deadlife Dust and 800 for Unnatural Healing or Psychic Slaughter. Perfect Memory costs 1,200 MP, Body Mastery 1,400 MP and Void Touched 1,800 MP. Existing supported purchases keep their original reservation until refunded. Removed powers release their reserved MP on load.
 - Royal ascent opens psylink upgrades at 500 RP per level. Vanilla psycasts cost 200 RP per level of the ability. With Vanilla Psycasts Expanded, the configured level limit applies and individual psycasts are unavailable for purchase.
 - **Psycasts → Erase Heat** clears all of the protagonist’s neural heat for 1 RP per heat, rounded to the nearest whole RP with halves rounded up. You need enough RP for the full cost. This also works with Vanilla Psycasts Expanded.
 

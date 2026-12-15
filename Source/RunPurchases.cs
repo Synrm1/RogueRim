@@ -39,6 +39,39 @@ namespace RimRogue
                 yield return new EventOffer("Psychic pulses", "Psychic drone · " + gender.GetLabel(), 250, m => Pulse(m, gender, false));
             }
             yield return new EventOffer("Quests", "Random quest offer", 50, m => Incident(IncidentDefOf.GiveQuest_Random, m));
+            yield return new EventOffer("Random events", "Random Positive Event", 200, m => RandomEvent(m, true));
+            yield return new EventOffer("Random events", "Random Negative Event", 100, m => RandomEvent(m, false));
+        }
+
+        private static bool MatchesEvent(IncidentDef def, bool positive)
+        {
+            if (def.category == null || def.category == IncidentCategoryDefOf.Special ||
+                def.category == IncidentCategoryDefOf.GiveQuest) return false;
+            if (def.letterDef == LetterDefOf.PositiveEvent) return positive;
+            if (def.letterDef == LetterDefOf.NegativeEvent || def.letterDef == LetterDefOf.ThreatSmall ||
+                def.letterDef == LetterDefOf.ThreatBig || def.category == IncidentCategoryDefOf.ThreatSmall ||
+                def.category == IncidentCategoryDefOf.ThreatBig) return !positive;
+            // Some core workers choose a letter in code instead of declaring it on the def.
+            switch (def.defName)
+            {
+                case "ResourcePodCrash": case "PsychicSoothe": case "SelfTame":
+                case "FarmAnimalsWanderIn": case "WandererJoin": return positive;
+                case "PsychicDrone": case "ShortCircuit": case "CropBlight": return !positive;
+                default: return false;
+            }
+        }
+
+        private static bool RandomEvent(Map map, bool positive)
+        {
+            var candidates = DefDatabase<IncidentDef>.AllDefs.Where(d => MatchesEvent(d,positive) &&
+                d.TargetAllowed(map) && d.Worker.BaseChanceThisGame > 0f).ToList();
+            candidates.Shuffle();
+            foreach (var def in candidates)
+            {
+                var parms = StorytellerUtility.DefaultParmsNow(def.category,map);
+                if (def.Worker.CanFireNow(parms) && def.Worker.TryExecute(parms)) return true;
+            }
+            return false;
         }
 
         private static bool Incident(IncidentDef def, Map map, TraderKindDef trader = null, Faction faction = null)

@@ -64,7 +64,11 @@ namespace RimRogue
         public override void LoadedGame()
         {
             // Prototype 1 saves have the hero reference but no currency or quest history.
-            if (wallet != null) InitProgress();
+            if (wallet != null)
+            {
+                InitProgress();
+                ReleaseRemovedPowers();
+            }
             if (Active && wallet == null) InitializeEconomy();
             else if (hero != null && killsAtStart < 0)
             {
@@ -120,12 +124,16 @@ namespace RimRogue
             foreach (var quest in Find.QuestManager.QuestsListForReading) Settle(quest);
         }
 
-        private void Award(string reason, int reward)
+        private void Award(string reason, int reward, int bonusMP = 0)
         {
-            int gained = Math.Min(reward, MP - wallet.rp);
+            // Increase capacity before crediting the RP from the same quest.
+            wallet.mp += bonusMP;
+            earnedMP += bonusMP;
+            int gained = Math.Min(reward, Math.Max(0, MP - wallet.rp));
             wallet.rp += gained;
             earnedRP += gained;
-            Messages.Message(reason + " · +" + gained + " RP" + (gained < reward ? " (capacity reached)." : "."), MessageTypeDefOf.PositiveEvent, false);
+            string bonus = bonusMP > 0 ? " · +" + bonusMP + " MP" : "";
+            Messages.Message(reason + " · +" + gained + " RP" + bonus + (gained < reward ? " (capacity reached)." : "."), MessageTypeDefOf.PositiveEvent, false);
         }
 
         internal bool Buy(ShopCart cart)

@@ -147,7 +147,8 @@ namespace RimRogue
                     float x=o.def is GeneDef?48:10;
                     RogueUI.Label(new Rect(x,row.y,row.width-x-270,42),o.name.Truncate(row.width-x-270),Color.white);
                     TooltipHandler.TipRegion(row.LeftPart(.6f),o.info);
-                    RogueUI.Label(new Rect(row.xMax-259,row.y,102,42),(o.cost<0?"+":"")+Math.Abs(o.cost)+" MP",RogueUI.Gold);
+                    int reserved=paid ? -delta : o.cost;
+                    RogueUI.Label(new Rect(row.xMax-259,row.y,102,42),(reserved<0?"+":"")+Math.Abs(reserved)+" MP",RogueUI.Gold);
                     string label=block ?? (paid?(delta>0?"Return bonus":"Refund"):delta>run.MP?"Need "+(delta-run.MP)+" MP":"Select");
                     if(RogueUI.Button(new Rect(row.xMax-154,row.y+4,149,34),label,block==null && delta<=run.MP,paid,o.info))
                         Confirm(delta,()=>run.Toggle(o));

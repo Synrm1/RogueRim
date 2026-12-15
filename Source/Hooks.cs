@@ -8,7 +8,6 @@ using Verse.AI;
 
 namespace RimRogue
 {
-    // Observe completed game events. Never replace the game's results.
     internal static class Hooks
     {
         internal static void Install()
@@ -24,6 +23,7 @@ namespace RimRogue
                 }
                 catch(Exception e) { Log.Error("[Rim Rogue] Cannot observe " + type.Name + "." + method + " — " + e); }
             }
+            Watch(typeof(PawnGenerator),"GenerateInitialHediffs",null,nameof(StartingHealth));
             Watch(typeof(MainTabWindow_Quests),"DoDescription",nameof(Preview));
             Watch(typeof(Pawn_RecordsTracker),"AddTo",nameof(Added));
             Watch(typeof(Pawn_RecordsTracker),"Increment",nameof(Recorded));
@@ -39,11 +39,21 @@ namespace RimRogue
             Watch(typeof(ArchonexusCountdown),"EndGame",nameof(Archonexus));
             Watch(typeof(QuestPart_EndGame),"Notify_QuestSignalReceived",nameof(Royal));
         }
+        static bool StartingHealth(Pawn __0, PawnGenerationRequest __1)
+        {
+            if (!LifeMemory.generatingSuccessor || __1.Context != PawnGenerationContext.PlayerStarter) return true;
+            // Skip random health rolls. Keep explicit pawn-kind effects and let the
+            // scenario, genes and inherited upgrades apply their own effects.
+            var required = __0.kindDef.startingHediffs;
+            if (!required.NullOrEmpty() && !__1.AllowedDevelopmentalStages.Newborn())
+                HealthUtility.AddStartingHediffs(__0, required);
+            return false;
+        }
         static void Preview(UnityEngine.Rect __0, ref float __1, Quest ___selected)
         {
             if (RogueRun.Live==null || ___selected==null || !RogueRun.Major(___selected) || ___selected.EverAccepted) return;
             RogueUI.Label(new UnityEngine.Rect(__0.x,__1+4,__0.width,28),
-                "Rim Rogue reward  ·  "+RogueRun.Reward(___selected.points)+" RP",RogueUI.Gold);
+                "Rim Rogue reward  ·  "+RogueRun.MajorRewardText(___selected.points),RogueUI.Gold);
             __1+=34;
         }
         static void Added(RecordDef __0, float __1, Pawn ___pawn)

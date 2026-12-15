@@ -18,7 +18,7 @@ namespace RimRogue
         private List<ThingDef> catalog, filtered;
         private ShopFilters itemFilters, geneFilters;
         private ThingDef selected, stuff;
-        private QualityCategory quality;
+        private QualityCategory quality = QualityCategory.Normal;
         private Vector2 listScroll, cartScroll, objectiveScroll;
         private string search = "", quantityText = "1", feedback = "";
         private int quantity = 1;
@@ -36,6 +36,8 @@ namespace RimRogue
             geneFilters = null;
             Filter();
             selected = null;
+            installItem = null;
+            installRecipes = null;
             feedback = "";
             Select(Section.Overview);
         }
@@ -92,6 +94,7 @@ namespace RimRogue
             if (filtered.Count == 0) Widgets.Label(new Rect(2, 0, inside.width, 30), "No matching items.");
             Widgets.EndScrollView();
             RogueUI.Label(new Rect(right, 0, width, 28), selected == null ? "Choose an item" : selected.LabelCap.ToString().Truncate(width), RogueUI.Cyan, GameFont.Medium);
+            float extra = 0;
             if (selected != null)
             {
                 float half = (width - 5) / 2;
@@ -107,11 +110,21 @@ namespace RimRogue
                     cart.Add(selected, stuff, quality, quantity, owner.RP, out feedback);
                 decimal estimate = (decimal)StatDefOf.MarketValue.Worker.GetValue(StatRequest.For(selected, stuff, quality), true);
                 Widgets.Label(new Rect(right, 99, width, 26), "Est. " + estimate.ToString("0.##") + " silver each · " + decimal.Ceiling(estimate * quantity / 10m).ToString("0") + " RP alone");
+                if (installItem != selected)
+                {
+                    installItem = selected;
+                    installRecipes = InstallTarget.Recipes(owner.Hero, selected);
+                }
+                if (installRecipes.Count > 0)
+                {
+                    DrawInstall(new Rect(right, 128, width, 33), estimate);
+                    extra = 40;
+                }
             }
 
-            Widgets.DrawLineHorizontal(right, 133, width);
-            RogueUI.Label(new Rect(right, 137, width, 27), "Cart  ·  1 RP buys 10 silver", RogueUI.Gold);
-            var area = new Rect(right, 168, width, Math.Max(24, h - 254));
+            Widgets.DrawLineHorizontal(right, 133 + extra, width);
+            RogueUI.Label(new Rect(right, 137 + extra, width, 27), "Cart  ·  1 RP buys 10 silver", RogueUI.Gold);
+            var area = new Rect(right, 168 + extra, width, Math.Max(24, h - 254 - extra));
             var content = new Rect(0, 0, width - 18, Math.Max(area.height, cart.Count * 31));
             Widgets.BeginScrollView(area, ref cartScroll, content);
             int remove = -1;

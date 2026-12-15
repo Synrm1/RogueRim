@@ -217,6 +217,12 @@ namespace RimRogue
         }
 
         internal static int Reward(float points) => (int)Math.Round(Math.Round(Math.Max(0,points), MidpointRounding.AwayFromZero) * .25, MidpointRounding.AwayFromZero);
+        private static int MajorBonus(int rp) => (int)Math.Round(rp / 10.0, MidpointRounding.AwayFromZero);
+        internal static string MajorRewardText(float points)
+        {
+            int rp = Reward(points);
+            return "+" + rp + " RP  ·  +" + MajorBonus(rp) + " MP";
+        }
         internal static bool Major(Quest q) => !q.hidden && q.acceptanceExpireTick > 0 && q.root?.defName.StartsWith("EndGame_") != true;
 
         internal void RememberSite(int id) => sites.Add(id);
@@ -229,7 +235,11 @@ namespace RimRogue
                 case "EndGame_RoyalAscent": Story("Royal ascent"); return;
                 case "EndGame_ArchonexusVictory_ThirdCycle": Story("Archonexus"); return;
             }
-            if (Major(q)) Award(q.name,Reward(q.points));
+            if (Major(q))
+            {
+                int rp = Reward(q.points);
+                Award(q.name, rp, MajorBonus(rp));
+            }
             if (sites.Remove(q.id) || q.PartsListForReading.OfType<QuestPart_SpawnWorldObject>().Any(p=>p.worldObject is Site))
                 Advance("encounter");
         }

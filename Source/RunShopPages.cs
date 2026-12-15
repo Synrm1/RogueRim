@@ -23,7 +23,7 @@ namespace RimRogue
                 offerMap = owner.Hero.Map;
                 offers = EventOffer.For(offerMap).ToList();
             }
-            string[] groups = {"Weather", "Caravans", "Orbital traders", "Psychic pulses", "Quests"};
+            string[] groups = {"Weather", "Caravans", "Orbital traders", "Psychic pulses", "Quests", "Random events"};
             if (RogueUI.Button(new Rect(0, 0, Math.Min(220, rect.width), 32), eventGroup + "  ▾"))
                 Find.WindowStack.Add(new FloatMenu(groups.Select(g => new FloatMenuOption(g, () =>
                 { eventGroup = g; offerScroll = Vector2.zero; feedback = ""; })).ToList()));

@@ -22,6 +22,33 @@ namespace RimRogue
     public sealed partial class RogueRun
     {
         internal static bool Anomaly(Def d) => d?.modContentPack?.PackageId == ModContentPack.AnomalyModPackageId;
+        // Use the live benefit definitions, including additions and patches from other mods.
+        internal static IEnumerable<AbilityDef> CreepPowers => DefDatabase<CreepJoinerBenefitDef>.AllDefs
+            .Where(b => b.abilities != null).SelectMany(b => b.abilities).Where(a => a != null).Distinct();
+        private static int PowerPrice(AbilityDef d)
+        {
+            switch (d.defName)
+            {
+                case "UnnaturalHealing": case "PsychicSlaughter": return 800;
+                case "ReleaseDeadlifeDust": return 600;
+                default: return 400;
+            }
+        }
+
+        private void ReleaseRemovedPowers()
+        {
+            if (!ModsConfig.AnomalyActive || wallet == null) return;
+            var allowed = new HashSet<string>(CreepPowers.Select(d => "a/" + d.defName));
+            foreach (string key in wallet.upgrades.Keys.Where(k => k.StartsWith("a/") && !allowed.Contains(k)).ToList())
+            {
+                // Releasing a reservation restores exactly its saved MP value.
+                wallet.upgrades.Remove(key);
+                var def = DefDatabase<AbilityDef>.GetNamedSilentFail(key.Substring(2));
+                if (def == null || hero?.abilities == null || memory != null || openingPending) continue;
+                if (def.defName == "VoidTerror" && hero.health.hediffSet.hediffs.Any(h => h.def.defName == "VoidTouched")) continue;
+                if (hero.abilities.abilities.Any(a => a.def == def)) hero.abilities.RemoveAbility(def);
+            }
+        }
         internal bool AllowedGene(GeneDef g) => !Filters.Blocked(g) && (g.biostatArc <= 0 || wallet.archo);
         internal bool RoyalShop => wallet.royalty;
         internal bool VoidShop => wallet.anomaly;
@@ -33,13 +60,15 @@ namespace RimRogue
         internal static int TraitPrice(TraitDef d,TraitDegreeData data)
         {
             string id=d.defName;
+            if (id=="PerfectMemory") return 1200;
+            if (id=="BodyMastery") return 1400;
             bool negative = Negative.Contains(id) || (id=="DrugDesire" ? data.degree>0 :
                 data.degree<0 && id!="PsychicSensitivity" && id!="ShootingAccuracy");
             float frequency = d.GetGenderSpecificCommonality(Gender.Male) * Math.Max(.05f,data.commonality) /
                 Math.Max(.05f,d.degreeDatas.Sum(x=>x.commonality));
             int rarity = frequency<.1f ? 3 : frequency<.4f ? 2 : frequency<.8f ? 1 : 0;
             int power = Math.Max(1,Math.Abs(data.degree)) + (Strong.Contains(id) ? 2 : 0);
-            return negative ? -25*(power+rarity+1) : 50*(power+rarity+1);
+            return negative ? -25*(power+rarity+1) : (Anomaly(d) ? 100 : 50)*(power+rarity+1);
         }
         internal static int Slots => Math.Max(0, ((IntRange)AccessTools.Field(typeof(PawnGenerator),"TraitsCountRange").GetValue(null)).max);
         private string TraitDescription(TraitDegreeData data)
@@ -71,10 +100,8 @@ namespace RimRogue
             }
             if (page!="Anomaly") yield break;
             var touch=DefDatabase<HediffDef>.GetNamedSilentFail("VoidTouched");
-            if (touch!=null) yield return new Option(touch,"v",500);
-            foreach(var d in DefDatabase<AbilityDef>.AllDefs.Where(Anomaly))
-                yield return new Option(d,"a",d.defName=="UnnaturalHealing" || d.defName=="PsychicSlaughter" ? 400 :
-                    d.defName=="ReleaseDeadlifeDust" || d.defName=="VoidTerror" ? 300 : 200);
+            if (touch!=null) yield return new Option(touch,"v",1800);
+            foreach(var d in CreepPowers) yield return new Option(d,"a",PowerPrice(d));
         }
         private IEnumerable<GeneDef> PermanentGenes()
         {

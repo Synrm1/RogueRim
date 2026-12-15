@@ -121,10 +121,10 @@ namespace RimRogue
                 {
                     Rect row=new Rect(0,i++*38,majorArea.width,36);
                     Widgets.DrawBoxSolid(row,RogueUI.Panel);
-                    RogueUI.Label(new Rect(10,row.y,row.width-235,36),(q.name ?? "Quest").Truncate(row.width-235),Color.white);
-                    RogueUI.Label(new Rect(row.xMax-220,row.y,110,36),q.EverAccepted?"Active":"Offered",RogueUI.Muted);
-                    RogueUI.Label(new Rect(row.xMax-110,row.y,110,36),"+"+RogueRun.Reward(q.points)+" RP",RogueUI.Gold);
-                    TooltipHandler.TipRegion(row,q.points.ToString("0.###")+" threat points · RP is limited by available capacity.");
+                    RogueUI.Label(new Rect(10,row.y,row.width-305,36),(q.name ?? "Quest").Truncate(row.width-305),Color.white);
+                    RogueUI.Label(new Rect(row.xMax-290,row.y,80,36),q.EverAccepted?"Active":"Offered",RogueUI.Muted);
+                    RogueUI.Label(new Rect(row.xMax-210,row.y,200,36),RogueRun.MajorRewardText(q.points),RogueUI.Gold,GameFont.Small,TextAnchor.MiddleRight);
+                    TooltipHandler.TipRegion(row,q.points.ToString("0.###")+" threat points · Bonus MP is 10% of the listed RP, rounded to the nearest whole MP. RP is limited by available capacity.");
                 }
                 Widgets.EndScrollView();
                 return;

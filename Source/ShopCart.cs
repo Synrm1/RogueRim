@@ -9,6 +9,8 @@ namespace RimRogue
     internal sealed class CartRow
     {
         public readonly List<Thing> stacks = new List<Thing>();
+        public ThingDef item, material;
+        public QualityCategory quality;
         public string label;
         public int quantity;
         public decimal silver;
@@ -42,7 +44,7 @@ namespace RimRogue
         {
             report = "Enter a positive quantity.";
             if (def == null || quantity < 1 || !Listed(def)) return false;
-            var row = new CartRow {quantity = quantity};
+            var row = new CartRow {item = def, material = stuff, quality = quality, quantity = quantity};
             decimal remaining = 10m * budget - Silver;
             try
             {
@@ -79,7 +81,16 @@ namespace RimRogue
                 report = "This item could not be generated.";
                 return false;
             }
-            rows.Add(row);
+            // Keep the generated items intact and combine only matching variants for display.
+            var existing = rows.FirstOrDefault(r => r.item == def && r.material == stuff && r.quality == quality
+                && r.label == row.label && r.quantity <= int.MaxValue - quantity);
+            if (existing == null) rows.Add(row);
+            else
+            {
+                existing.quantity += row.quantity;
+                existing.silver += row.silver;
+                existing.stacks.AddRange(row.stacks);
+            }
             report = "";
             return true;
         }

@@ -10,12 +10,42 @@ namespace RimRogue
     public sealed class Filters : ModSettings
     {
         internal HashSet<string> hidden = new HashSet<string>();
+        private HashSet<string> enabledDefaults = new HashSet<string>();
         internal static string Key(Def d) => (d is ThingDef ? "item" : d is TraitDef ? "trait" : d is ScenarioDef ? "scenario" : "gene")+"/"+d.defName;
-        internal static bool Blocked(Def d) => RogueMod.Settings?.hidden.Contains(Key(d)) == true;
+        private static bool DefaultExcluded(Def d)
+        {
+            if (!(d is ThingDef item)) return false;
+            if (item.defName=="GeneBank" || item.defName=="Xenogerm") return true;
+            if (item.thingCategories?.Any(c=>c?.defName=="NeurotrainersSkill")==true) return false;
+            return item.thingCategories?.Any(c=>c?.defName=="NeurotrainersPsycast")==true ||
+                item.GetCompProperties<CompProperties_UseEffect_GainAbility>()?.ability?.IsPsycast==true;
+        }
+        internal static bool Blocked(Def d)
+        {
+            var settings=RogueMod.Settings;
+            string key=Key(d);
+            return settings?.hidden.Contains(key)==true ||
+                (DefaultExcluded(d) && settings?.enabledDefaults.Contains(key)!=true);
+        }
+        internal void SetExcluded(Def d, bool excluded)
+        {
+            string key=Key(d);
+            if(excluded) { hidden.Add(key); enabledDefaults.Remove(key); }
+            else
+            {
+                hidden.Remove(key);
+                if(DefaultExcluded(d)) enabledDefaults.Add(key);
+            }
+        }
         public override void ExposeData()
         {
             Scribe_Collections.Look(ref hidden,"excluded",LookMode.Value);
-            if (Scribe.mode==LoadSaveMode.PostLoadInit && hidden==null) hidden=new HashSet<string>();
+            Scribe_Collections.Look(ref enabledDefaults,"enabledDefaultItems",LookMode.Value);
+            if (Scribe.mode==LoadSaveMode.PostLoadInit)
+            {
+                if (hidden==null) hidden=new HashSet<string>();
+                if (enabledDefaults==null) enabledDefaults=new HashSet<string>();
+            }
         }
     }
 
@@ -58,10 +88,10 @@ namespace RimRogue
             for(int i=start;i<Math.Min(entries.Count,start+view.height/32+2);i++)
             {
                 var d=entries[i];
-                bool excluded=Filters.Blocked(d);
+                bool previous=Filters.Blocked(d), excluded=previous;
                 var row=new Rect(0,i*32,area.width,30);
                 Widgets.CheckboxLabeled(row,Name(d).Truncate(row.width-32),ref excluded);
-                if(excluded) Settings.hidden.Add(Filters.Key(d)); else Settings.hidden.Remove(Filters.Key(d));
+                if(excluded!=previous) Settings.SetExcluded(d,excluded);
             }
             Widgets.EndScrollView();
         }
