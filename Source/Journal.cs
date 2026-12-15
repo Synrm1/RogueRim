@@ -82,13 +82,13 @@ namespace RimRogue
             var contracts=Contract.All.Where(c=>ModsConfig.AnomalyActive && owner.Signed(c)).ToList();
             var full=new Rect(0,0,area.width-18,Math.Max(area.height,stories.Count*82+42+contracts.Count*40));
             Widgets.BeginScrollView(area,ref storyScroll,full);
-            RogueUI.Label(new Rect(0,0,full.width,36),"Repeatable  ·  Earn MP each time. Manage unlocked milestones in Legacy between lives.",RogueUI.Muted);
+            RogueUI.Label(new Rect(0,0,full.width,36),"Each ending grants a trait slot on your first win. Repeat wins still pay MP and advance milestones.",RogueUI.Muted);
             float y=40;
             foreach(var story in stories)
             {
                 var row=new Rect(0,y,full.width,78);
                 Widgets.DrawBoxSolid(row,RogueUI.Panel);
-                RogueUI.Label(new Rect(12,y+4,row.width-164,24),story.name,RogueUI.Cyan);
+                RogueUI.Label(new Rect(12,y+4,row.width-164,24),story.name+(owner.HasEnding(story) ? "  ·  Trait slot earned" : "  ·  +1 trait slot on first win"),RogueUI.Cyan);
                 RogueUI.Label(new Rect(row.xMax-144,y+4,130,24),"+"+story.reward.ToString("N0")+" MP",RogueUI.Gold,GameFont.Small,TextAnchor.MiddleRight);
                 RogueUI.Label(new Rect(12,y+27,row.width-24,23),story.objective,Color.white);
                 string unlock=story.Unlock(owner);
@@ -225,7 +225,9 @@ namespace RimRogue
             if(!Prefs.DevMode)return;
             RogueUI.Label(new Rect(0,0,r.width,42),"Test actions change this save. Story endings award MP and can end this life.",RogueUI.Gold);
             int i=0;
-            foreach(var name in new[]{"Fill RP","+1,000 MP","Reset cooldowns","Void awakening","Ship launch","Royal ascent","Archonexus","End life"})
+            var actions=new[]{"Fill RP","+1,000 MP","Reset cooldowns"}
+                .Concat(StoryGoal.All.Where(s=>s.Enabled).Select(s=>s.name)).Append("End life");
+            foreach(var name in actions)
             {
                 var rect=new Rect(i%2*r.width/2,54+(i/2)*52,r.width/2-6,44);
                 i++;

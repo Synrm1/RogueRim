@@ -72,17 +72,9 @@ namespace RimRogue
             int power = Math.Max(1,Math.Abs(data.degree)) + (Strong.Contains(id) ? 2 : 0);
             return negative ? -25*(power+rarity+1) : 50*(power+rarity+1);
         }
-        private const int TraitSlotPrice = 250;
         private int Slots => Math.Max(0, ((IntRange)AccessTools.Field(typeof(PawnGenerator),"TraitsCountRange").GetValue(null)).max)
-            + wallet.extraTraitSlots;
+            + wallet.EndingSlots;
         private static bool UsesSlot(TraitDef t) => !Anomaly(t) && t.defName!="Gay" && t.defName!="Bisexual" && t.defName!="Asexual";
-        private void AddTraitSlot()
-        {
-            if (changingWorld || (!openingPending && memory == null) || MP < TraitSlotPrice) return;
-            wallet.mp -= TraitSlotPrice;
-            wallet.extraTraitSlots++;
-            wallet.rp = Math.Min(wallet.rp, MP);
-        }
         private string TraitDescription(TraitDegreeData data)
         {
             if (string.IsNullOrEmpty(data.description)) return data.LabelCap;

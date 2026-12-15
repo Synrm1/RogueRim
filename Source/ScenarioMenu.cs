@@ -104,20 +104,6 @@ namespace RimRogue
                 if(RogueUI.Button(new Rect(right.x,area.yMax-36,right.width,36),selected?"Selected · refunded at life’s end":"Reserve "+preview.price+" MP for this life",!selected && delta<=run.MP,selected))
                     Confirm(delta,()=>run.Choose(preview));
             }
-            private void ConfirmTraitSlot()
-            {
-                if (run.MP < TraitSlotPrice) return;
-                int cap = run.MP - TraitSlotPrice;
-                string text = "Spend " + TraitSlotPrice + " MP to add one permanent trait slot for " + run.ProtagonistName + "?\n\n" +
-                    "Trait slots    " + run.Slots + " → " + (run.Slots + 1) + "\n" +
-                    "RP limit    " + run.MP + " → " + cap + "\n\n" +
-                    "The slot carries across lives. This purchase cannot be refunded.";
-                if (run.RP > cap)
-                    text += "\n\nYou will lose " + (run.RP - cap) + " RP above the new limit.";
-                var dialog = Dialog_MessageBox.CreateConfirmation(text, run.AddTraitSlot);
-                dialog.layer = WindowLayer.Super;
-                Find.WindowStack.Add(dialog);
-            }
             private void Upgrades(Rect area)
             {
                 if(page=="Anomaly" && !run.VoidShop) { RogueUI.Label(area,"Each Void Awakening earns 1 Shard. Spend Shards here between lives to unlock Anomaly traits and abilities.",RogueUI.Muted); return; }
@@ -129,15 +115,10 @@ namespace RimRogue
                 if(term=="") RogueUI.Label(new Rect(8,area.y,searchWidth-8,30),"Search "+page.ToLower()+"…",RogueUI.Muted);
                 if (page=="Traits")
                 {
-                    var add = new Rect(area.xMax-210,area.y,210,32);
-                    var count = new Rect(searchWidth+12,area.y,add.x-searchWidth-16,32);
-                    string used = run.PermanentTraits().Count(UsesSlot) + " / " + run.Slots + " slots";
-                    RogueUI.Label(count,used + (count.width>=260 ? "  ·  Drawbacks grant MP" : ""),RogueUI.Cyan);
-                    TooltipHandler.TipRegion(count,"Regular traits use one slot each. Anomaly traits use no slots. Drawbacks grant MP while selected.");
-                    bool canBuy = run.MP >= TraitSlotPrice;
-                    string hint = canBuy ? "Permanently add one slot. The trait itself is purchased separately." :
-                        "Requires " + (TraitSlotPrice-run.MP) + " more MP.";
-                    if (RogueUI.Button(add,"Add trait slot · "+TraitSlotPrice+" MP",canBuy,hint:hint)) ConfirmTraitSlot();
+                    var count=new Rect(searchWidth+12,area.y,area.width-searchWidth-12,32);
+                    string used=run.PermanentTraits().Count(UsesSlot)+" / "+run.Slots+" slots";
+                    RogueUI.Label(count,used+"  ·  +"+run.wallet.EndingSlots+" from endings",RogueUI.Cyan);
+                    TooltipHandler.TipRegion(count,"Each different story ending adds one permanent slot on its first completion. Anomaly traits use no slots. Drawbacks grant MP while selected.");
                 }
                 else
                 {

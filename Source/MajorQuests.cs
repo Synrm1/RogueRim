@@ -139,7 +139,7 @@ namespace RimRogue
         internal void ForgetOffer(int id) => majorRewards.Remove(id);
 
         internal static bool Major(Quest q) => q != null && !q.hidden && !q.hiddenInUI &&
-            q.root?.defName.StartsWith("EndGame_",StringComparison.Ordinal) != true;
+            q.root?.defName!="Gravcore_Mechhive" && q.root?.defName.StartsWith("EndGame_",StringComparison.Ordinal) != true;
 
         internal MajorReward RewardFor(Quest q)
         {

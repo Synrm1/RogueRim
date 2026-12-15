@@ -52,20 +52,25 @@ namespace RimRogue
         internal readonly string name, objective;
         internal readonly int reward;
         internal readonly bool endsLife;
-        private StoryGoal(string name,string objective,int reward,bool endsLife=true)
-        { this.name=name; this.objective=objective; this.reward=reward; this.endsLife=endsLife; }
+        internal readonly Func<Wallet,int> Wins;
+        private StoryGoal(string name,string objective,int reward,Func<Wallet,int> wins,bool endsLife=true)
+        { this.name=name; this.objective=objective; this.reward=reward; Wins=wins; this.endsLife=endsLife; }
 
         internal static readonly StoryGoal[] All = {
-            new StoryGoal("Void awakening","Complete the Void awakening quest.",500,false),
-            new StoryGoal("Ship launch","Launch a ship with colonists aboard.",1000),
-            new StoryGoal("Royal ascent","Leave the planet with the Imperial court.",1500),
-            new StoryGoal("Archonexus","Activate the Archonexus core.",2000)
+            new StoryGoal("Void awakening","Complete the Void awakening quest.",500,w=>w.awakenings,false),
+            new StoryGoal("Ship launch","Launch a ship with colonists aboard.",1000,w=>w.shipLaunches),
+            new StoryGoal("Royal ascent","Leave the planet with the Imperial court.",1000,w=>w.royalAscents),
+            new StoryGoal("Archonexus","Activate the Archonexus core.",2000,w=>w.archonexusWins),
+            new StoryGoal("Mechhive","Destroy or scavenge the Cerebrex core in the orbital mechhive.",1000,w=>w.mechhiveWins)
         };
-        internal bool Enabled => name=="Void awakening" ? ModsConfig.AnomalyActive :
+        internal bool Enabled => name=="Mechhive" ? ModsConfig.OdysseyActive : name=="Void awakening" ? ModsConfig.AnomalyActive :
             name=="Royal ascent" ? ModsConfig.RoyaltyActive : name!="Archonexus" || ModsConfig.IdeologyActive;
 
         internal string Unlock(RogueRun owner)
         {
+            if (name=="Mechhive")
+                return ModsConfig.BiotechActive ? "Optional starting mechlink  ·  +1 bandwidth per win  ·  +"+owner.BandwidthBonus+" earned" :
+                    "Biotech required for the mechlink and bandwidth";
             if (name=="Ship launch")
                 return "+1 vault slot per launch  ·  "+owner.VaultSlots+" earned"+
                     (ModsConfig.BiotechActive && !ModsConfig.IdeologyActive ? "  ·  Unlocks archogenes" : "");
@@ -93,7 +98,9 @@ namespace RimRogue
         internal IEnumerable<string> UpgradeKeys => upgrades.Keys.Concat(shardUpgrades.Keys);
         internal int shipLaunches, royalAscents;
         internal List<AbilityDef> permanentCasts = new List<AbilityDef>();
-        internal int deposit, extraTraitSlots;
+        internal int deposit, mechhiveWins;
+        internal bool startWithMechlink;
+        internal int EndingSlots => StoryGoal.All.Count(s=>s.Wins(this)>0);
         internal string scenario;
         internal List<string> history = new List<string>();
         internal Dictionary<string,int> upgrades = new Dictionary<string,int>();
@@ -111,7 +118,8 @@ namespace RimRogue
             Scribe_Collections.Look(ref permanentCasts,"permanentPsycasts",LookMode.Def);
             Scribe_Values.Look(ref archo, "archogenes");
             Scribe_Values.Look(ref deposit, "scenarioDeposit");
-            Scribe_Values.Look(ref extraTraitSlots, "extraTraitSlots", 0);
+            Scribe_Values.Look(ref mechhiveWins, "mechhiveWins");
+            Scribe_Values.Look(ref startWithMechlink, "startWithMechlink");
             Scribe_Values.Look(ref scenario, "scenarioChoice");
             Scribe_Collections.Look(ref upgrades, "upgrades", LookMode.Value, LookMode.Value);
             Scribe_Collections.Look(ref history, "history", LookMode.Value);
@@ -242,6 +250,7 @@ namespace RimRogue
         }
 
         internal void RememberSite(int id) => sites.Add(id);
+        internal bool HasEnding(StoryGoal story) => story.Wins(wallet)>0;
         internal void Settle(Quest q)
         {
             if (q.State != QuestState.EndedSuccess || memory != null || !settled.Add(q.id)) return;
@@ -250,6 +259,7 @@ namespace RimRogue
                 case "EndGame_VoidAwakening": Story("Void awakening"); return;
                 case "EndGame_RoyalAscent": Story("Royal ascent"); return;
                 case "EndGame_ArchonexusVictory_ThirdCycle": Story("Archonexus"); return;
+                case "Gravcore_Mechhive": Story("Mechhive"); return;
             }
             if (Major(q))
             {
@@ -263,10 +273,12 @@ namespace RimRogue
         {
             if (wallet == null || memory != null) return;
             var story=StoryGoal.All.FirstOrDefault(s=>s.name==ending);
-            if(story==null) return;
+            if(story==null || !story.Enabled) return;
+            bool first=!HasEnding(story);
             // Unlocks persist. Each distinct completion still pays its full reward.
             if(ending=="Void awakening") wallet.awakenings++;
             if(ending=="Archonexus") wallet.archonexusWins++;
+            if(ending=="Mechhive") wallet.mechhiveWins++;
             AbilityDef reward = ending=="Royal ascent" ? GrantRoyalAscent() : null;
             if(ending=="Ship launch") wallet.shipLaunches++;
             if(ending=="Archonexus" || (ending=="Ship launch" && !ModsConfig.IdeologyActive)) wallet.archo=true;
@@ -274,10 +286,12 @@ namespace RimRogue
             wallet.mp += amount;
             earnedMP += amount;
             string milestone=ending=="Ship launch" ? "  ·  Vault slots "+VaultSlots :
+                ending=="Mechhive" && ModsConfig.BiotechActive ? "  ·  +1 bandwidth (+"+BandwidthBonus+" total)" :
                 ending=="Void awakening" ? "  ·  +1 Shard ("+Shards+" available)" :
                 ending=="Archonexus" && ModsConfig.BiotechActive ? "  ·  +1 metabolic efficiency (+"+MetabolicBonus+" total)" :
                 ending=="Royal ascent" ? "  ·  Permanent psylink level "+LinkLevel : "";
             if(reward!=null) milestone+="  ·  "+reward.LabelCap;
+            if(first) milestone+="  ·  +1 trait slot";
             Messages.Message(ending + " · +" + amount + " MP"+milestone+".",MessageTypeDefOf.PositiveEvent,false);
             if (!story.endsLife) return;
             outcome = ending;

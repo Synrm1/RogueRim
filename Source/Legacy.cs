@@ -8,7 +8,9 @@ namespace RimRogue
     public sealed partial class RogueRun
     {
         private bool Between => memory!=null && wallet!=null && !changingWorld;
-        private bool HasLegacy => VaultOpen || (RoyalShop && ModsConfig.RoyaltyActive) ||
+        internal int BandwidthBonus => wallet?.mechhiveWins ?? 0;
+        private bool MechanitorUnlocked => ModsConfig.BiotechActive && BandwidthBonus>0;
+        private bool HasLegacy => MechanitorUnlocked || VaultOpen || (RoyalShop && ModsConfig.RoyaltyActive) ||
             (VoidShop && ModsConfig.AnomalyActive);
         internal int LinkLevel => Expanded ? wallet.royalAscents : Math.Min(wallet.royalAscents,LevelLimit);
         internal bool PermanentCast(AbilityDef a) => wallet.permanentCasts.Contains(a);
@@ -34,6 +36,13 @@ namespace RimRogue
 
         private void RestoreLegacy(Pawn pawn)
         {
+            if (MechanitorUnlocked && wallet.startWithMechlink)
+            {
+                var health=pawn.health.hediffSet;
+                var brain=health.GetBrain();
+                if (brain!=null && !health.HasHediff(HediffDefOf.MechlinkImplant))
+                    pawn.health.AddHediff(HediffDefOf.MechlinkImplant,brain);
+            }
             if (RoyalShop && ModsConfig.RoyaltyActive && LinkLevel>0)
             {
                 int missing=LinkLevel-pawn.GetPsylinkLevel();
