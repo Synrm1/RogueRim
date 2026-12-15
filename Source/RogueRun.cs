@@ -45,6 +45,7 @@ namespace RimRogue
             hero = game.InitData.startingAndOptionalPawns[0];
             InitializeEconomy();
             openingPending = life == 1;
+            if (biomeNotice!=null) Messages.Message(biomeNotice,MessageTypeDefOf.NeutralEvent,false);
         }
 
         public void RecordDeath(Pawn dead)
@@ -114,7 +115,7 @@ namespace RimRogue
                 next.World = WorldGenerator.GenerateWorld(previous.planetCoverage, Guid.NewGuid().ToString("N"),
                     previous.overallRainfall, previous.overallTemperature, previous.overallPopulation,
                     previous.landmarkDensity, factions, previous.pollution);
-                next.InitData.ChooseRandomStartingTile();
+                string landingNotice = ChooseLanding(next.InitData,nextWallet);
                 if (ModsConfig.IdeologyActive) Find.IdeoManager.classicMode = classicIdeology;
                 var faction = Faction.OfPlayer;
                 if (faction.ideos != null && faction.ideos.PrimaryIdeo == null)
@@ -130,6 +131,7 @@ namespace RimRogue
                 next.Scenario.PreMapGenerate();
                 var run = next.GetComponent<RogueRun>();
                 run.life = nextLife;
+                run.biomeNotice = landingNotice;
                 run.wallet = nextWallet;
                 run.RestoreLegacy(successor);
                 run.ApplyImprints(successor);

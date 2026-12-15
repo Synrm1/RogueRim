@@ -32,12 +32,17 @@ namespace RimRogue
                 RogueUI.Header(new Rect(0, 0, r.width, 80), run, first ? "RIM ROGUE  /  ARCHOTECH IMPRINT" : "RIM ROGUE  /  BETWEEN LIVES");
                 string intro = page=="Guide" ? "A note in your own handwriting, dated three hundred years from now." :
                     first ? "Choose what your soul will carry. Reserved MP lowers your RP limit." :
-                    (run.outcome ?? "Life ended")+"  ·  "+(run.wallet.scenario==null?"Solo start":DefDatabase<ScenarioDef>.GetNamedSilentFail(run.wallet.scenario)?.label)+"  ·  Scenario MP returns after this life.";
+                    (run.outcome ?? "Life ended")+"  ·  "+(run.wallet.scenario==null?"Solo start":DefDatabase<ScenarioDef>.GetNamedSilentFail(run.wallet.scenario)?.label)+
+                    (run.BiomesUnlocked ? "  ·  "+run.LandingSummary : "  ·  Scenario MP returns after this life.");
                 RogueUI.Label(new Rect(0,84,r.width,32),intro,RogueUI.Muted);
                 var pages = new[]{"Passions","Traits","Endogenes","Anomaly","Scenario"}
                     .Where(p=>(p!="Scenario" || !first) && (p!="Anomaly" || ModsConfig.AnomalyActive) && (p!="Endogenes" || ModsConfig.BiotechActive)).ToList();
                 if (first) pages.Insert(0,"Guide");
-                else if (run.HasLegacy) pages.Add("Legacy");
+                else
+                {
+                    if (run.BiomesUnlocked) pages.Add("Biome");
+                    if (run.HasLegacy) pages.Add("Legacy");
+                }
                 float cell=r.width/pages.Count;
                 for(int j=0;j<pages.Count;j++)
                     if(RogueUI.Button(new Rect(j*cell,121,cell-3,34),pages[j],true,page==pages[j]))
@@ -46,6 +51,7 @@ namespace RimRogue
                 if(page=="Guide") Guide(area);
                 else if(page=="Legacy") Legacy(area);
                 else if(page=="Scenario") Scenarios(area);
+                else if(page=="Biome") Biomes(area);
                 else if(page!="Passions") Upgrades(area);
                 else Passions(r,first);
                 if (page=="Guide")

@@ -56,11 +56,37 @@ Open **Quests → Rogue Trials** after 15 days in a life. Pick one of three offe
 
 The **Legacy** tab appears between lives after your first unlock. Each milestone persists through rebirth. You can see unlocked benefits and active contract timers under **Quests → Story quests**.
 
-- **Ship Launch — Interstellar Inheritance.** Each Ship Launch adds one Sub Space Vault slot, starting with the first launch. Use **Rim Rogue → Vault** while alive to move a stack, worn apparel or equipped gear into storage for free. Withdrawals go to the protagonist's inventory. Only stored items cross worlds. You can review stored items between lives. Slots only come from ship launches.
+- **Ship Launch — Interstellar Inheritance.** Your first Ship Launch unlocks the **Biome** tab between lives. Each Ship Launch also adds one Sub Space Vault slot, starting with the first launch. Use **Rim Rogue → Vault** while alive to move a stack, worn apparel or equipped gear into storage for free. Withdrawals go to the protagonist's inventory. Only stored items cross worlds. You can review stored items between lives. Slots only come from ship launches.
 - **Royal Ascent — Imperial Legacy.** Each Royal Ascent earns one permanent psylink level up to the game's limit and one random permanent psycast at that new level. After the sixth ascent, every completion draws from all remaining vanilla psycasts across levels 1–6 without repeats. Once you have them all, each completion still pays 1,000 MP. Permanent levels and powers cannot be purchased or refunded. Honor and titles reset. Vanilla Psycasts Expanded manages its own powers and level limit, including progression beyond level 6.
 - **Mechhive — Machine Sovereignty.** In Odyssey, destroying or scavenging the orbital Mechhive’s Cerebrex core counts as the same ending. With Biotech, each victory permanently adds 1 bandwidth to the protagonist. After your first victory, open **Legacy → Mechanitor** between lives to enable **Start each life with a mechlink**. The toggle starts off and remembers your choice. If you acquire a mechlink during a life, the bonus applies then too. Odyssey players without Biotech still earn the MP and first-win trait slot.
 - **Archonexus — Transcendence.** With Biotech, each completion adds **+1 permanent metabolic efficiency** to the protagonist. The first completion also unlocks archogenes. Implants and artificial parts last only for the current life.
 - **Void Awakening — Beyond Humanity.** Each completion grants **1 Shard**. Unspent Shards carry over between lives. Sign Corruption Contracts between lives and survive 60 days in a single life. Early death restarts unfinished timers. Once earned, the bonus persists along with the disadvantage. Removing a contract between lives returns its bonus, so you need that much free MP.
+
+### Choosing a starting biome
+
+After launching a ship, choose **Biome** between lives. **Random location** is the free default each time. A biome choice filters the new world's valid surface settlements and picks a random site within that biome. If no valid tile exists, you get a random landing with no biome charge or bonus.
+
+Easier starts reserve MP during setup. As with scenarios, lowering the cap can discard excess RP after confirmation. Harsher starts increase your MP cap when you land. These changes stack with your scenario and expire at the end of that life. Any RP above the resulting cap is lost.
+
+| Biome | MP for one life |
+| --- | ---: |
+| Temperate forest | −40 |
+| Grasslands | −30 |
+| Arid shrubland | −20 |
+| Boreal forest | −15 |
+| Tropical rainforest | −10 |
+| Random location | 0 |
+| Temperate swamp | +10 |
+| Desert | +15 |
+| Tropical swamp | +20 |
+| Cold bog | +25 |
+| Tundra, glowforest | +30 |
+| Scarlands | +35 |
+| Glacial plain | +40 |
+| Extreme desert | +45 |
+| Lava field | +50 |
+| Ice sheet | +60 |
+| Sea ice | +75 |
 
 ### Anomaly shop
 

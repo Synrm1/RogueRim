@@ -72,7 +72,7 @@ namespace RimRogue
                 return ModsConfig.BiotechActive ? "Optional starting mechlink  ·  +1 bandwidth per win  ·  +"+owner.BandwidthBonus+" earned" :
                     "Biotech required for the mechlink and bandwidth";
             if (name=="Ship launch")
-                return "+1 vault slot per launch  ·  "+owner.VaultSlots+" earned"+
+                return "Biome choice  ·  +1 vault slot per launch  ·  "+owner.VaultSlots+" earned"+
                     (ModsConfig.BiotechActive && !ModsConfig.IdeologyActive ? "  ·  Unlocks archogenes" : "");
             if (name=="Royal ascent")
             {
@@ -102,6 +102,8 @@ namespace RimRogue
         internal bool startWithMechlink;
         internal int EndingSlots => StoryGoal.All.Count(s=>s.Wins(this)>0);
         internal string scenario;
+        internal string biome;
+        internal int biomeDeposit;
         internal List<string> history = new List<string>();
         internal Dictionary<string,int> upgrades = new Dictionary<string,int>();
         private void SaveProgress()
@@ -121,6 +123,8 @@ namespace RimRogue
             Scribe_Values.Look(ref mechhiveWins, "mechhiveWins");
             Scribe_Values.Look(ref startWithMechlink, "startWithMechlink");
             Scribe_Values.Look(ref scenario, "scenarioChoice");
+            Scribe_Values.Look(ref biome, "biomeChoice");
+            Scribe_Values.Look(ref biomeDeposit, "biomeDeposit");
             Scribe_Collections.Look(ref upgrades, "upgrades", LookMode.Value, LookMode.Value);
             Scribe_Collections.Look(ref history, "history", LookMode.Value);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
@@ -196,6 +200,9 @@ namespace RimRogue
                 outcome + "  ·  +" + earnedRP + " RP  ·  +" + earnedMP + " MP");
             wallet.deposit = 0;
             wallet.scenario = null;
+            wallet.biome = null;
+            wallet.biomeDeposit = 0;
+            wallet.rp = Math.Min(wallet.rp,MP);
         }
 
         internal int Progress(string key)
@@ -285,7 +292,7 @@ namespace RimRogue
             int amount=story.reward;
             wallet.mp += amount;
             earnedMP += amount;
-            string milestone=ending=="Ship launch" ? "  ·  Vault slots "+VaultSlots :
+            string milestone=ending=="Ship launch" ? "  ·  Vault slots "+VaultSlots+(first?"  ·  Biome choice unlocked":"") :
                 ending=="Mechhive" && ModsConfig.BiotechActive ? "  ·  +1 bandwidth (+"+BandwidthBonus+" total)" :
                 ending=="Void awakening" ? "  ·  +1 Shard ("+Shards+" available)" :
                 ending=="Archonexus" && ModsConfig.BiotechActive ? "  ·  +1 metabolic efficiency (+"+MetabolicBonus+" total)" :
