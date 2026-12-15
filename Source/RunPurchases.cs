@@ -121,7 +121,7 @@ namespace RimRogue
         {
             decimal cost = Math.Max(1, def.biostatCpx) * 100m;
             for (int i = 0; i < genePurchases && cost <= int.MaxValue; i++) cost *= 1.2m;
-            return (long)decimal.Ceiling(cost);
+            return (long)decimal.Ceiling(cost) + 250L * Math.Max(0,def.biostatArc);
         }
 
         internal bool BuyGene(GeneDef def)

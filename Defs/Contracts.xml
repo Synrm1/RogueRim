@@ -1,0 +1,28 @@
+<Defs>
+  <HediffDef Name="RimRogue_Contract" Abstract="True">
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>true</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <tendable>false</tendable>
+    <everCurableByItem>false</everCurableByItem>
+  </HediffDef>
+  <HediffDef ParentName="RimRogue_Contract">
+    <defName>RimRogue_Hollow</defName>
+    <label>hollow hunger</label>
+    <description>Something in the void tastes every meal. Hunger rises 30% faster while this contract is active.</description>
+    <stages><li><hungerRateFactor>1.3</hungerRateFactor></li></stages>
+  </HediffDef>
+  <HediffDef ParentName="RimRogue_Contract">
+    <defName>RimRogue_Vigil</defName>
+    <label>the long vigil</label>
+    <description>Someone watches from behind your eyelids. Rest falls 40% faster while this contract is active.</description>
+    <stages><li><restFallFactor>1.4</restFallFactor></li></stages>
+  </HediffDef>
+  <HediffDef ParentName="RimRogue_Contract">
+    <defName>RimRogue_Echo</defName>
+    <label>echo of agony</label>
+    <description>You feel the last moments of another life. This contract adds 20 percentage points of pain.</description>
+    <stages><li><painOffset>0.20</painOffset></li></stages>
+  </HediffDef>
+</Defs>

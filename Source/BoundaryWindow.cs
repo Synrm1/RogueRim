@@ -37,12 +37,14 @@ namespace RimRogue
                 var pages = new[]{"Passions","Traits","Endogenes","Anomaly","Scenario"}
                     .Where(p=>(p!="Scenario" || !first) && (p!="Anomaly" || ModsConfig.AnomalyActive) && (p!="Endogenes" || ModsConfig.BiotechActive)).ToList();
                 if (first) pages.Insert(0,"Guide");
+                else if (run.HasLegacy) pages.Add("Legacy");
                 float cell=r.width/pages.Count;
                 for(int j=0;j<pages.Count;j++)
                     if(RogueUI.Button(new Rect(j*cell,121,cell-3,34),pages[j],true,page==pages[j]))
                     { page=pages[j]; options=null; query=""; scroll=Vector2.zero; }
                 var area=new Rect(0,166,r.width,r.height-220);
                 if(page=="Guide") Guide(area);
+                else if(page=="Legacy") Legacy(area);
                 else if(page=="Scenario") Scenarios(area);
                 else if(page!="Passions") Upgrades(area);
                 else Passions(r,first);

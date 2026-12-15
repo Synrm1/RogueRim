@@ -141,7 +141,7 @@ namespace RimRogue
                 }
                 else
                 {
-                    string info=genes?(available-searchWidth<240 ? "200 MP per complexity" : "200 MP per complexity · Fixed price"):
+                    string info=genes?"200 MP / complexity + 500 / arc":
                         "Permanent traits, abilities and void touched";
                     RogueUI.Label(new Rect(searchWidth+12,area.y,available-searchWidth-12,30),info,RogueUI.Muted);
                 }

@@ -123,11 +123,13 @@ namespace RimRogue
                 next.Scenario.PostIdeoChosen();
                 var successor = inherited.CreateSuccessor(wallet.scenario == null);
                 ApplyUpgrades(successor, nextWallet);
+                nextWallet.ReassignVaultIds();
                 next.InitData.PrepForMapGen();
                 next.Scenario.PreMapGenerate();
                 var run = next.GetComponent<RogueRun>();
                 run.life = nextLife;
                 run.wallet = nextWallet;
+                run.RestoreLegacy(successor);
                 run.ApplyImprints(successor);
             }, "Play", "GeneratingWorld", true, ex =>
             {

@@ -66,11 +66,14 @@ namespace RimRogue
 
         internal string Unlock(RogueRun owner)
         {
-            if(name=="Void awakening") return owner.VoidShop ? "Anomaly shop unlocked" : "Unlocks the Anomaly shop";
-            if(name=="Royal ascent") return owner.RoyalShop ? "Psylink shop unlocked" : "Unlocks the psylink shop";
-            if(ModsConfig.BiotechActive && (name=="Archonexus" || !ModsConfig.IdeologyActive))
-                return owner.Archogenes ? "Archogenes unlocked" : "Unlocks archogenes";
-            return "";
+            bool unlocked = name=="Void awakening" ? owner.VoidShop : name=="Royal ascent" ? owner.RoyalShop :
+                name=="Ship launch" ? owner.VaultOpen : owner.Transcendence;
+            string benefit = name=="Void awakening" ? "Anomaly shop and Corruption Contracts" :
+                name=="Royal ascent" ? "Psylink shop and permanent psychic upgrades" :
+                name=="Ship launch" ? "Sub Space Vault" : "Permanent implants";
+            if (ModsConfig.BiotechActive && (name=="Archonexus" || (name=="Ship launch" && !ModsConfig.IdeologyActive)))
+                benefit += " and archogenes";
+            return benefit + (unlocked ? "  ·  Unlocked" : "  ·  Locked");
         }
     }
 
@@ -85,6 +88,7 @@ namespace RimRogue
         internal Dictionary<string,int> upgrades = new Dictionary<string,int>();
         private void SaveProgress()
         {
+            SaveLegacy();
             Scribe_Values.Look(ref firstAge, "firstAge", -1L);
             Scribe_Values.Look(ref firstChrono, "firstChrono");
             Scribe_Values.Look(ref firstStage, "firstStage");
@@ -99,6 +103,9 @@ namespace RimRogue
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 history = history ?? new List<string>();
+                // Older saves recorded these endings in the life journal only.
+                if (!ship) ship = history.Any(s=>s?.Contains("\nShip launch  ·")==true);
+                if (!nexus) nexus = history.Any(s=>s?.Contains("\nArchonexus  ·")==true);
                 upgrades = upgrades ?? new Dictionary<string,int>();
             }
         }
@@ -243,6 +250,8 @@ namespace RimRogue
             // Unlocks persist. Each distinct completion still pays its full reward.
             if(ending=="Void awakening") wallet.anomaly=true;
             if(ending=="Royal ascent") wallet.royalty=true;
+            if(ending=="Ship launch") wallet.ship=true;
+            if(ending=="Archonexus") wallet.nexus=true;
             if(ending=="Archonexus" || (ending=="Ship launch" && !ModsConfig.IdeologyActive)) wallet.archo=true;
             int amount=story.reward;
             wallet.mp += amount;

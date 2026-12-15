@@ -79,9 +79,10 @@ namespace RimRogue
         private void DrawStories(Rect area)
         {
             var stories=StoryGoal.All.Where(s=>s.Enabled).ToList();
-            var full=new Rect(0,0,area.width-18,Math.Max(area.height,stories.Count*82+42));
+            var contracts=Contract.All.Where(c=>ModsConfig.AnomalyActive && owner.Signed(c)).ToList();
+            var full=new Rect(0,0,area.width-18,Math.Max(area.height,stories.Count*82+42+contracts.Count*40));
             Widgets.BeginScrollView(area,ref storyScroll,full);
-            RogueUI.Label(new Rect(0,0,full.width,36),"Repeatable · Every completion awards MP, even after an unlock.",RogueUI.Muted);
+            RogueUI.Label(new Rect(0,0,full.width,36),"Repeatable  ·  Earn MP each time. Manage unlocked milestones in Legacy between lives.",RogueUI.Muted);
             float y=40;
             foreach(var story in stories)
             {
@@ -94,6 +95,11 @@ namespace RimRogue
                 string fate=story.endsLife ? "Begins a new life" : "Current life continues";
                 RogueUI.Label(new Rect(12,y+50,row.width-24,23),fate+(unlock==""?"":"  ·  "+unlock),RogueUI.Muted);
                 y+=82;
+            }
+            foreach(var c in contracts)
+            {
+                RogueUI.Label(new Rect(10,y,full.width-20,36),c.name+"  ·  "+c.effect+"  ·  "+owner.ContractProgress(c),RogueUI.Gold);
+                y+=40;
             }
             Widgets.EndScrollView();
         }

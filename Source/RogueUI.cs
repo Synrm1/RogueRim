@@ -74,6 +74,7 @@ namespace RimRogue
             string hint = ModsConfig.IdeologyActive
                 ? "Complete the Archonexus ending to unlock archogenes."
                 : "Without Ideology, complete the ship ending to unlock archogenes.";
+            hint += "\nEach archite adds 250 RP to a xenogene or 500 MP to an endogene.";
             TooltipHandler.TipRegion(rect, run.Archogenes ? "Archogenes are available in both gene shops." : hint);
         }
 

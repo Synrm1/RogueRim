@@ -96,7 +96,7 @@ namespace RimRogue
             {
                 foreach(var g in DefDatabase<GeneDef>.AllDefs)
                     if (AllowedGene(g) || wallet.upgrades.ContainsKey("g/"+g.defName))
-                        yield return new Option(g,"g",Math.Max(0,g.biostatCpx)*200,ShopFilters.GeneName(g),g.DescriptionFull);
+                        yield return new Option(g,"g",Math.Max(0,g.biostatCpx)*200 + Math.Max(0,g.biostatArc)*500,ShopFilters.GeneName(g),g.DescriptionFull);
             }
             if (page=="Anomaly" && (!ModsConfig.AnomalyActive || !VoidShop)) yield break;
             if (page=="Traits" || page=="Anomaly")
