@@ -100,31 +100,32 @@ namespace RimRogue
 
         private void DrawQuests(float width,float height)
         {
-            var timed=Find.QuestManager.ActiveQuestsListForReading.Where(RogueRun.Major).ToList();
+            var major=Find.QuestManager.ActiveQuestsListForReading.Where(q=>RogueRun.Major(q) && !q.Historical).ToList();
             float tab=width/3;
             if(RogueUI.Button(new Rect(0,0,tab-3,35),"Minor quests",selected:questPage==0)) questPage=0;
-            if(RogueUI.Button(new Rect(tab,0,tab-3,35),"Major quests  ·  "+timed.Count,selected:questPage==1)) questPage=1;
+            if(RogueUI.Button(new Rect(tab,0,tab-3,35),"Major quests  ·  "+major.Count,selected:questPage==1)) questPage=1;
             if(RogueUI.Button(new Rect(2*tab,0,tab-3,35),"Story quests",selected:questPage==2)) questPage=2;
             var area=new Rect(0,45,width,height-45);
             if(questPage==2) { DrawStories(area); return; }
             if(questPage==1)
             {
-                if(timed.Count==0)
+                if(major.Count==0)
                 {
-                    RogueUI.Label(new Rect(8,48,width-8,36),"No timed quests available.",RogueUI.Muted);
+                    RogueUI.Label(new Rect(8,48,width-8,36),"No major quests available.",RogueUI.Muted);
                     return;
                 }
-                var majorArea=new Rect(0,0,width-18,Math.Max(area.height,timed.Count*38));
+                var majorArea=new Rect(0,0,width-18,Math.Max(area.height,major.Count*38));
                 Widgets.BeginScrollView(area,ref majorScroll,majorArea);
                 int i=0;
-                foreach(var q in timed)
+                foreach(var q in major)
                 {
                     Rect row=new Rect(0,i++*38,majorArea.width,36);
                     Widgets.DrawBoxSolid(row,RogueUI.Panel);
                     RogueUI.Label(new Rect(10,row.y,row.width-305,36),(q.name ?? "Quest").Truncate(row.width-305),Color.white);
                     RogueUI.Label(new Rect(row.xMax-290,row.y,80,36),q.EverAccepted?"Active":"Offered",RogueUI.Muted);
-                    RogueUI.Label(new Rect(row.xMax-210,row.y,200,36),RogueRun.MajorRewardText(q.points),RogueUI.Gold,GameFont.Small,TextAnchor.MiddleRight);
-                    TooltipHandler.TipRegion(row,q.points.ToString("0.###")+" threat points · Bonus MP is 10% of the listed RP, rounded to the nearest whole MP. RP is limited by available capacity.");
+                    var reward=owner.RewardFor(q);
+                    RogueUI.Label(new Rect(row.xMax-210,row.y,200,36),reward.Label,RogueUI.Gold,GameFont.Small,TextAnchor.MiddleRight);
+                    TooltipHandler.TipRegion(row,reward.Hint);
                 }
                 Widgets.EndScrollView();
                 return;

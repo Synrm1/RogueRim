@@ -217,15 +217,6 @@ namespace RimRogue
                 if (!f.IsPlayer && f.PlayerRelationKind == FactionRelationKind.Ally && allies.Add(f.loadID)) Advance("ally");
         }
 
-        internal static int Reward(float points) => (int)Math.Round(Math.Round(Math.Max(0,points), MidpointRounding.AwayFromZero) * .25, MidpointRounding.AwayFromZero);
-        private static int MajorBonus(int rp) => (int)Math.Round(rp / 10.0, MidpointRounding.AwayFromZero);
-        internal static string MajorRewardText(float points)
-        {
-            int rp = Reward(points);
-            return "+" + rp + " RP  ·  +" + MajorBonus(rp) + " MP";
-        }
-        internal static bool Major(Quest q) => !q.hidden && q.acceptanceExpireTick > 0 && q.root?.defName.StartsWith("EndGame_") != true;
-
         internal void RememberSite(int id) => sites.Add(id);
         internal void Settle(Quest q)
         {
@@ -238,8 +229,8 @@ namespace RimRogue
             }
             if (Major(q))
             {
-                int rp = Reward(q.points);
-                Award(q.name, rp, MajorBonus(rp));
+                var reward = RewardFor(q);
+                Award(q.name, reward.RP, reward.MP);
             }
             if (sites.Remove(q.id) || q.PartsListForReading.OfType<QuestPart_SpawnWorldObject>().Any(p=>p.worldObject is Site))
                 Advance("encounter");

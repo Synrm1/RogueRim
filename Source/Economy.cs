@@ -94,10 +94,12 @@ namespace RimRogue
                 Scribe_Values.Look(ref legacyKillBaseline, "killBaseline");
             Scribe_Values.Look(ref killReady, "killReadyTick");
             Scribe_Collections.Look(ref settled, "settledQuests", LookMode.Value);
+            Scribe_Collections.Look(ref majorRewards, "majorQuestOffers", LookMode.Value, LookMode.Deep);
             Scribe_Collections.Look(ref parcels, "paidGoods", LookMode.Deep);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 if (settled == null) settled = new HashSet<int>();
+                if (majorRewards == null) majorRewards = new Dictionary<int,MajorReward>();
                 if (parcels == null) parcels = new List<Thing>();
             }
         }

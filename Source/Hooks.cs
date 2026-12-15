@@ -35,6 +35,8 @@ namespace RimRogue
             Watch(typeof(TradeDeal),"TryExecute",nameof(Traded),nameof(Trading));
             Watch(typeof(QuestManager),"Notify_PawnBorn",nameof(Born));
             Watch(typeof(WorldObject),"set_Tile",nameof(Moved),nameof(Moving));
+            Watch(typeof(Quest),"PostAdded",null,nameof(Offered));
+            Watch(typeof(QuestPart_Choice),"Choose",null,nameof(Choosing));
             Watch(typeof(Quest),"End",nameof(Finished),nameof(Finishing));
             Watch(typeof(ArchonexusCountdown),"EndGame",nameof(Archonexus));
             Watch(typeof(QuestPart_EndGame),"Notify_QuestSignalReceived",nameof(Royal));
@@ -51,9 +53,10 @@ namespace RimRogue
         }
         static void Preview(UnityEngine.Rect __0, ref float __1, Quest ___selected)
         {
-            if (RogueRun.Live==null || ___selected==null || !RogueRun.Major(___selected) || ___selected.EverAccepted) return;
+            var run = RogueRun.Live;
+            if (run==null || !RogueRun.Major(___selected) || ___selected.EverAccepted || ___selected.Historical) return;
             RogueUI.Label(new UnityEngine.Rect(__0.x,__1+4,__0.width,28),
-                "Rim Rogue reward  ·  "+RogueRun.MajorRewardText(___selected.points),RogueUI.Gold);
+                "Rim Rogue reward  ·  "+run.RewardFor(___selected).Label,RogueUI.Gold);
             __1+=34;
         }
         static void Added(RecordDef __0, float __1, Pawn ___pawn)
@@ -126,12 +129,25 @@ namespace RimRogue
             r.Advance("travel");
             r.Visit(Find.WorldObjects.SettlementAt(c.Tile));
         }
+        static void Offered(Quest __instance)
+        {
+            if (RogueRun.Major(__instance)) RogueRun.Live?.RewardFor(__instance);
+        }
+        // Also capture old saves before accepting a choice deletes alternatives.
+        static void Choosing(QuestPart_Choice __instance) => Offered(__instance.quest);
         static void Finishing(Quest __instance)
         {
+            Offered(__instance);
             if (RogueRun.Live != null && __instance.PartsListForReading.OfType<QuestPart_SpawnWorldObject>().Any(p=>p.worldObject is Site))
                 RogueRun.Live.RememberSite(__instance.id);
         }
-        static void Finished(Quest __instance) => RogueRun.Live?.Settle(__instance);
+        static void Finished(Quest __instance)
+        {
+            var run = RogueRun.Live;
+            if (run == null) return;
+            run.Settle(__instance);
+            if (__instance.Historical) run.ForgetOffer(__instance.id);
+        }
         static void Archonexus() => RogueRun.Live?.Story("Archonexus");
         static void Royal(QuestPart_EndGame __instance, Signal __0)
         {
