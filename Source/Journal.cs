@@ -30,6 +30,21 @@ namespace RimRogue
             if(hero.GetPsylinkLevel()<=before) return false;
             wallet.rp-=500; return true;
         }
+        internal float NeuralHeat => hero?.psychicEntropy?.EntropyValue ?? 0f;
+        internal int HeatCost => (int)Math.Round(NeuralHeat, MidpointRounding.AwayFromZero);
+        internal bool CanEraseHeat => ModsConfig.RoyaltyActive && Here && RoyalShop &&
+            NeuralHeat > 0f && HeatCost >= 0 && RP >= HeatCost;
+
+        internal bool EraseHeat()
+        {
+            if (!CanEraseHeat) return false;
+            int cost = HeatCost;
+            hero.psychicEntropy.RemoveAllEntropy();
+            if (NeuralHeat > 0f) return false;
+            wallet.rp -= cost;
+            return true;
+        }
+
         internal bool Learn(AbilityDef def)
         {
             if (!Here || !RoyalShop || Expanded || !ModsConfig.RoyaltyActive || !def.IsPsycast || def.level<=0 ||
@@ -163,14 +178,25 @@ namespace RimRogue
         }
         private void Psychic(Rect r)
         {
-            if(!owner.RoyalShop) {RogueUI.Label(r,"Complete Royal ascent to unlock psylinks and psycasts.",RogueUI.Muted);return;}
+            if(!owner.RoyalShop) {RogueUI.Label(r,"Complete Royal ascent to unlock psylinks, psycasts and Erase Heat.",RogueUI.Muted);return;}
             int level=owner.Hero.GetPsylinkLevel(), cap=owner.LevelLimit;
             RogueUI.Label(new Rect(0,0,r.width-210,38),"Psylink level "+level+(cap==int.MaxValue?"":" / "+cap),RogueUI.Cyan,GameFont.Medium);
             if(RogueUI.Button(new Rect(r.width-210,0,208,38),"Gain a level · 500 RP",owner.Here && level<cap && owner.RP>=500))
                 owner.LevelUp();
-            if(RogueRun.Expanded){RogueUI.Label(r,cap==0?"Could not read the VPE level limit.":"Learn powers in Vanilla Psycasts Expanded.",RogueUI.Muted);return;}
+            float heat = owner.NeuralHeat;
+            int cost = owner.HeatCost;
+            string amount = heat > 0f && heat < .01f ? "<0.01" : heat.ToString("0.##");
+            string hint = !owner.Here ? "Open the protagonist’s map to erase neural heat." :
+                heat <= 0f ? "No neural heat to erase." :
+                cost > owner.RP ? "You need " + (cost - owner.RP) + " more RP to erase all neural heat." :
+                "Clear all neural heat at 1 RP per heat, rounded to the nearest RP. Half points round up.";
+            Widgets.DrawBoxSolid(new Rect(0,46,r.width,42),RogueUI.Panel);
+            RogueUI.Label(new Rect(10,46,r.width-226,42),"Neural heat  ·  " + amount,RogueUI.Muted);
+            if (RogueUI.Button(new Rect(r.width-210,48,208,38),"Erase Heat · " + cost + " RP",owner.CanEraseHeat,hint:hint))
+                owner.EraseHeat();
+            Rect view=new Rect(0,98,r.width,r.height-98);
+            if(RogueRun.Expanded){RogueUI.Label(view,cap==0?"Could not read the VPE level limit.":"Learn powers in Vanilla Psycasts Expanded.",RogueUI.Muted);return;}
             var defs=DefDatabase<AbilityDef>.AllDefs.Where(d=>d.IsPsycast && d.level>0).OrderBy(d=>d.level).ThenBy(d=>d.label).ToList();
-            Rect view=new Rect(0,48,r.width,r.height-48);
             Rect full=new Rect(0,0,r.width-18,Math.Max(view.height,defs.Count*43));
             Widgets.BeginScrollView(view,ref journal,full);
             int i=0;
