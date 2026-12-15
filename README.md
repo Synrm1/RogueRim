@@ -19,7 +19,7 @@ With Biotech, endogenes cost **200 MP per complexity plus 500 MP per archite**. 
 
 Both gene shops lock purchases at **−5 metabolic efficiency** or lower. A purchase can take you to −5, but cannot take you below it. Refund a purchased endogene that lowers efficiency or complete Archonexus to regain room. Between lives, the shop counts the genes the protagonist will carry into the next life.
 
-Your protagonist keeps their skills, passions, traits, endogenes, Anomaly abilities and void touched status. Each new world generates a fresh pawn at the original age. Possessions outside the vault, relationships, health conditions, titles, xenogenes, temporary psylink levels and temporary psycasts stay behind. A new scenario can supply fresh gear and conditions. History records the previous planet, time, outcome and actual points gained. For saves created before age tracking, the first load supplies the age baseline.
+Your protagonist keeps their skills, passions, traits, endogenes, Anomaly abilities and void touched status. Each new world generates a fresh pawn at the original age. Possessions outside the vault, relationships, health conditions, titles, xenogenes, temporary psylink levels and temporary psycasts stay behind. Scenarios still supply gear, forced health conditions and required implants such as the Mechanitor's mechlink. The returning protagonist skips random starting injuries, addictions and optional implants. Companions follow normal scenario generation. History records the previous planet, time, outcome and actual points gained. For saves created before age tracking, the first load supplies the age baseline.
 
 From life 2 onward, the protagonist skips random starting health conditions such as addictions, tolerance, scars and disease. Companions still roll their own health conditions. Scenario effects and inherited upgrades still apply.
 
@@ -29,7 +29,7 @@ The game saves a checkpoint before replacing the world. Load it to retry selecti
 
 ## Quests and purchases
 
-- The Quests page has separate Minor, Major and Story tabs. Minor quests are grouped into Survival, Combat, Production, Crafting, Colony and World. Major quests include visible non-story quests, even those with no acceptance deadline or threat points. Only successful completion pays. Hover over a major quest for the calculation.
+- The Quests page has separate Minor, Major, Story and Rogue Trials tabs. Minor quests are grouped into Survival, Combat, Production, Crafting, Colony and World. Major quests include visible non-story quests, even those with no acceptance deadline or threat points. Only successful completion pays. Hover over a major quest for the calculation.
 - Threat RP equals a quarter of the rounded threat points, rounded again to whole RP. Add the best reward package at 1 RP per 10 silver (rounded up), 3 RP per goodwill and 10 RP per honor. You can pick a different package without lowering your payout. If none of those rewards are offered, the longest recognized task duration pays 2 RP per day, rounded to the nearest RP. The acceptance window does not count.
 - Bonus MP is 10% of the combined RP, rounded to the nearest whole MP. Nearest rounding breaks ties upward. MP increases capacity before the RP is credited. A new quest's original offer survives acceptance and reloading. For quests already accepted before updating, only the reward information still in the save can be used.
 - Personal goals include survival, recovery, Bloodied, insect kills, having a child and caravan travel. Colony work counts across free colonists. Visits count distinct foreign settlements per set. World encounters count successful site quests. Once-only goals reset with the next world.
@@ -41,6 +41,16 @@ The game saves a checkpoint before replacing the world. Load it to retry selecti
 - Spend Shards in **Anomaly** between lives. The shop includes creepjoiner powers from other mods. Anomaly traits never use regular trait slots. Refunding a Shard purchase returns its Shards without changing MP or RP. By default, Disturbing and Void Fascination grant MP while selected.
 - Royal Ascent opens temporary psylink upgrades at 500 RP per level. Vanilla psycasts cost 200 RP per level of the ability. RP purchases last for the current life. With Vanilla Psycasts Expanded, the configured level limit applies and individual psycasts are unavailable for purchase.
 - **Psycasts → Erase Heat** clears all of the protagonist’s neural heat for 1 RP per heat, rounded to the nearest whole RP with halves rounded up. You need enough RP for the full cost. This also works with Vanilla Psycasts Expanded.
+
+## Rogue Trials
+
+Open **Quests → Rogue Trials** after 15 days in a life. Pick one of three offers at home or let them expire. Offers refresh every 15 days while idle. Taking a trial closes the other two offers. If a trial lasts beyond the refresh date, the next choices arrive when the trial ends.
+
+- The 35 trials range from Common to Mythical. Offers depend on your colony, research and enabled expansions. More developed colonies see tougher offers and some production, combat, research and wealth targets rise by up to 20%. The target stays fixed once offered.
+- Only progress made after acceptance counts. Check the card before confirming. Some trials immediately start raids or disasters. Others temporarily restrict purchases or powers.
+- Wins add 5% to the next RP reward per consecutive win, up to 20%. At ten wins the bonus reaches 25%. Completed trials have a 30-day cooldown.
+- **MP equals 10% of the RP you actually receive**, rounded to the nearest point with halves rounded up. A 75 RP offer after one win pays 79 RP and 8 MP if you have room. If you can only hold 15 more RP, you get 15 RP and 2 MP. Hover over the reward to check your current limit.
+- Skipping a set keeps your streak. Failure, abandonment, lowering threat scale or death resets it. Progress survives saving and loading. Each new life starts its own 15-day wait.
 
 ## Story milestones
 

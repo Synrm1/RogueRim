@@ -41,7 +41,9 @@ namespace RimRogue
             var area = new Rect(0, 0, Math.Max(540, viewport.width - (compact ? 18 : 0)), Math.Max(340, viewport.height - (viewport.width < 540 ? 18 : 0)));
             if (compact) Widgets.BeginScrollView(viewport, ref bodyScroll, area);
             else GUI.BeginGroup(viewport);
-            switch (page)
+            if (owner.TrialShopLocked && (page==Section.Items || page==Section.Events || page==Section.Xenogenes || page==Section.Psycasts))
+                RogueUI.Label(area,"Purchases suspended by "+owner.ActiveTrial.title+". See Quests → Rogue Trials.",RogueUI.Gold);
+            else switch (page)
             {
                 case Section.Overview: DrawOverview(area); break;
                 case Section.Items: DrawShop(area.width, area.height); break;

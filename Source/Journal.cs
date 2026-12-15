@@ -23,7 +23,7 @@ namespace RimRogue
         }
         internal bool LevelUp()
         {
-            if (!Here || !RoyalShop || RP<500 || !ModsConfig.RoyaltyActive) return false;
+            if (TrialShopLocked || !Here || !RoyalShop || RP<500 || !ModsConfig.RoyaltyActive) return false;
             int before=hero.GetPsylinkLevel();
             if (before>=LevelLimit) return false;
             hero.ChangePsylinkLevel(1,false);
@@ -32,7 +32,7 @@ namespace RimRogue
         }
         internal float NeuralHeat => hero?.psychicEntropy?.EntropyValue ?? 0f;
         internal int HeatCost => (int)Math.Round(NeuralHeat, MidpointRounding.AwayFromZero);
-        internal bool CanEraseHeat => ModsConfig.RoyaltyActive && Here && RoyalShop &&
+        internal bool CanEraseHeat => !TrialShopLocked && ModsConfig.RoyaltyActive && Here && RoyalShop &&
             NeuralHeat > 0f && HeatCost >= 0 && RP >= HeatCost;
 
         internal bool EraseHeat()
@@ -47,7 +47,7 @@ namespace RimRogue
 
         internal bool Learn(AbilityDef def)
         {
-            if (!Here || !RoyalShop || Expanded || !ModsConfig.RoyaltyActive || !def.IsPsycast || def.level<=0 ||
+            if (TrialShopLocked || !Here || !RoyalShop || Expanded || !ModsConfig.RoyaltyActive || !def.IsPsycast || def.level<=0 ||
                 PermanentCast(def) || def.level>hero.GetPsylinkLevel() || RP<def.level*200 || hero.abilities.GetAbility(def)!=null) return false;
             hero.abilities.GainAbility(def);
             if(hero.abilities.GetAbility(def)==null) return false;
@@ -107,11 +107,13 @@ namespace RimRogue
         private void DrawQuests(float width,float height)
         {
             var major=Find.QuestManager.ActiveQuestsListForReading.Where(q=>RogueRun.Major(q) && !q.Historical).ToList();
-            float tab=width/3;
+            float tab=width/4;
             if(RogueUI.Button(new Rect(0,0,tab-3,35),"Minor quests",selected:questPage==0)) questPage=0;
             if(RogueUI.Button(new Rect(tab,0,tab-3,35),"Major quests  ·  "+major.Count,selected:questPage==1)) questPage=1;
             if(RogueUI.Button(new Rect(2*tab,0,tab-3,35),"Story quests",selected:questPage==2)) questPage=2;
+            if(RogueUI.Button(new Rect(3*tab,0,tab-3,35),"Rogue Trials",selected:questPage==3)) questPage=3;
             var area=new Rect(0,45,width,height-45);
+            if(questPage==3) { DrawTrials(area); return; }
             if(questPage==2) { DrawStories(area); return; }
             if(questPage==1)
             {

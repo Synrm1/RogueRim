@@ -1,0 +1,91 @@
+using System.Collections.Generic;
+using RimWorld;
+using RimWorld.Planet;
+using Verse;
+
+namespace RimRogue
+{
+    internal static partial class Hooks
+    {
+        static void Harvested(Pawn __0,Thing __1)
+        {
+            if(__0?.Faction==Faction.OfPlayer && __1?.def?.IsNutritionGivingIngestible==true)
+                RogueRun.Live?.TrialCount("harvest",__1.stackCount);
+        }
+        static void Recruited(Pawn __0,Faction __1)
+        {
+            if(__1==Faction.OfPlayer && __0.IsFreeColonist) RogueRun.Live?.TrialRecruit(__0);
+        }
+        static void SettlementBefore(Settlement __0,out bool __state)
+        {
+            __state=RogueRun.Live?.ActiveTrial?.id=="base" && __0.Faction?.HostileTo(Faction.OfPlayer)==true &&
+                __0.Map?.mapPawns.FreeColonistsSpawned.Count>0;
+        }
+        static void SettlementGone(Settlement __0,bool __state)
+        {
+            if(__state && __0.Destroyed) RogueRun.Live?.TrialCount("base",1);
+        }
+        static void RaidStarted(IncidentWorker_Raid __instance,IncidentParms __0,List<Pawn> __1,bool __2,bool __result)
+        {
+            if(__result && !__2 && __instance is IncidentWorker_RaidEnemy) RogueRun.Live?.TrialRaid(__0,__1);
+        }
+        static void TrialHurt(Pawn __instance,float __1)
+        {
+            if(__1>0) RogueRun.Live?.TrialDamage(__instance);
+        }
+        static void MoodBreak(Pawn ___pawn,bool __result,bool __4)
+        {
+            if(__result && __4 && ___pawn.IsFreeColonist) RogueRun.Live?.TrialViolation("breaks","mental break");
+        }
+        static void Ate(Thing __instance,Pawn __0)
+        {
+            if(__0?.IsFreeColonist==true && RogueRun.Recreational(__instance.def))
+                RogueRun.Live?.TrialViolation("drugs","recreational drug use");
+        }
+        static bool CastBlocked(Ability a)
+        {
+            var run=RogueRun.Live;
+            return run!=null && run.TrialPsyLocked && run.Hero==a.pawn;
+        }
+        static void CastAllowed(Psycast __instance,ref AcceptanceReport __result)
+        {
+            if(CastBlocked(__instance))__result="Psycasts suspended by Rogue Trial";
+        }
+        static void DisablePsycast(Psycast __instance,ref string __0,ref bool __result)
+        {
+            if(CastBlocked(__instance)){__result=true;__0="Psycasts suspended by Rogue Trial";}
+        }
+    }
+
+    public sealed partial class RogueRun
+    {
+        internal static bool Recreational(ThingDef d) => d?.ingestible?.drugCategory==DrugCategory.Social ||
+            d?.ingestible?.drugCategory==DrugCategory.Hard;
+        internal void TrialCount(string key,float amount)
+        {
+            if(trials.id==key && amount>0 && TrialTime>0) trials.progress+=amount;
+        }
+        internal void TrialViolation(string key,string reason)
+        {
+            if(trials.id==key && TrialTime>0) FinishTrial(false,reason);
+        }
+        internal void TrialRecruit(Pawn pawn)
+        {
+            if(trials.id=="recruits" && !trials.recruits.Contains(pawn.thingIDNumber))
+            {
+                trials.recruits.Add(pawn.thingIDNumber);
+                TrialCount("recruits",1);
+            }
+        }
+        internal void TrialProduct(Thing item)
+        {
+            if(ActiveTrial?.group!=TrialGroup.Production)return;
+            if(item.def==ThingDefOf.ComponentIndustrial)TrialCount("components",item.stackCount);
+            if(item.def.IsMedicine)TrialCount("medicine",item.stackCount);
+            if(!item.TryGetQuality(out var q)) return;
+            if(item.def.IsWeapon && q>=QualityCategory.Excellent)TrialCount("arms",1);
+            if(q>=QualityCategory.Masterwork)TrialCount("master",1);
+            if(q==QualityCategory.Legendary)TrialCount("legend",1);
+        }
+    }
+}

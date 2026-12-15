@@ -1,0 +1,123 @@
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using RimWorld;
+using Verse;
+
+namespace RimRogue
+{
+    internal enum TrialGroup { Combat, Production, Colony, Restriction, Calamity, Mythical }
+    internal enum TrialTier { Common, Uncommon, Rare, Legendary, Mythical }
+    internal sealed class Trial
+    {
+        internal readonly string id, title, objective;
+        internal readonly TrialGroup group;
+        internal readonly TrialTier tier;
+        internal readonly int rp, days, target;
+        internal readonly bool survival;
+        internal string Objective(int goal) => string.Format(objective,goal);
+        internal int Target(int scale) => objective.Contains("{0:N0}") ? Reward(target,scale) : target;
+        internal static readonly int[] Weights={40,30,20,8,2};
+        private static readonly int[] Terms={10,15,20,30,60};
+
+        private Trial(TrialGroup group,string id,string title,string objective,int rp,int target=0,int days=0)
+        {
+            this.group=group; this.id=id; this.title=title; this.objective=objective;
+            this.rp=rp; this.target=target;
+            tier=group==TrialGroup.Mythical ? TrialTier.Mythical : rp<=50 ? TrialTier.Common :
+                rp<=100 ? TrialTier.Uncommon : rp<=150 ? TrialTier.Rare : TrialTier.Legendary;
+            this.days=days==0 ? Terms[(int)tier] : days;
+            survival=target==0 || id=="last" || id=="wrath";
+        }
+        internal static readonly Trial[] All={
+            new Trial(TrialGroup.Combat,"blood","Blood Tribute","Personally kill {0:N0} hostile pawns.",40,10),
+            new Trial(TrialGroup.Combat,"scrap","Scrapyard","Destroy {0:N0} hostile mechanoids.",75,15),
+            new Trial(TrialGroup.Combat,"untouched","Untouchable","Defeat a new raid at home without the protagonist taking damage during it.",100,1),
+            new Trial(TrialGroup.Combat,"base","Extermination","Defeat a hostile settlement.",125,1),
+            new Trial(TrialGroup.Combat,"army","One Man Army","Personally kill {0:N0} hostile pawns.",150,30),
+            new Trial(TrialGroup.Combat,"horde","Endless Horde","Survive 3 System raids. The first arrives immediately. Each victory triggers the next.",250,3),
+
+            new Trial(TrialGroup.Production,"harvest","Stockpiler","Harvest {0:N0} units of crops.",30,2000),
+            new Trial(TrialGroup.Production,"components","Industrialist","Manufacture {0:N0} components.",50,50),
+            new Trial(TrialGroup.Production,"arms","Arms Dealer","Craft {0:N0} weapons of excellent quality or better.",75,10),
+            new Trial(TrialGroup.Production,"medicine","Pharmaceutical Empire","Produce {0:N0} units of medicine.",100,200),
+            new Trial(TrialGroup.Production,"master","Master Craftsman","Craft 3 masterwork or better items.",125,3),
+            new Trial(TrialGroup.Production,"legend","Divine Inspiration","Craft a legendary item.",200,1),
+
+            new Trial(TrialGroup.Colony,"wealth","Prosperity","Increase home colony wealth by {0:N0} silver.",40,25000),
+            new Trial(TrialGroup.Colony,"mood","Paradise","Keep average colonist mood above 80% for 10 consecutive days.",75,10),
+            new Trial(TrialGroup.Colony,"recruits","Sanctuary","Recruit 3 new colonists.",75,3),
+            new Trial(TrialGroup.Colony,"science","Scholarly Pursuits","Generate {0:N0} research points.",100,10000),
+            new Trial(TrialGroup.Colony,"breaks","Utopia","Avoid all colonist mental breaks for 30 days.",125,0,30),
+            new Trial(TrialGroup.Colony,"society","Perfect Society","Keep at least 15 colonists and average mood above 75% for 30 days.",200,30,30),
+
+            new Trial(TrialGroup.Restriction,"drugs","Abstinence","No colonist may consume recreational drugs.",50,0,15),
+            new Trial(TrialGroup.Restriction,"shop","Self-Reliance","All Rogue purchases are disabled.",75,0,15),
+            new Trial(TrialGroup.Restriction,"power","Primitive","Use no powered devices. Switch them off before accepting.",100,0,15),
+            new Trial(TrialGroup.Restriction,"solo","Isolation","Remain the only colonist.",125,0,30),
+            new Trial(TrialGroup.Restriction,"psy","Severed Connection","The protagonist cannot cast psycasts.",150,0,30),
+            new Trial(TrialGroup.Restriction,"flesh","Mortal Flesh","Suspend all purchased Anomaly powers and beneficial traits.",150,0,30),
+            new Trial(TrialGroup.Restriction,"reject","Rejection of the System","Disable Rogue purchases and all RP earnings until completion.",250,0,30),
+
+            new Trial(TrialGroup.Calamity,"night","Eternal Night","Survive an immediate eclipse.",75,0,10),
+            new Trial(TrialGroup.Calamity,"winter","Nuclear Winter","Survive an immediate volcanic winter.",125,0,30),
+            new Trial(TrialGroup.Calamity,"toxic","Contamination","Survive immediate toxic fallout.",150,0,15),
+            new Trial(TrialGroup.Calamity,"drone","Psychic Torment","Survive a severe psychic drone targeting the protagonist’s gender.",150,0,10),
+            new Trial(TrialGroup.Calamity,"flare","Technological Collapse","Survive an immediate solar flare.",175,0,15),
+            new Trial(TrialGroup.Calamity,"apocalypse","Apocalypse","Survive an eclipse, toxic fallout and a solar flare at once.",300,0,15),
+
+            new Trial(TrialGroup.Mythical,"last","The Last Man Standing","Remain the sole colonist for 60 days and survive at least 5 raids.",400,5),
+            new Trial(TrialGroup.Mythical,"wrath","Wrath of the System","Survive 6 increasingly strong System raids, starting now and recurring every 5 days.",500,6,30),
+            new Trial(TrialGroup.Mythical,"migration","The Great Migration","Abandon this settlement. Found a new one at least 100 tiles away and reach 100,000 wealth there.",400,100000),
+            new Trial(TrialGroup.Mythical,"mortal","True Mortal","Disable Rogue purchases, psycasts and purchased Anomaly powers for 60 days.",500)
+        };
+        internal static Trial Get(string id) => id==null ? null : All.FirstOrDefault(t=>t.id==id);
+        internal static int Reward(int amount,int percent) => (int)Math.Round(amount*percent/100d,MidpointRounding.AwayFromZero);
+    }
+
+    // Stored in this world's game component, never copied into the next life's wallet.
+    internal sealed class TrialState : IExposable
+    {
+        internal int next, start, streak, mapId, origin, earned, wave, nextWave, holdSince=-1, scale=100;
+        internal string id;
+        internal float progress, wealth, threat, raidPoints;
+        internal bool hurt;
+        internal List<string> offers=new List<string>();
+        internal List<int> conditions=new List<int>(), recruits=new List<int>(), oldHomes=new List<int>();
+        internal List<Pawn> raiders=new List<Pawn>();
+        internal Dictionary<string,int> cooldowns=new Dictionary<string,int>();
+        public TrialState(){}
+        public void ExposeData()
+        {
+            Scribe_Values.Look(ref id,"active");
+            Scribe_Values.Look(ref start,"accepted");
+            Scribe_Values.Look(ref next,"nextOffer");
+            Scribe_Values.Look(ref streak,"streak");
+            Scribe_Values.Look(ref mapId,"map");
+            Scribe_Values.Look(ref origin,"origin");
+            Scribe_Values.Look(ref earned,"reward");
+            Scribe_Values.Look(ref scale,"targetPercent",100);
+            Scribe_Values.Look(ref wave,"wave");
+            Scribe_Values.Look(ref nextWave,"nextRaid");
+            Scribe_Values.Look(ref holdSince,"holdSince",-1);
+            Scribe_Values.Look(ref progress,"progress");
+            Scribe_Values.Look(ref wealth,"baseline");
+            Scribe_Values.Look(ref threat,"threatScale");
+            Scribe_Values.Look(ref raidPoints,"raidPoints");
+            Scribe_Values.Look(ref hurt,"hurt");
+            Scribe_Collections.Look(ref offers,"offers",LookMode.Value);
+            Scribe_Collections.Look(ref conditions,"conditions",LookMode.Value);
+            Scribe_Collections.Look(ref recruits,"recruits",LookMode.Value);
+            Scribe_Collections.Look(ref oldHomes,"previousSites",LookMode.Value);
+            Scribe_Collections.Look(ref raiders,"raiders",LookMode.Reference);
+            Scribe_Collections.Look(ref cooldowns,"cooldowns",LookMode.Value,LookMode.Value);
+            if(Scribe.mode==LoadSaveMode.PostLoadInit)
+            {
+                offers=offers??new List<string>(); offers.RemoveAll(k=>Trial.Get(k)==null);
+                cooldowns=cooldowns??new Dictionary<string,int>();
+                conditions=conditions??new List<int>(); recruits=recruits??new List<int>();
+                oldHomes=oldHomes??new List<int>(); raiders=raiders??new List<Pawn>();
+            }
+        }
+    }
+}

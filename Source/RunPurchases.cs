@@ -112,7 +112,7 @@ namespace RimRogue
     {
         internal bool BuyEvent(EventOffer offer)
         {
-            if (!Here || offer == null || RP < offer.Price || !offer.Execute(hero.Map)) return false;
+            if (TrialShopLocked || !Here || offer == null || RP < offer.Price || !offer.Execute(hero.Map)) return false;
             wallet.rp -= offer.Price;
             return true;
         }
@@ -126,7 +126,7 @@ namespace RimRogue
 
         internal bool BuyGene(GeneDef def)
         {
-            if (!Here || !ModsConfig.BiotechActive || def == null || !AllowedGene(def) || hero.genes == null || hero.genes.HasGene(def) ||
+            if (TrialShopLocked || !Here || !ModsConfig.BiotechActive || def == null || !AllowedGene(def) || hero.genes == null || hero.genes.HasGene(def) ||
                 (def.prerequisite != null && !hero.genes.HasActiveGene(def.prerequisite)) || XenogeneLimit(def)!=null) return false;
             long price = GenePrice(def);
             if (price > RP || hero.genes.AddGene(def, true) == null) return false;

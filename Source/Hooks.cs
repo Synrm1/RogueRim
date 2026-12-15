@@ -8,7 +8,7 @@ using Verse.AI;
 
 namespace RimRogue
 {
-    internal static class Hooks
+    internal static partial class Hooks
     {
         internal static void Install()
         {
@@ -30,6 +30,18 @@ namespace RimRogue
             Watch(typeof(Pawn_HealthTracker),"MakeUndowned",nameof(Recovered));
             Watch(typeof(Pawn),"Kill",nameof(Killed),nameof(Dying));
             Watch(typeof(GenRecipe),"PostProcessProduct",nameof(Crafted));
+            Watch(typeof(QuestManager),"Notify_PlantHarvested",nameof(Harvested));
+            Watch(typeof(RecruitUtility),"Recruit",nameof(Recruited));
+            Watch(typeof(SettlementDefeatUtility),"CheckDefeated",nameof(SettlementGone),nameof(SettlementBefore));
+            Watch(typeof(IncidentWorker_Raid),"TryGenerateRaidInfo",nameof(RaidStarted));
+            Watch(typeof(Pawn),"PostApplyDamage",nameof(TrialHurt));
+            Watch(typeof(MentalStateHandler),"TryStartMentalState",nameof(MoodBreak));
+            Watch(typeof(Thing),"Ingested",null,nameof(Ate));
+            if(ModsConfig.RoyaltyActive)
+            {
+                Watch(typeof(Psycast),"get_CanCast",nameof(CastAllowed));
+                Watch(typeof(Psycast),"GizmoDisabled",nameof(DisablePsycast));
+            }
             Watch(typeof(ResearchManager),"FinishProject",nameof(Research),nameof(ResearchStart));
             Watch(typeof(Pawn_JobTracker),"EndCurrentJob",null,nameof(Rescued));
             Watch(typeof(TradeDeal),"TryExecute",nameof(Traded),nameof(Trading));
@@ -54,11 +66,26 @@ namespace RimRogue
         }
         static void MetabolicStat(StatRequest __0,ref float __result) => __result+=ArchonexusBonus(__0.Thing);
         static void MetabolicDisplay(Thing __0,ref int ___met) => ___met+=ArchonexusBonus(__0);
+        private static readonly Action<Pawn,ThingDef> InstallRequiredPart =
+            AccessTools.MethodDelegate<Action<Pawn,ThingDef>>(AccessTools.Method(typeof(PawnTechHediffsGenerator),"InstallPart"));
         static bool StartingHealth(Pawn __0, PawnGenerationRequest __1)
         {
             if (!LifeMemory.generatingSuccessor || __1.Context != PawnGenerationContext.PlayerStarter) return true;
-            // Skip random health rolls. Keep explicit pawn-kind effects and let the
-            // scenario, genes and inherited upgrades apply their own effects.
+            // Scenario modifiers run separately. Vanilla bundles the pawn kind's
+            // required implants (including the mechlink) with optional random ones.
+            if (!__1.AllowedDevelopmentalStages.Newborn() && __0.kindDef.techHediffsRequired!=null)
+                foreach (var part in __0.kindDef.techHediffsRequired)
+                    InstallRequiredPart(__0,part);
+            if (__0.kindDef.missingParts!=null)
+                foreach(var missing in __0.kindDef.missingParts)
+                {
+                    if (missing.Chance.HasValue && !Rand.Chance(missing.Chance.Value)) continue;
+                    var part=__0.health.hediffSet.GetNotMissingParts().Where(p=>p.def==missing.BodyPart).RandomElementWithFallback();
+                    if (part==null) continue;
+                    var hediff=(Hediff_MissingPart)HediffMaker.MakeHediff(HediffDefOf.MissingBodyPart,__0,part);
+                    if (missing.Injury!=null) hediff.lastInjury=missing.Injury;
+                    __0.health.AddHediff(hediff,part);
+                }
             var required = __0.kindDef.startingHediffs;
             if (!required.NullOrEmpty() && !__1.AllowedDevelopmentalStages.Newborn())
                 HealthUtility.AddStartingHediffs(__0, required);
@@ -74,6 +101,8 @@ namespace RimRogue
         }
         static void Added(RecordDef __0, float __1, Pawn ___pawn)
         {
+            if(__0==RecordDefOf.ResearchPointsResearched && ___pawn.IsFreeColonist)
+                RogueRun.Live?.TrialCount("science",__1);
             if (Goal.Index.ContainsKey(__0.defName) && ___pawn.IsFreeColonist) RogueRun.Live?.Advance(__0.defName,(int)__1);
         }
         static void Recorded(RecordDef __0, Pawn ___pawn)
@@ -85,15 +114,21 @@ namespace RimRogue
             var r = RogueRun.Live;
             if (r?.Hero == ___pawn && !___pawn.Dead && !___pawn.Downed) r?.Advance("stand");
         }
-        static void Dying(Pawn __instance, DamageInfo? __0, Hediff __1)
+        static void Dying(Pawn __instance, DamageInfo? __0, Hediff __1,out bool __state)
         {
+            __state=!__instance.Dead && !__instance.IsPrisoner && !__instance.IsSlave && __instance.HostileTo(Faction.OfPlayer);
             var r = RogueRun.Live;
             if (r?.Hero == __instance) r.outcome = __1?.LabelCap.ToString() ?? __0?.Def?.label ?? "Death";
         }
-        static void Killed(Pawn __instance, DamageInfo? __0)
+        static void Killed(Pawn __instance, DamageInfo? __0,bool __state)
         {
             var r = RogueRun.Live;
             if (r == null) return;
+            if(__state && __instance.Dead && __0?.Instigator is Pawn killer && killer.Faction==Faction.OfPlayer)
+            {
+                if(killer==r.Hero){r.TrialCount("blood",1);r.TrialCount("army",1);}
+                if(__instance.RaceProps.IsMechanoid) r.TrialCount("scrap",1);
+            }
             if (__instance == r.Hero)
             {
                 if (__instance.Dead) r.RecordDeath(__instance);
@@ -103,6 +138,7 @@ namespace RimRogue
         }
         static void Crafted(Thing __result, Pawn __2)
         {
+            if(__2?.IsFreeColonist==true && __result!=null) RogueRun.Live?.TrialProduct(__result);
             if (__2?.IsFreeColonist == true && __result != null && __result.TryGetQuality(out var q) && q >= QualityCategory.Excellent)
                 RogueRun.Live?.Advance(q.ToString());
         }

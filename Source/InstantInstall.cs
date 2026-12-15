@@ -54,6 +54,7 @@ namespace RimRogue
     {
         internal bool BuyInstalled(ThingDef item, ThingDef material, QualityCategory quality, InstallTarget target, decimal quote)
         {
+            if(TrialShopLocked) return false;
             if (!Here || target == null || item == null || !ShopCart.Listed(item) || quote <= 0 || quote > RP) return false;
             // Validate again after the location menu and confirmation, including any
             // changes to anatomy, balance or settings while the menu was open.

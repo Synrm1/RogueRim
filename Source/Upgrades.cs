@@ -174,9 +174,9 @@ namespace RimRogue
             if (!ledger.Remove(o.key)) ledger[o.key]=o.cost;
             if (ledger==wallet.upgrades) wallet.rp=Math.Min(wallet.rp,MP);
         }
-        private static void ApplyUpgrades(Pawn p,Wallet w)
+        private static void ApplyUpgrades(Pawn p,Wallet w,bool onlyShards=false)
         {
-            foreach(var key in w.UpgradeKeys)
+            foreach(var key in onlyShards ? w.shardUpgrades.Keys : w.UpgradeKeys)
             {
                 var k=key.Split('/');
                 switch(k[0])

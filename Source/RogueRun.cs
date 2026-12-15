@@ -50,6 +50,8 @@ namespace RimRogue
         public void RecordDeath(Pawn dead)
         {
             if (dead == null || dead != hero || memory != null) return;
+            if(ActiveTrial!=null) FinishTrial(false,"life ended");
+            trials=new TrialState();
             memory = new LifeMemory(dead);
             memory.Prepare(wallet);
             Archive();

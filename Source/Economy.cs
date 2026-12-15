@@ -80,6 +80,8 @@ namespace RimRogue
         private void ExposeEconomy()
         {
             SaveGoals();
+            Scribe_Deep.Look(ref trials,"rogueTrials");
+            if(trials==null) trials=new TrialState();
             Scribe_Values.Look(ref openingPending, "openingImprint");
             Scribe_Values.Look(ref genePurchases, "genePurchases");
             Scribe_Deep.Look(ref wallet, "imprintWallet");
@@ -110,6 +112,7 @@ namespace RimRogue
             int tick = Find.TickManager.TicksGame;
             if (tick % 60 == 0 && parcels.Count > 0 && hero.Spawned) Deliver();
             if (tick % 250 != 0) return;
+            TickTrials();
             CheckContracts();
             while (tick - yearStart >= GenDate.TicksPerYear)
             {
@@ -129,6 +132,7 @@ namespace RimRogue
 
         private void Award(string reason, int reward, int bonusMP = 0)
         {
+            if(trials.id=="reject") reward=0;
             // Increase capacity before crediting the RP from the same quest.
             wallet.mp += bonusMP;
             earnedMP += bonusMP;
@@ -141,7 +145,8 @@ namespace RimRogue
 
         internal bool Buy(ShopCart cart)
         {
-            if (!Here || cart.Cost < 1 || cart.Cost > RP || cart.Count == 0) return false;
+            if (TrialShopLocked || !Here || cart.Cost < 1 || cart.Cost > RP || cart.Count == 0) return false;
+            if(trials.id=="wealth") trials.wealth+=(float)cart.Silver;
             wallet.rp -= cart.Cost;
             cart.TransferTo(parcels);
             Deliver();
