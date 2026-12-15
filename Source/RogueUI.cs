@@ -42,14 +42,27 @@ namespace RimRogue
             else GUI.DrawTexture(portrait.ContractedBy(9), mark);
             float left = portrait.xMax + 12;
             string balance = run.RP + " RP / " + run.MP + " MP";
-            float walletWidth = Text.CalcSize(balance).x + 32;
-            float nameWidth = r.xMax - walletWidth - left - 16;
+            // A tooltip or another control may have left a different font active.
+            // Measure with the drawing fonts and keep ordinary balance changes inside a stable badge.
+            const GameFont balanceFont = GameFont.Small;
+            var previousFont = Text.Font;
+            float walletWidth, nameWidth;
+            string name;
+            try
+            {
+                Text.Font = balanceFont;
+                walletWidth = Math.Max(176f, Mathf.Ceil(Text.CalcSize(balance).x) + 24f);
+                nameWidth = r.xMax - walletWidth - left - 16;
+                Text.Font = GameFont.Medium;
+                name = run.ProtagonistName.Truncate(nameWidth);
+            }
+            finally { Text.Font = previousFont; }
             Label(new Rect(left, r.y + 7, nameWidth, 19), caption, Cyan, GameFont.Tiny);
-            Label(new Rect(left, r.y + 23, nameWidth, 29), run.ProtagonistName.Truncate(nameWidth), Color.white, GameFont.Medium);
+            Label(new Rect(left, r.y + 23, nameWidth, 29), name, Color.white, GameFont.Medium);
             Label(new Rect(left, r.y + 53, nameWidth, 21), "Life " + run.Life, Muted);
             var wallet = new Rect(r.xMax - walletWidth - 14, r.y + 20, walletWidth, 40);
             Widgets.DrawBoxSolid(wallet, Panel);
-            Label(wallet, balance, Gold, GameFont.Small, TextAnchor.MiddleCenter);
+            Label(wallet, balance, Gold, balanceFont, TextAnchor.MiddleCenter);
             TooltipHandler.TipRegion(wallet, "RoguePoints buy goods during a life. MaxPoints cap your balance and reserve permanent upgrades.");
         }
 
