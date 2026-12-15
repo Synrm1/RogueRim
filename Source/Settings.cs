@@ -11,7 +11,17 @@ namespace RimRogue
     {
         internal HashSet<string> hidden = new HashSet<string>();
         private HashSet<string> enabledDefaults = new HashSet<string>();
-        internal static string Key(Def d) => (d is ThingDef ? "item" : d is TraitDef ? "trait" : d is ScenarioDef ? "scenario" : "gene")+"/"+d.defName;
+        private Dictionary<string,int> shardPrices = new Dictionary<string,int>();
+        internal static string Key(Def d) => (d is ThingDef ? "item" : d is TraitDef ? "trait" : d is ScenarioDef ? "scenario" :
+            d is AbilityDef ? "ability" : d is HediffDef ? "condition" : "gene")+"/"+d.defName;
+        internal int Price(Option o) => shardPrices.TryGetValue(o.key,out int n) && n>0 ? n : o.defaultCost;
+        internal void SetPrice(Option o,int n)
+        {
+            if (n<=0 || n==o.defaultCost) shardPrices.Remove(o.key);
+            else shardPrices[o.key]=n;
+        }
+        internal bool HasCustomPrices => shardPrices.Count!=0;
+        internal void ResetPrices() => shardPrices.Clear();
         private static bool DefaultExcluded(Def d)
         {
             if (!(d is ThingDef item)) return false;
@@ -41,10 +51,12 @@ namespace RimRogue
         {
             Scribe_Collections.Look(ref hidden,"excluded",LookMode.Value);
             Scribe_Collections.Look(ref enabledDefaults,"enabledDefaultItems",LookMode.Value);
+            Scribe_Collections.Look(ref shardPrices,"anomalyShardPrices",LookMode.Value,LookMode.Value);
             if (Scribe.mode==LoadSaveMode.PostLoadInit)
             {
                 if (hidden==null) hidden=new HashSet<string>();
                 if (enabledDefaults==null) enabledDefaults=new HashSet<string>();
+                if (shardPrices==null) shardPrices=new Dictionary<string,int>();
             }
         }
     }
@@ -56,6 +68,7 @@ namespace RimRogue
         private int page;
         private Vector2 scroll;
         private List<Def> entries;
+        private List<Option> anomalyEntries;
         public RogueMod(ModContentPack content) : base(content)
         {
             Settings=GetSettings<Filters>();
@@ -64,11 +77,14 @@ namespace RimRogue
         public override string SettingsCategory() => "Rim Rogue";
         public override void DoSettingsWindowContents(Rect r)
         {
-            string[] names={"Items","Traits","Scenarios","Genes"};
-            int count=ModsConfig.BiotechActive ? 4 : 3;
+            var names=new List<string>{"Items","Traits","Scenarios"};
+            if(ModsConfig.BiotechActive) names.Add("Genes");
+            if(ModsConfig.AnomalyActive) names.Add("Anomaly");
+            int count=names.Count;
             for(int i=0;i<count;i++)
                 if(RogueUI.Button(new Rect(r.x+i*r.width/count,r.y,r.width/count-3,32),names[i],true,page==i))
-                { page=i; entries=null; query=""; }
+                { page=i; entries=null; anomalyEntries=null; query=""; scroll=Vector2.zero; }
+            if(names[page]=="Anomaly") { DrawAnomalySettings(r); return; }
             string next=Widgets.TextField(new Rect(r.x,r.y+42,r.width*.5f,30),query);
             RogueUI.Label(new Rect(r.center.x+10,r.y+42,r.width*.5f-10,30),"Checked entries are excluded from the shop.",RogueUI.Muted);
             if(next!=query || entries==null)
@@ -93,6 +109,67 @@ namespace RimRogue
                 Widgets.CheckboxLabeled(row,Name(d).Truncate(row.width-32),ref excluded);
                 if(excluded!=previous) Settings.SetExcluded(d,excluded);
             }
+            Widgets.EndScrollView();
+        }
+        private void DrawAnomalySettings(Rect r)
+        {
+            var search=new Rect(r.x,r.y+42,r.width-200,30);
+            string next=Widgets.TextField(search,query);
+            if(next=="") RogueUI.Label(search.ContractedBy(6,0),"Search by name or mod…",RogueUI.Muted);
+            if(RogueUI.Button(new Rect(r.xMax-190,search.y,190,30),"Reset default prices",Settings.HasCustomPrices,
+                hint:"Restore all default Anomaly prices, including filtered entries. Exclusions stay unchanged."))
+                Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
+                    "Restore all default Anomaly prices? This keeps exclusions and existing purchases.",Settings.ResetPrices));
+            if(next!=query || anomalyEntries==null)
+            {
+                query=next;
+                scroll=Vector2.zero;
+                anomalyEntries=RogueRun.AnomalyOptions()
+                    .Where(o=>(o.name+" "+o.def.defName+" "+o.def.modContentPack?.Name)
+                        .IndexOf(query.Trim(),StringComparison.OrdinalIgnoreCase)>=0)
+                    .OrderBy(o=>o.name).ToList();
+            }
+            RogueUI.Label(new Rect(r.x,r.y+76,r.width,28),
+                "Changes apply to future purchases. Refunds return the original amount.",RogueUI.Muted);
+            var view=new Rect(r.x,r.y+136,r.width,r.height-136);
+            const float height=54;
+            var area=new Rect(0,0,view.width-18,Math.Max(view.height,anomalyEntries.Count*height));
+            float controls=area.width-318;
+            RogueUI.Label(new Rect(r.x+10,r.y+104,controls-12,30),"Upgrade  ·  "+anomalyEntries.Count,RogueUI.Cyan);
+            RogueUI.Label(new Rect(r.x+controls,r.y+104,162,30),"Shard price",RogueUI.Cyan,GameFont.Small,TextAnchor.MiddleCenter);
+            RogueUI.Label(new Rect(r.x+area.width-68,r.y+104,68,30),"Exclude",RogueUI.Cyan,GameFont.Small,TextAnchor.MiddleCenter);
+            Widgets.BeginScrollView(view,ref scroll,area);
+            int start=Math.Max(0,(int)(scroll.y/height));
+            for(int i=start;i<Math.Min(anomalyEntries.Count,start+view.height/height+2);i++)
+            {
+                var o=anomalyEntries[i];
+                var row=new Rect(0,i*height,area.width,height-3);
+                Widgets.DrawBoxSolid(row,i%2==0 ? RogueUI.Panel : RogueUI.Surface);
+                bool before=Filters.Blocked(o.def), excluded=before;
+                float width=controls-18;
+                string kind=o.def is TraitDef ? "Trait" : o.def is HediffDef ? "Condition" : "Ability";
+                string detail=kind+"  ·  "+o.def.modContentPack?.Name;
+                RogueUI.Label(new Rect(10,row.y+2,width,24),o.name.Truncate(width),before ? RogueUI.Muted : Color.white);
+                RogueUI.Label(new Rect(10,row.y+25,width,22),detail.Truncate(width),RogueUI.Muted,GameFont.Tiny);
+                TooltipHandler.TipRegion(new Rect(0,row.y,controls,row.height),o.name+"  ·  "+o.def.defName+"\n"+detail);
+                float y=row.y+9;
+                int price=o.cost;
+                bool drawback=o.defaultCost<0;
+                string Format(int n)=>n<0 ? "+"+(-n)+" MP" : n+(n==1 ? " Shard" : " Shards");
+                if(RogueUI.Button(new Rect(controls,y,32,32),"−",price>1 || (price==1 && drawback),
+                    hint:price==1 && drawback ? "Restore the MP bonus." : "Lower the price by 1 Shard."))
+                    Settings.SetPrice(o,price-1);
+                RogueUI.Label(new Rect(controls+32,y,98,32),Format(price),RogueUI.Gold,GameFont.Small,TextAnchor.MiddleCenter);
+                if(RogueUI.Button(new Rect(controls+130,y,32,32),"+",price<int.MaxValue,
+                    hint:price<0 ? "Replace the MP bonus with a cost of 1 Shard." : "Raise the price by 1 Shard."))
+                    Settings.SetPrice(o,price<0 ? 1 : price+1);
+                if(RogueUI.Button(new Rect(controls+171,y,77,32),"Default",price!=o.defaultCost,
+                    hint:"Restore "+Format(o.defaultCost)+".")) Settings.SetPrice(o,o.defaultCost);
+                Widgets.Checkbox(row.xMax-46,y+4,ref excluded);
+                if(before!=excluded) Settings.SetExcluded(o.def,excluded);
+                TooltipHandler.TipRegion(new Rect(row.xMax-68,row.y,68,row.height),"Hide this upgrade from the shop. Existing purchases can still be refunded.");
+            }
+            if(anomalyEntries.Count==0) RogueUI.Label(new Rect(8,0,area.width-16,40),"No matching Anomaly upgrades.",RogueUI.Muted);
             Widgets.EndScrollView();
         }
         static string Name(Def d) => (d is TraitDef t ? string.Join(", ",t.degreeDatas.Select(a=>a.label)) : d.label)+"  ·  "+d.defName+"  ·  "+d.modContentPack?.Name;

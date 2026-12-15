@@ -10,14 +10,15 @@ namespace RimRogue
     internal sealed class Option
     {
         internal string key, name, info;
-        internal int cost;
+        internal readonly int defaultCost;
         internal Def def;
-        internal bool UsesShards => def is AbilityDef || def is HediffDef ||
-            (def is TraitDef && RogueRun.Anomaly(def) && cost>0);
+        internal bool IsAnomaly => def is AbilityDef || def is HediffDef ||
+            (def is TraitDef && RogueRun.Anomaly(def));
+        internal int cost => IsAnomaly ? RogueMod.Settings?.Price(this) ?? defaultCost : defaultCost;
         internal Option(Def d,string prefix,int price,string label=null,string tip=null,string suffix="")
         {
             def=d; key=prefix+"/"+d.defName+suffix;
-            name=label ?? d.LabelCap.ToString(); info=tip ?? d.description ?? name; cost=price;
+            name=label ?? d.LabelCap.ToString(); info=tip ?? d.description ?? name; defaultCost=price;
         }
     }
 
@@ -91,6 +92,24 @@ namespace RimRogue
             return memory?.DescribeTrait(data.description) ?? data.LabelCap;
         }
 
+        private static IEnumerable<Option> TraitOptions(bool anomaly,RogueRun run)
+        {
+            foreach(var d in DefDatabase<TraitDef>.AllDefs.Where(t=>Anomaly(t)==anomaly))
+                foreach(var data in d.degreeDatas)
+                    yield return new Option(d,"t",TraitPrice(d,data),data.LabelCap,
+                        run?.TraitDescription(data) ?? data.LabelCap.ToString(),"/"+data.degree);
+        }
+
+        // Both screens use the same definitions, including other mods' creepjoiner powers.
+        internal static IEnumerable<Option> AnomalyOptions(RogueRun run=null)
+        {
+            if (!ModsConfig.AnomalyActive) yield break;
+            foreach(var o in TraitOptions(true,run)) yield return o;
+            var touch=DefDatabase<HediffDef>.GetNamedSilentFail("VoidTouched");
+            if (touch!=null) yield return new Option(touch,"v",5);
+            foreach(var d in CreepPowers) yield return new Option(d,"a",PowerPrice(d));
+        }
+
         internal IEnumerable<Option> Catalog(string page)
         {
             if (page=="Endogenes" && ModsConfig.BiotechActive)
@@ -99,20 +118,9 @@ namespace RimRogue
                     if (AllowedGene(g) || wallet.upgrades.ContainsKey("g/"+g.defName))
                         yield return new Option(g,"g",Math.Max(0,g.biostatCpx)*200 + Math.Max(0,g.biostatArc)*500,ShopFilters.GeneName(g),g.DescriptionFull);
             }
-            if (page=="Anomaly" && (!ModsConfig.AnomalyActive || !VoidShop)) yield break;
-            if (page=="Traits" || page=="Anomaly")
-            {
-                foreach(var d in DefDatabase<TraitDef>.AllDefs.Where(t=>Anomaly(t)==(page=="Anomaly")))
-                    foreach(var data in d.degreeDatas)
-                    {
-                        var entry=new Option(d,"t",TraitPrice(d,data),data.LabelCap,TraitDescription(data),"/"+data.degree);
-                        if (!Filters.Blocked(d) || Paid(entry)) yield return entry;
-                    }
-            }
-            if (page!="Anomaly") yield break;
-            var touch=DefDatabase<HediffDef>.GetNamedSilentFail("VoidTouched");
-            if (touch!=null) yield return new Option(touch,"v",5);
-            foreach(var d in CreepPowers) yield return new Option(d,"a",PowerPrice(d));
+            if (page!="Traits" && (page!="Anomaly" || !VoidShop)) yield break;
+            foreach(var entry in page=="Traits" ? TraitOptions(false,this) : AnomalyOptions(this))
+                if (!Filters.Blocked(entry.def) || Paid(entry)) yield return entry;
         }
         private IEnumerable<GeneDef> PermanentGenes()
         {
@@ -126,10 +134,13 @@ namespace RimRogue
             return existing.Concat(wallet.UpgradeKeys.Where(k=>k.StartsWith("t/"))
                 .Select(k=>DefDatabase<TraitDef>.GetNamedSilentFail(k.Split('/')[1]))).Where(d=>d!=null);
         }
-        private Dictionary<string,int> Ledger(Option o) => o.UsesShards ? wallet.shardUpgrades : wallet.upgrades;
+        // Repricing a drawback must not change the currency of an existing reservation.
+        internal bool UsesShards(Option o) => o.IsAnomaly && (wallet.shardUpgrades.ContainsKey(o.key) ||
+            (!wallet.upgrades.ContainsKey(o.key) && o.cost>0));
+        private Dictionary<string,int> Ledger(Option o) => UsesShards(o) ? wallet.shardUpgrades : wallet.upgrades;
         internal bool Paid(Option o) => Ledger(o).ContainsKey(o.key);
         internal int Delta(Option o) => Ledger(o).TryGetValue(o.key,out int n) ? -n : o.cost;
-        internal int Balance(Option o) => o.UsesShards ? Shards : MP;
+        internal int Balance(Option o) => UsesShards(o) ? Shards : MP;
         internal string Block(Option o)
         {
             if (changingWorld || (!openingPending && memory==null)) return "Unavailable";
@@ -169,7 +180,7 @@ namespace RimRogue
             if (Block(o)!=null || Delta(o)>Balance(o)) return;
             var ledger=Ledger(o);
             if (!ledger.Remove(o.key)) ledger[o.key]=o.cost;
-            if (!o.UsesShards) wallet.rp=Math.Min(wallet.rp,MP);
+            if (ledger==wallet.upgrades) wallet.rp=Math.Min(wallet.rp,MP);
         }
         private static void ApplyUpgrades(Pawn p,Wallet w)
         {

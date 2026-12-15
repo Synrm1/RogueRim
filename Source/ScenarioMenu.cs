@@ -146,7 +146,7 @@ namespace RimRogue
                     else
                     {
                         RogueUI.Label(note,run.Shards+" / "+run.wallet.awakenings+" Shards available  ·  Traits use no slots",RogueUI.Cyan);
-                        TooltipHandler.TipRegion(note,"Every Void Awakening grants 1 Shard. Refund a selection to recover its Shards. Drawbacks still grant MP.");
+                        TooltipHandler.TipRegion(note,"Every Void Awakening grants 1 Shard. Refund a selection to recover its original cost. Adjust prices in Rim Rogue settings.");
                     }
                 }
                 if(genes && endogenes==null)
@@ -182,14 +182,14 @@ namespace RimRogue
                     RogueUI.Label(new Rect(x,row.y,row.width-x-270,42),o.name.Truncate(row.width-x-270),Color.white);
                     TooltipHandler.TipRegion(row.LeftPart(.6f),o.info);
                     int reserved=paid ? -delta : o.cost;
-                    string Unit(int n)=>o.UsesShards ? (n==1 ? " Shard" : " Shards") : " MP";
+                    string Unit(int n)=>run.UsesShards(o) ? (n==1 ? " Shard" : " Shards") : " MP";
                     RogueUI.Label(new Rect(row.xMax-259,row.y,102,42),(reserved<0?"+":"")+Math.Abs(reserved)+Unit(reserved),RogueUI.Gold);
                     int need=delta-run.Balance(o);
                     string label=block ?? (paid?(delta>0?"Return bonus":"Refund"):need>0?"Need "+need+Unit(need):"Select");
                     string hint=block=="At limit" || block=="Below -5" ? RogueUI.EfficiencyRule : o.info;
                     if(RogueUI.Button(new Rect(row.xMax-154,row.y+4,149,34),label,block==null && need<=0,paid,hint))
                     {
-                        if(o.UsesShards) run.Toggle(o);
+                        if(run.UsesShards(o)) run.Toggle(o);
                         else Confirm(delta,()=>run.Toggle(o));
                     }
                 }

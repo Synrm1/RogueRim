@@ -7,7 +7,7 @@ A RimWorld 1.7 mod about one colonist living successive lives on different plane
 1. Enable [Harmony for RimWorld](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077) before Core.
 2. Replace the previous Rim Rogue folder with this repository folder under RimWorld's Mods directory. Keep only one copy. The path should end in `Mods/RogueRim-main/About/About.xml` when using the GitHub ZIP.
 3. Enable **Rim Rogue** after Core and your expansions. Start a new colony with the **Rim Rogue** scenario. The first life is a solo naked start. All Rim Rogue candidates and rerolls start without traits or passions. You choose upgrades in the opening shop.
-4. Open the **Rim Rogue** tab on the bottom bar. **Options → Mod settings → Rim Rogue** controls item, trait, gene and scenario exclusions.
+4. Open the **Rim Rogue** tab on the bottom bar. **Options → Mod settings → Rim Rogue** controls item, trait, gene and scenario exclusions, plus Anomaly prices and exclusions.
 
 ## Lives and points
 
@@ -38,7 +38,7 @@ The game saves a checkpoint before replacing the world. Load it to retry selecti
 - **Buy & install one** purchases a single compatible artificial part or implant for the protagonist, separately from the cart. The price is the single-item RP cost plus 20%, rounded up. Choose a location if prompted and confirm the purchase. Normal cart purchases still deliver the item without installing it.
 - Weather and random quests cost 50 RP, caravans 100, orbital traders 200 and psychic pulses 250. **Events → Random events** offers a positive event for 200 RP or a negative event for 100 RP. Only a successful event costs RP.
 - Story quests pay their full MP reward on each new completion, including after a shop has unlocked. Void awakening awards 500 MP and 1 Shard each time and opens the Anomaly shop without ending the life. Ship launch, Royal ascent and Archonexus award 1,000, 1,500 and 2,000 MP respectively and start rebirth.
-- Spend Shards in **Anomaly** between lives. The shop includes creepjoiner powers from other mods. Anomaly traits never use regular trait slots. Refunding a Shard purchase returns its Shards without changing MP or RP. Disturbing and Void Fascination still grant MP while selected.
+- Spend Shards in **Anomaly** between lives. The shop includes creepjoiner powers from other mods. Anomaly traits never use regular trait slots. Refunding a Shard purchase returns its Shards without changing MP or RP. By default, Disturbing and Void Fascination grant MP while selected.
 - Royal Ascent opens temporary psylink upgrades at 500 RP per level. Vanilla psycasts cost 200 RP per level of the ability. RP purchases last for the current life. With Vanilla Psycasts Expanded, the configured level limit applies and individual psycasts are unavailable for purchase.
 - **Psycasts → Erase Heat** clears all of the protagonist’s neural heat for 1 RP per heat, rounded to the nearest whole RP with halves rounded up. You need enough RP for the full cost. This also works with Vanilla Psycasts Expanded.
 
@@ -53,7 +53,13 @@ The **Legacy** tab appears between lives after your first unlock. Each milestone
 
 ### Anomaly shop
 
-| Shards | Upgrade |
+With Anomaly enabled, open **Options → Mod settings → Rim Rogue → Anomaly**. Search by upgrade name, internal definition name or source mod. Creepjoiner abilities from other mods appear automatically and start at 1 Shard.
+
+- Use **−** and **+** to adjust an upgrade's price. On an MP drawback, **+** switches the bonus to a 1 Shard cost.
+- Check **Exclude** to hide an upgrade from future purchases. Previously purchased upgrades remain available for refunds at their original price and currency.
+- **Default** restores one price. **Reset default prices** restores all prices, including entries outside the current search, and keeps your exclusions.
+
+| Default Shards | Upgrade |
 |---:|---|
 | 1 | Occultist, Deadlife Dust, Shape Flesh, Transmute Steel and other creepjoiner abilities unless listed below |
 | 2 | Joyous, Unnatural Healing, Psychic Slaughter |
