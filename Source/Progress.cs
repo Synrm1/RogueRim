@@ -77,8 +77,9 @@ namespace RimRogue
                 return "+1 permanent psylink level and a random permanent psycast  ·  Level "+owner.LinkLevel;
             }
             if (name=="Archonexus")
-                return ModsConfig.BiotechActive ? (owner.Archogenes ? "Archogenes unlocked" : "Unlocks archogenes") : "";
-            return "Anomaly shop and Corruption Contracts  ·  "+(owner.VoidShop ? "Unlocked" : "Locked");
+                return ModsConfig.BiotechActive ? "+1 metabolic efficiency per ending  ·  +"+owner.MetabolicBonus+" earned  ·  "+
+                    (owner.Archogenes ? "Archogenes unlocked" : "Unlocks archogenes") : "";
+            return "+1 Shard per ending  ·  "+owner.Shards+" available  ·  Anomaly shop and contracts";
         }
     }
 
@@ -86,7 +87,10 @@ namespace RimRogue
     {
         internal long firstAge = -1, firstChrono;
         internal DevelopmentalStage firstStage;
-        internal bool anomaly, archo;
+        internal bool archo;
+        internal int awakenings, archonexusWins;
+        internal Dictionary<string,int> shardUpgrades = new Dictionary<string,int>();
+        internal IEnumerable<string> UpgradeKeys => upgrades.Keys.Concat(shardUpgrades.Keys);
         internal int shipLaunches, royalAscents;
         internal List<AbilityDef> permanentCasts = new List<AbilityDef>();
         internal int deposit, extraTraitSlots;
@@ -99,7 +103,9 @@ namespace RimRogue
             Scribe_Values.Look(ref firstAge, "firstAge", -1L);
             Scribe_Values.Look(ref firstChrono, "firstChrono");
             Scribe_Values.Look(ref firstStage, "firstStage");
-            Scribe_Values.Look(ref anomaly, "voidShop");
+            Scribe_Values.Look(ref awakenings, "voidAwakenings");
+            Scribe_Values.Look(ref archonexusWins, "archonexusCompletions");
+            Scribe_Collections.Look(ref shardUpgrades, "shardUpgrades", LookMode.Value, LookMode.Value);
             Scribe_Values.Look(ref shipLaunches, "shipLaunches");
             Scribe_Values.Look(ref royalAscents, "royalAscents");
             Scribe_Collections.Look(ref permanentCasts,"permanentPsycasts",LookMode.Def);
@@ -113,6 +119,7 @@ namespace RimRogue
             {
                 history = history ?? new List<string>();
                 upgrades = upgrades ?? new Dictionary<string,int>();
+                shardUpgrades = shardUpgrades ?? new Dictionary<string,int>();
                 permanentCasts = permanentCasts ?? new List<AbilityDef>();
                 permanentCasts.RemoveAll(a=>a==null);
                 foreach (var key in upgrades.Keys.Where(k=>k.StartsWith("implant/") || k.StartsWith("link/") || k.StartsWith("cast/")).ToList())
@@ -258,7 +265,8 @@ namespace RimRogue
             var story=StoryGoal.All.FirstOrDefault(s=>s.name==ending);
             if(story==null) return;
             // Unlocks persist. Each distinct completion still pays its full reward.
-            if(ending=="Void awakening") wallet.anomaly=true;
+            if(ending=="Void awakening") wallet.awakenings++;
+            if(ending=="Archonexus") wallet.archonexusWins++;
             AbilityDef reward = ending=="Royal ascent" ? GrantRoyalAscent() : null;
             if(ending=="Ship launch") wallet.shipLaunches++;
             if(ending=="Archonexus" || (ending=="Ship launch" && !ModsConfig.IdeologyActive)) wallet.archo=true;
@@ -266,6 +274,8 @@ namespace RimRogue
             wallet.mp += amount;
             earnedMP += amount;
             string milestone=ending=="Ship launch" ? "  ·  Vault slots "+VaultSlots :
+                ending=="Void awakening" ? "  ·  +1 Shard ("+Shards+" available)" :
+                ending=="Archonexus" && ModsConfig.BiotechActive ? "  ·  +1 metabolic efficiency (+"+MetabolicBonus+" total)" :
                 ending=="Royal ascent" ? "  ·  Permanent psylink level "+LinkLevel : "";
             if(reward!=null) milestone+="  ·  "+reward.LabelCap;
             Messages.Message(ending + " · +" + amount + " MP"+milestone+".",MessageTypeDefOf.PositiveEvent,false);

@@ -68,8 +68,9 @@ namespace RimRogue
                      g.defName.IndexOf(term,StringComparison.OrdinalIgnoreCase)>=0)).ToList();
                 geneScroll = Vector2.zero;
             }
-            RogueUI.Label(new Rect(0, 68, rect.width, 36), "200 RP per complexity (min 100)  ·  +20% each purchase  ·  +250 RP per archite", RogueUI.Muted);
-            var view = new Rect(0, 108, rect.width, rect.height - 150);
+            RogueUI.Label(new Rect(0, 68, rect.width, 28), "200 RP per complexity (min 100)  ·  +20% each purchase  ·  +250 RP per archite", RogueUI.Muted);
+            RogueUI.EfficiencyBar(new Rect(0,96,rect.width,28),owner,owner.CurrentEfficiency);
+            var view = new Rect(0, 130, rect.width, rect.height - 172);
             var inside = new Rect(0, 0, view.width - 18, Math.Max(view.height, foundGenes.Count * 46));
             Widgets.BeginScrollView(view, ref geneScroll, inside);
             int first = Math.Max(0, (int)(geneScroll.y / 46));
@@ -86,9 +87,10 @@ namespace RimRogue
                 var genes = owner.Hero?.genes;
                 bool owned = genes?.HasGene(gene) == true;
                 bool missing = gene.prerequisite != null && genes?.HasActiveGene(gene.prerequisite) != true;
-                string label = owned ? "Already present" : missing ? "Prerequisite" : price + " RP";
-                if (RogueUI.Button(new Rect(row.xMax - 139, row.y + 4, 133, 34), label, owner.Here && genes != null && !owned && !missing && owner.RP >= price,
-                    hint: missing ? "Requires " + gene.prerequisite.label : "Apply this xenogene for the current life."))
+                string limit = owned || missing ? null : owner.XenogeneLimit(gene);
+                string label = owned ? "Already present" : missing ? "Prerequisite" : limit ?? price + " RP";
+                if (RogueUI.Button(new Rect(row.xMax - 139, row.y + 4, 133, 34), label, owner.Here && genes != null && !owned && !missing && limit==null && owner.RP >= price,
+                    hint: limit!=null ? RogueUI.EfficiencyRule : missing ? "Requires " + gene.prerequisite.label : "Apply this xenogene for the current life."))
                 {
                     feedback = owner.BuyGene(gene) ? ShopFilters.GeneName(gene) + " applied." : "Purchase unavailable.";
                 }

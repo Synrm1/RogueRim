@@ -12,6 +12,8 @@ namespace RimRogue
         internal string key, name, info;
         internal int cost;
         internal Def def;
+        internal bool UsesShards => def is AbilityDef || def is HediffDef ||
+            (def is TraitDef && RogueRun.Anomaly(def) && cost>0);
         internal Option(Def d,string prefix,int price,string label=null,string tip=null,string suffix="")
         {
             def=d; key=prefix+"/"+d.defName+suffix;
@@ -29,9 +31,8 @@ namespace RimRogue
         {
             switch (d.defName)
             {
-                case "UnnaturalHealing": case "PsychicSlaughter": return 800;
-                case "ReleaseDeadlifeDust": return 600;
-                default: return 400;
+                case "UnnaturalHealing": case "PsychicSlaughter": return 2;
+                default: return 1;
             }
         }
 
@@ -39,10 +40,9 @@ namespace RimRogue
         {
             if (!ModsConfig.AnomalyActive || wallet == null) return;
             var allowed = new HashSet<string>(CreepPowers.Select(d => "a/" + d.defName));
-            foreach (string key in wallet.upgrades.Keys.Where(k => k.StartsWith("a/") && !allowed.Contains(k)).ToList())
+            foreach (string key in wallet.shardUpgrades.Keys.Where(k => k.StartsWith("a/") && !allowed.Contains(k)).ToList())
             {
-                // Releasing a reservation restores exactly its saved MP value.
-                wallet.upgrades.Remove(key);
+                wallet.shardUpgrades.Remove(key);
                 var def = DefDatabase<AbilityDef>.GetNamedSilentFail(key.Substring(2));
                 if (def == null || hero?.abilities == null || memory != null || openingPending) continue;
                 if (def.defName == "VoidTerror" && hero.health.hediffSet.hediffs.Any(h => h.def.defName == "VoidTouched")) continue;
@@ -51,7 +51,8 @@ namespace RimRogue
         }
         internal bool AllowedGene(GeneDef g) => !Filters.Blocked(g) && (g.biostatArc <= 0 || wallet.archo);
         internal bool RoyalShop => wallet.royalAscents>0;
-        internal bool VoidShop => wallet.anomaly;
+        internal bool VoidShop => wallet.awakenings>0;
+        internal int Shards => wallet.awakenings-wallet.shardUpgrades.Values.Sum();
         internal bool Archogenes => wallet.archo;
         private static readonly HashSet<string> Negative = new HashSet<string>(
             "Abrasive Greedy Jealous AnnoyingVoice CreepyBreathing Pyromaniac Wimp SlowLearner BodyPurist DislikesMen DislikesWomen Gourmand Disturbing VoidFascination".Split(' '));
@@ -60,20 +61,20 @@ namespace RimRogue
         internal static int TraitPrice(TraitDef d,TraitDegreeData data)
         {
             string id=d.defName;
-            if (id=="PerfectMemory") return 1200;
-            if (id=="BodyMastery") return 1400;
             bool negative = Negative.Contains(id) || (id=="DrugDesire" ? data.degree>0 :
                 data.degree<0 && id!="PsychicSensitivity" && id!="ShootingAccuracy");
+            if (Anomaly(d) && !negative)
+                return id=="BodyMastery" || id=="PerfectMemory" ? 3 : id=="Joyous" ? 2 : 1;
             float frequency = d.GetGenderSpecificCommonality(Gender.Male) * Math.Max(.05f,data.commonality) /
                 Math.Max(.05f,d.degreeDatas.Sum(x=>x.commonality));
             int rarity = frequency<.1f ? 3 : frequency<.4f ? 2 : frequency<.8f ? 1 : 0;
             int power = Math.Max(1,Math.Abs(data.degree)) + (Strong.Contains(id) ? 2 : 0);
-            return negative ? -25*(power+rarity+1) : (Anomaly(d) ? 100 : 50)*(power+rarity+1);
+            return negative ? -25*(power+rarity+1) : 50*(power+rarity+1);
         }
         private const int TraitSlotPrice = 250;
         private int Slots => Math.Max(0, ((IntRange)AccessTools.Field(typeof(PawnGenerator),"TraitsCountRange").GetValue(null)).max)
             + wallet.extraTraitSlots;
-        private static bool UsesSlot(TraitDef t) => t.defName!="Gay" && t.defName!="Bisexual" && t.defName!="Asexual";
+        private static bool UsesSlot(TraitDef t) => !Anomaly(t) && t.defName!="Gay" && t.defName!="Bisexual" && t.defName!="Asexual";
         private void AddTraitSlot()
         {
             if (changingWorld || (!openingPending && memory == null) || MP < TraitSlotPrice) return;
@@ -105,12 +106,12 @@ namespace RimRogue
                     foreach(var data in d.degreeDatas)
                     {
                         var entry=new Option(d,"t",TraitPrice(d,data),data.LabelCap,TraitDescription(data),"/"+data.degree);
-                        if (!Filters.Blocked(d) || wallet.upgrades.ContainsKey(entry.key)) yield return entry;
+                        if (!Filters.Blocked(d) || Paid(entry)) yield return entry;
                     }
             }
             if (page!="Anomaly") yield break;
             var touch=DefDatabase<HediffDef>.GetNamedSilentFail("VoidTouched");
-            if (touch!=null) yield return new Option(touch,"v",1800);
+            if (touch!=null) yield return new Option(touch,"v",5);
             foreach(var d in CreepPowers) yield return new Option(d,"a",PowerPrice(d));
         }
         private IEnumerable<GeneDef> PermanentGenes()
@@ -122,11 +123,13 @@ namespace RimRogue
         private IEnumerable<TraitDef> PermanentTraits()
         {
             var existing = memory!=null ? memory.Traits : hero.story.traits.allTraits.Where(t=>t.sourceGene==null).Select(t=>t.def);
-            return existing.Concat(wallet.upgrades.Keys.Where(k=>k.StartsWith("t/"))
+            return existing.Concat(wallet.UpgradeKeys.Where(k=>k.StartsWith("t/"))
                 .Select(k=>DefDatabase<TraitDef>.GetNamedSilentFail(k.Split('/')[1]))).Where(d=>d!=null);
         }
-        internal bool Paid(Option o) => wallet.upgrades.ContainsKey(o.key);
-        internal int Delta(Option o) => wallet.upgrades.TryGetValue(o.key,out int n) ? -n : o.cost;
+        private Dictionary<string,int> Ledger(Option o) => o.UsesShards ? wallet.shardUpgrades : wallet.upgrades;
+        internal bool Paid(Option o) => Ledger(o).ContainsKey(o.key);
+        internal int Delta(Option o) => Ledger(o).TryGetValue(o.key,out int n) ? -n : o.cost;
+        internal int Balance(Option o) => o.UsesShards ? Shards : MP;
         internal string Block(Option o)
         {
             if (changingWorld || (!openingPending && memory==null)) return "Unavailable";
@@ -134,6 +137,7 @@ namespace RimRogue
             if (paid)
             {
                 if (o.def is GeneDef parent && PermanentGenes().Any(g=>g.prerequisite==parent)) return "Required gene";
+                if (o.def is GeneDef removing) return EndogeneLimit(removing,true);
                 return Delta(o)>MP ? "Release MP first" : null;
             }
             if (Filters.Blocked(o.def)) return "Excluded";
@@ -144,30 +148,32 @@ namespace RimRogue
                 if (current.Contains(gene)) return "Inherited";
                 if (gene.prerequisite!=null && !current.Contains(gene.prerequisite)) return "Prerequisite";
                 if (current.Any(g=>g.ConflictsWith(gene))) return "Conflict";
+                return EndogeneLimit(gene,false);
             }
             if (o.def is TraitDef trait)
             {
                 var traits=PermanentTraits().ToList();
                 if (traits.Contains(trait)) return "Inherited";
                 if (traits.Any(t=>t.ConflictsWith(trait) || trait.ConflictsWith(t))) return "Conflict";
-                if (traits.Count(UsesSlot)>=Slots) return "No trait slots";
+                if (UsesSlot(trait) && traits.Count(UsesSlot)>=Slots) return "No trait slots";
             }
             if (o.def is AbilityDef a && (memory!=null ? memory.HasPower(a) : hero.abilities.GetAbility(a)!=null)) return "Inherited";
             bool touched = memory?.touched ?? hero.health.hediffSet.hediffs.Any(h=>h.def.defName=="VoidTouched");
             if (o.def is HediffDef && touched) return "Inherited";
-            if (o.def.defName=="VoidTerror" && (touched || wallet.upgrades.ContainsKey("v/VoidTouched"))) return "Void touched";
-            if (o.def is HediffDef && wallet.upgrades.ContainsKey("a/VoidTerror")) return "Refund terror";
+            if (o.def.defName=="VoidTerror" && (touched || wallet.shardUpgrades.ContainsKey("v/VoidTouched"))) return "Void touched";
+            if (o.def is HediffDef && wallet.shardUpgrades.ContainsKey("a/VoidTerror")) return "Refund terror";
             return null;
         }
         internal void Toggle(Option o)
         {
-            if (Block(o)!=null || Delta(o)>MP) return;
-            if (!wallet.upgrades.Remove(o.key)) wallet.upgrades[o.key]=o.cost;
-            wallet.rp=Math.Min(wallet.rp,MP);
+            if (Block(o)!=null || Delta(o)>Balance(o)) return;
+            var ledger=Ledger(o);
+            if (!ledger.Remove(o.key)) ledger[o.key]=o.cost;
+            if (!o.UsesShards) wallet.rp=Math.Min(wallet.rp,MP);
         }
         private static void ApplyUpgrades(Pawn p,Wallet w)
         {
-            foreach(var key in w.upgrades.Keys)
+            foreach(var key in w.UpgradeKeys)
             {
                 var k=key.Split('/');
                 switch(k[0])

@@ -40,7 +40,20 @@ namespace RimRogue
             Watch(typeof(Quest),"End",nameof(Finished),nameof(Finishing));
             Watch(typeof(ArchonexusCountdown),"EndGame",nameof(Archonexus));
             Watch(typeof(QuestPart_EndGame),"Notify_QuestSignalReceived",nameof(Royal));
+            if (ModsConfig.BiotechActive)
+            {
+                Watch(typeof(StatPart_MetabolismTotal),"CurveXGetter",nameof(MetabolicStat));
+                Watch(typeof(GeneUIUtility),"RecacheGenes",nameof(MetabolicDisplay));
+            }
         }
+        static int ArchonexusBonus(Thing thing)
+        {
+            if (!(thing is Pawn pawn)) return 0;
+            var run=Current.Game?.GetComponent<RogueRun>();
+            return run?.Hero==pawn ? run.MetabolicBonus : 0;
+        }
+        static void MetabolicStat(StatRequest __0,ref float __result) => __result+=ArchonexusBonus(__0.Thing);
+        static void MetabolicDisplay(Thing __0,ref int ___met) => ___met+=ArchonexusBonus(__0);
         static bool StartingHealth(Pawn __0, PawnGenerationRequest __1)
         {
             if (!LifeMemory.generatingSuccessor || __1.Context != PawnGenerationContext.PlayerStarter) return true;

@@ -127,7 +127,7 @@ namespace RimRogue
         internal bool BuyGene(GeneDef def)
         {
             if (!Here || !ModsConfig.BiotechActive || def == null || !AllowedGene(def) || hero.genes == null || hero.genes.HasGene(def) ||
-                (def.prerequisite != null && !hero.genes.HasActiveGene(def.prerequisite))) return false;
+                (def.prerequisite != null && !hero.genes.HasActiveGene(def.prerequisite)) || XenogeneLimit(def)!=null) return false;
             long price = GenePrice(def);
             if (price > RP || hero.genes.AddGene(def, true) == null) return false;
             wallet.rp -= (int)price;

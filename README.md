@@ -17,6 +17,8 @@ The first life opens with a guide to survival, rebirth and point limits. At the 
 
 With Biotech, endogenes cost **200 MP per complexity plus 500 MP per archite**. Xenogenes start at **200 RP per complexity** with a 100 RP minimum. Each purchase multiplies the complexity price by 1.2 for this life. Round up, then add **250 RP per archite**. Archogenes unlock through Archonexus, or through the ship ending when Ideology is disabled.
 
+Both gene shops lock purchases at **−5 metabolic efficiency** or lower. A purchase can take you to −5, but cannot take you below it. Refund a purchased endogene that lowers efficiency or complete Archonexus to regain room. Between lives, the shop counts the genes the protagonist will carry into the next life.
+
 Your protagonist keeps their skills, passions, traits, endogenes, Anomaly abilities and void touched status. Each new world generates a fresh pawn at the original age. Possessions outside the vault, relationships, health conditions, titles, xenogenes, temporary psylink levels and temporary psycasts stay behind. A new scenario can supply fresh gear and conditions. History records the previous planet, time, outcome and actual points gained. For saves created before age tracking, the first load supplies the age baseline.
 
 From life 2 onward, the protagonist skips random starting health conditions such as addictions, tolerance, scars and disease. Companions still roll their own health conditions. Scenario effects and inherited upgrades still apply.
@@ -35,8 +37,8 @@ The game saves a checkpoint before replacing the world. Load it to retry selecti
 - Items cost 1 RP per 10 silver, rounded up for the cart. Repeated additions of the same item, material and quality share a row. Gene banks, xenogerms and psycast trainers are excluded by default. Uncheck them individually in mod settings to make them available. Skill neurotrainers remain available.
 - **Buy & install one** purchases a single compatible artificial part or implant for the protagonist, separately from the cart. The price is the single-item RP cost plus 20%, rounded up. Choose a location if prompted and confirm the purchase. Normal cart purchases still deliver the item without installing it.
 - Weather and random quests cost 50 RP, caravans 100, orbital traders 200 and psychic pulses 250. **Events → Random events** offers a positive event for 200 RP or a negative event for 100 RP. Only a successful event costs RP.
-- Story quests pay their full MP reward on each new completion, including after a shop has unlocked. Void awakening awards 500 MP and opens the Anomaly shop without ending the life. Ship launch, Royal ascent and Archonexus award 1,000, 1,500 and 2,000 MP respectively and start rebirth.
-- The Anomaly shop reads powers from creepjoiner benefit definitions, including modded additions. New ability reservations cost 400 MP, 600 for Deadlife Dust and 800 for Unnatural Healing or Psychic Slaughter. Perfect Memory costs 1,200 MP, Body Mastery 1,400 MP and Void Touched 1,800 MP. Existing supported purchases keep their original reservation until refunded. Removed powers release their reserved MP on load.
+- Story quests pay their full MP reward on each new completion, including after a shop has unlocked. Void awakening awards 500 MP and 1 Shard each time and opens the Anomaly shop without ending the life. Ship launch, Royal ascent and Archonexus award 1,000, 1,500 and 2,000 MP respectively and start rebirth.
+- Spend Shards in **Anomaly** between lives. The shop includes creepjoiner powers from other mods. Anomaly traits never use regular trait slots. Refunding a Shard purchase returns its Shards without changing MP or RP. Disturbing and Void Fascination still grant MP while selected.
 - Royal Ascent opens temporary psylink upgrades at 500 RP per level. Vanilla psycasts cost 200 RP per level of the ability. RP purchases last for the current life. With Vanilla Psycasts Expanded, the configured level limit applies and individual psycasts are unavailable for purchase.
 - **Psycasts → Erase Heat** clears all of the protagonist’s neural heat for 1 RP per heat, rounded to the nearest whole RP with halves rounded up. You need enough RP for the full cost. This also works with Vanilla Psycasts Expanded.
 
@@ -46,8 +48,19 @@ The **Legacy** tab appears between lives after your first unlock. Each milestone
 
 - **Ship Launch — Interstellar Inheritance.** Each Ship Launch adds one Sub Space Vault slot, starting with the first launch. Use **Rim Rogue → Vault** while alive to move a stack, worn apparel or equipped gear into storage for free. Withdrawals go to the protagonist's inventory. Only stored items cross worlds. You can review stored items between lives. Slots only come from ship launches.
 - **Royal Ascent — Imperial Legacy.** Each Royal Ascent earns one permanent psylink level up to the game's limit and one random permanent psycast at that new level. After the sixth ascent, every completion draws from all remaining vanilla psycasts across levels 1–6 without repeats. Once you have them all, each completion still pays 1,500 MP. Permanent levels and powers cannot be purchased or refunded. Honor and titles reset. Vanilla Psycasts Expanded manages its own powers and level limit, including progression beyond level 6.
-- **Archonexus — Transcendence.** Unlock archogenes with Biotech. Implants and artificial parts last only for the current life.
-- **Void Awakening — Beyond Humanity.** Sign Corruption Contracts between lives and survive 60 days in a single life. Early death restarts unfinished timers. Once earned, the bonus persists along with the disadvantage. Removing a contract between lives returns its bonus, so you need that much free MP.
+- **Archonexus — Transcendence.** With Biotech, each completion adds **+1 permanent metabolic efficiency** to the protagonist. The first completion also unlocks archogenes. Implants and artificial parts last only for the current life.
+- **Void Awakening — Beyond Humanity.** Each completion grants **1 Shard**. Unspent Shards carry over between lives. Sign Corruption Contracts between lives and survive 60 days in a single life. Early death restarts unfinished timers. Once earned, the bonus persists along with the disadvantage. Removing a contract between lives returns its bonus, so you need that much free MP.
+
+### Anomaly shop
+
+| Shards | Upgrade |
+|---:|---|
+| 1 | Occultist, Deadlife Dust, Shape Flesh, Transmute Steel and other creepjoiner abilities unless listed below |
+| 2 | Joyous, Unnatural Healing, Psychic Slaughter |
+| 3 | Body Mastery, Perfect Memory |
+| 5 | Void Touched |
+
+### Corruption Contracts
 
 | Contract | Penalty | MP while active after 60 days |
 |---|---|---:|

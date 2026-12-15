@@ -92,11 +92,11 @@ namespace RimRogue
             age = w.firstAge;
             chronologicalAge = w.firstChrono;
             stage = w.firstStage;
-            var paid = w.upgrades;
-            endogenes?.RemoveAll(g=>g != null && paid.ContainsKey("g/"+g.defName));
+            var paid = new HashSet<string>(w.UpgradeKeys);
+            endogenes?.RemoveAll(g=>g != null && paid.Contains("g/"+g.defName));
             traits.RemoveAll(t=>t.Purchased(paid));
-            powers?.RemoveAll(a=>paid.ContainsKey("a/"+a.defName) || (a.defName=="VoidTerror" && touched));
-            if (paid.ContainsKey("v/VoidTouched")) touched = false;
+            powers?.RemoveAll(a=>paid.Contains("a/"+a.defName) || (a.defName=="VoidTerror" && touched));
+            if (paid.Contains("v/VoidTouched")) touched = false;
         }
 
         [System.ThreadStatic] internal static bool generatingSuccessor;
@@ -225,8 +225,8 @@ namespace RimRogue
         private GeneDef gene;
         internal TraitDef Def => def;
         internal bool FromGene => gene != null;
-        internal bool Purchased(Dictionary<string,int> paid) => gene != null ? paid.ContainsKey("g/"+gene.defName) :
-            def != null && paid.ContainsKey("t/"+def.defName+"/"+degree);
+        internal bool Purchased(HashSet<string> paid) => gene != null ? paid.Contains("g/"+gene.defName) :
+            def != null && paid.Contains("t/"+def.defName+"/"+degree);
         public RememberedTrait() { }
         public RememberedTrait(Trait t)
         {

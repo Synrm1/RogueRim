@@ -63,6 +63,14 @@ namespace RimRogue
             return active && Widgets.ButtonInvisible(r);
         }
 
+        internal const string EfficiencyRule = "At −5 metabolic efficiency or lower, all gene purchases are locked. A purchase cannot take you below −5. Each Archonexus ending permanently adds +1.";
+        internal static void EfficiencyBar(Rect r,RogueRun run,int value)
+        {
+            bool locked=value<=RogueRun.MetabolicFloor;
+            string summary="Metabolic efficiency  "+value.ToString("+0;-0;0")+"  ·  Archonexus +"+run.MetabolicBonus;
+            Label(r,summary+(locked ? "  ·  Locked" : "  ·  Min −5"),locked ? Gold : Cyan);
+            TooltipHandler.TipRegion(r,EfficiencyRule);
+        }
         internal const float ArchogeneWidth = 186f;
         internal static void ArchogeneHint(float right, float y, RogueRun run)
         {

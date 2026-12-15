@@ -120,7 +120,7 @@ namespace RimRogue
             }
             private void Upgrades(Rect area)
             {
-                if(page=="Anomaly" && !run.VoidShop) { RogueUI.Label(area,"Complete Void awakening to unlock Anomaly traits and abilities.",RogueUI.Muted); return; }
+                if(page=="Anomaly" && !run.VoidShop) { RogueUI.Label(area,"Each Void Awakening earns 1 Shard. Spend Shards here between lives to unlock Anomaly traits and abilities.",RogueUI.Muted); return; }
                 bool genes=page=="Endogenes";
                 float available=area.width-(genes ? RogueUI.ArchogeneWidth+12 : 0);
                 float searchWidth=genes ? Math.Max(130,available-255) : area.width*.4f;
@@ -133,7 +133,7 @@ namespace RimRogue
                     var count = new Rect(searchWidth+12,area.y,add.x-searchWidth-16,32);
                     string used = run.PermanentTraits().Count(UsesSlot) + " / " + run.Slots + " slots";
                     RogueUI.Label(count,used + (count.width>=260 ? "  ·  Drawbacks grant MP" : ""),RogueUI.Cyan);
-                    TooltipHandler.TipRegion(count,"Regular traits use one slot each. Drawbacks grant MP while selected.");
+                    TooltipHandler.TipRegion(count,"Regular traits use one slot each. Anomaly traits use no slots. Drawbacks grant MP while selected.");
                     bool canBuy = run.MP >= TraitSlotPrice;
                     string hint = canBuy ? "Permanently add one slot. The trait itself is purchased separately." :
                         "Requires " + (TraitSlotPrice-run.MP) + " more MP.";
@@ -141,9 +141,13 @@ namespace RimRogue
                 }
                 else
                 {
-                    string info=genes?"200 MP / complexity + 500 / arc":
-                        "Permanent traits, abilities and void touched";
-                    RogueUI.Label(new Rect(searchWidth+12,area.y,available-searchWidth-12,30),info,RogueUI.Muted);
+                    var note=new Rect(searchWidth+12,area.y,available-searchWidth-12,30);
+                    if(genes) RogueUI.Label(note,"200 MP / complexity + 500 / arc",RogueUI.Muted);
+                    else
+                    {
+                        RogueUI.Label(note,run.Shards+" / "+run.wallet.awakenings+" Shards available  ·  Traits use no slots",RogueUI.Cyan);
+                        TooltipHandler.TipRegion(note,"Every Void Awakening grants 1 Shard. Refund a selection to recover its Shards. Drawbacks still grant MP.");
+                    }
                 }
                 if(genes && endogenes==null)
                 {
@@ -151,6 +155,7 @@ namespace RimRogue
                     filters=new ShopFilters(endogenes.Select(o=>o.def),true);
                 }
                 bool changed=genes && filters.Draw(new Rect(0,area.y+36,area.width,30),run.MP);
+                if (genes) RogueUI.EfficiencyBar(new Rect(0,area.y+68,area.width,30),run,run.SetupEfficiency(run.PermanentGenes()));
                 if(changed || options==null || term!=query)
                 {
                     query=term; scroll=Vector2.zero;
@@ -159,7 +164,7 @@ namespace RimRogue
                         o.def.defName.IndexOf(query.Trim(),StringComparison.OrdinalIgnoreCase)>=0)
                         .OrderByDescending(run.Paid).ThenBy(o=>o.name).ToList();
                 }
-                float offset=genes?74:40;
+                float offset=genes?102:40;
                 Rect view=new Rect(0,area.y+offset,area.width,area.height-offset);
                 Rect full=new Rect(0,0,view.width-18,Math.Max(view.height,options.Count*45));
                 Widgets.BeginScrollView(view,ref scroll,full);
@@ -177,10 +182,16 @@ namespace RimRogue
                     RogueUI.Label(new Rect(x,row.y,row.width-x-270,42),o.name.Truncate(row.width-x-270),Color.white);
                     TooltipHandler.TipRegion(row.LeftPart(.6f),o.info);
                     int reserved=paid ? -delta : o.cost;
-                    RogueUI.Label(new Rect(row.xMax-259,row.y,102,42),(reserved<0?"+":"")+Math.Abs(reserved)+" MP",RogueUI.Gold);
-                    string label=block ?? (paid?(delta>0?"Return bonus":"Refund"):delta>run.MP?"Need "+(delta-run.MP)+" MP":"Select");
-                    if(RogueUI.Button(new Rect(row.xMax-154,row.y+4,149,34),label,block==null && delta<=run.MP,paid,o.info))
-                        Confirm(delta,()=>run.Toggle(o));
+                    string Unit(int n)=>o.UsesShards ? (n==1 ? " Shard" : " Shards") : " MP";
+                    RogueUI.Label(new Rect(row.xMax-259,row.y,102,42),(reserved<0?"+":"")+Math.Abs(reserved)+Unit(reserved),RogueUI.Gold);
+                    int need=delta-run.Balance(o);
+                    string label=block ?? (paid?(delta>0?"Return bonus":"Refund"):need>0?"Need "+need+Unit(need):"Select");
+                    string hint=block=="At limit" || block=="Below -5" ? RogueUI.EfficiencyRule : o.info;
+                    if(RogueUI.Button(new Rect(row.xMax-154,row.y+4,149,34),label,block==null && need<=0,paid,hint))
+                    {
+                        if(o.UsesShards) run.Toggle(o);
+                        else Confirm(delta,()=>run.Toggle(o));
+                    }
                 }
                 if(options.Count==0) RogueUI.Label(new Rect(8,0,full.width-8,36),"No matching entries.",RogueUI.Muted);
                 Widgets.EndScrollView();
