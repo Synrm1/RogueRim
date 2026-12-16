@@ -79,7 +79,16 @@ Complete each story ending available with your enabled expansions once. **Quests
 
 Every prestige permanently increases your maximum by **1 Miracle Point**, plus **1 more for each full 10,000 Max Points sacrificed** in that prestige. The 500 Max Points you keep do not count. Sacrificing 9,999 earns 1 Miracle Point, 10,000 earns 2, and 20,000 earns 3. Leftover amounts do not carry into the next prestige.
 
-Open **Rim Rogue → Miracle** to see your available and maximum Miracle Points. They refill when you start a new life, including forced reincarnation. Loading a save keeps your current balance. Miracle purchases are not available yet.
+Open **Rim Rogue → Miracle** to see your available and maximum Miracle Points. They refill when you start a new life, including forced reincarnation. Loading a save keeps your current balance. Confirm a miracle to use it. If there are no valid targets, you keep your points.
+
+| Miracle | Cost | Effect |
+| --- | --- | --- |
+| Divine Intervention | 1 Miracle Point | Dismisses active raiders from the map you are viewing. |
+| Second Chance | 1 Miracle Point | Arms one automatic resurrection for the protagonist's next death this life. It survives a reload. Voluntary reincarnation and story endings still work normally. |
+| Perfect Restoration | 1 Miracle Point | Heals harmful conditions and regrows missing body parts across your colony. Installed parts and signed Corruption Contracts stay in place. |
+| Eternal Youth | 1 Miracle Point | Reverses the biological age of adult colonists over 21 to 21. Younger colonists and chronological ages are unchanged. |
+| Rewrite Reality | 1 Miracle Point | Ends harmful conditions affecting the current map. Regional effects can end on other maps too. An ongoing source can create a new condition. |
+| Genesis | 3 Miracle Points | Changes exposed natural soil on the current map to rich soil. Floors, water, sand and rock stay intact. |
 
 ### Choosing a starting biome
 

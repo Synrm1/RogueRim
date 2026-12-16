@@ -27,7 +27,10 @@ namespace RimRogue
         }
         static void RaidStarted(IncidentWorker_Raid __instance,IncidentParms __0,List<Pawn> __1,bool __2,bool __result)
         {
-            if(__result && !__2 && __instance is IncidentWorker_RaidEnemy) RogueRun.Live?.TrialRaid(__0,__1);
+            if(!__result || __2 || !(__instance is IncidentWorker_RaidEnemy))return;
+            var run=RogueRun.Live;
+            run?.RememberRaid(__1);
+            run?.TrialRaid(__0,__1);
         }
         static void TrialHurt(Pawn __instance,float __1)
         {

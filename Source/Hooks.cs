@@ -118,7 +118,11 @@ namespace RimRogue
         {
             __state=!__instance.Dead && !__instance.IsPrisoner && !__instance.IsSlave && __instance.HostileTo(Faction.OfPlayer);
             var r = RogueRun.Live;
-            if (r?.Hero == __instance) r.outcome = __1?.LabelCap.ToString() ?? __0?.Def?.label ?? "Death";
+            if (r?.Hero == __instance)
+            {
+                r.RememberDeathLocation();
+                r.outcome = __1?.LabelCap.ToString() ?? __0?.Def?.label ?? "Death";
+            }
         }
         static void Killed(Pawn __instance, DamageInfo? __0,bool __state)
         {

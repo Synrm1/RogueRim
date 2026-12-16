@@ -113,6 +113,7 @@ namespace RimRogue
             int tick = Find.TickManager.TicksGame;
             if (tick % 60 == 0 && parcels.Count > 0 && hero.Spawned) Deliver();
             if (tick % 250 != 0) return;
+            if(raidPawns.Count>0) PruneRaidPawns();
             TickTrials();
             CheckContracts();
             while (tick - yearStart >= GenDate.TicksPerYear)

@@ -53,32 +53,10 @@ namespace RimRogue
                 case Section.Dev: Dev(area); break;
                 case Section.Psycasts: Psychic(area); break;
                 case Section.Vault: Vault(area); break;
-                case Section.Miracle: DrawMiracle(area); break;
+                case Section.Miracle: DrawMiracles(area); break;
                 case Section.Quests: DrawQuests(area.width, area.height); break;
             }
             if (compact) Widgets.EndScrollView(); else GUI.EndGroup();
-        }
-
-        private void DrawMiracle(Rect area)
-        {
-            float half=(area.width-10)/2;
-            void Balance(float x,string label,int value,Color tint)
-            {
-                var box=new Rect(x,0,half,92);
-                Widgets.DrawBoxSolid(box,RogueUI.Panel);
-                Widgets.DrawBoxSolid(new Rect(x,0,half,3),tint);
-                RogueUI.Label(new Rect(x+16,10,half-32,30),label,RogueUI.Muted);
-                RogueUI.Label(new Rect(x+16,39,half-32,42),value.ToString("N0"),tint,GameFont.Medium);
-            }
-            Balance(0,"Available Miracle Points",owner.MiraclePoints,RogueUI.Gold);
-            Balance(half+10,"Maximum Miracle Points",owner.MaximumMiraclePoints,RogueUI.Cyan);
-            RogueUI.Label(new Rect(12,106,area.width-24,32),"Earning Miracle Points",RogueUI.Cyan,GameFont.Medium);
-            RogueUI.Label(new Rect(12,144,area.width-24,65),
-                "Each prestige adds 1 Miracle Point to your maximum, plus 1 for every full 10,000 Max Points sacrificed in that prestige. "+
-                "Your Miracle Points refill at the start of every life, including forced reincarnation.",RogueUI.Muted,GameFont.Small,TextAnchor.UpperLeft);
-            var empty=new Rect(0,224,area.width,area.height-224);
-            Widgets.DrawBoxSolid(empty,RogueUI.Panel);
-            RogueUI.Label(empty,"No miracles are available to purchase yet.",RogueUI.Muted,GameFont.Small,TextAnchor.MiddleCenter);
         }
 
         private Vector2 skillScroll;

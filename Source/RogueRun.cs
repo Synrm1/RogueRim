@@ -63,6 +63,9 @@ namespace RimRogue
         public void RecordDeath(Pawn dead)
         {
             if (dead == null || dead != hero || memory != null) return;
+            // The scenario and the Kill hook can both notify us while death is still
+            // being processed. Let the corpse finish spawning before resurrection.
+            if(secondChanceArmed && dead.Dead)return;
             if(ActiveTrial!=null) FinishTrial(false,"life ended");
             trials=new TrialState();
             memory = new LifeMemory(dead);
@@ -75,7 +78,7 @@ namespace RimRogue
         {
             if (Current.ProgramState != ProgramState.Playing || changingWorld || AwaitShipCredits()) return;
             // Also catches deaths that produce no corpse, including off-map deaths.
-            if (memory == null && hero != null && hero.Dead) RecordDeath(hero);
+            if (memory == null && hero != null && hero.Dead && !TrySecondChance()) RecordDeath(hero);
             if ((!openingPending && memory == null) || (boundary != null && Find.WindowStack.IsOpen(boundary))) return;
             boundary = new BoundaryWindow(this);
             Find.WindowStack.Add(boundary);
@@ -158,6 +161,7 @@ namespace RimRogue
         public override void ExposeData()
         {
             ExposeEconomy();
+            SaveMiracles();
             Scribe_References.Look(ref hero, "protagonist");
             Scribe_Deep.Look(ref memory, "deathMemory");
             Scribe_Values.Look(ref life, "life", 1);
