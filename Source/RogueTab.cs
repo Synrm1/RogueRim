@@ -79,7 +79,7 @@ namespace RimRogue
                 if (d == selected) Widgets.DrawBoxSolid(row, RogueUI.Surface);
                 Widgets.DrawHighlightIfMouseover(row);
                 Widgets.ThingIcon(new Rect(2, row.y + 2, 26, 26), d);
-                string price = d.BaseMarketValue.ToString("0.##") + " silver";
+                string price = decimal.Ceiling((decimal)d.BaseMarketValue / 10m).ToString("0") + " RP";
                 Widgets.Label(new Rect(34, row.y + 3, row.width - 146, 25), d.LabelCap.ToString().Truncate(row.width - 146));
                 RogueUI.Label(new Rect(row.xMax - 108, row.y, 102, 30), price, RogueUI.Muted, GameFont.Small, TextAnchor.MiddleRight);
                 TooltipHandler.TipRegion(row, d.LabelCap + " · Base price before material and quality");
