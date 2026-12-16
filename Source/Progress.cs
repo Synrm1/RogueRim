@@ -17,7 +17,23 @@ namespace RimRogue
         public Goal(QuestGroup group, string key, string title, string task, int target, int reward, int days)
         { this.group = group; this.key = key; this.title = title; this.task = task; this.target = target; this.reward = reward; this.days = days; }
 
+        internal bool Enabled => key=="court" ? ModsConfig.RoyaltyActive : key=="role" ? ModsConfig.IdeologyActive :
+            key=="overseer" || key=="raised" ? ModsConfig.BiotechActive : key=="KillsEntities" ? ModsConfig.AnomalyActive :
+            key!="orbit" || ModsConfig.OdysseyActive;
+
         internal static readonly Goal[] All = {
+            new Goal(QuestGroup.Colony, "friend","Kindred spirits","Reach mutual +75 opinion with a companion",1,15,-1),
+            new Goal(QuestGroup.Colony, "vows","Wedding bells","Have a married couple in the colony",1,15,-1),
+            new Goal(QuestGroup.Crafting, "artisan","In good hands","Have a companion make a masterwork or better",1,15,30),
+            new Goal(QuestGroup.Survival, "medic","On the mend","Have companions perform 15 tends",15,10,15),
+            new Goal(QuestGroup.Combat, "watch","Standing guard","Have companions defeat 10 hostiles",10,10,15),
+            new Goal(QuestGroup.Survival, "FiresExtinguished","Bucket brigade","Extinguish 25 fires",25,5,15),
+            new Goal(QuestGroup.World, "court","At court","Have a colonist with a royal title",1,10,-1),
+            new Goal(QuestGroup.Colony, "role","A calling","Have a colonist hold an ideology role",1,10,-1),
+            new Goal(QuestGroup.Production, "overseer","Helping hands","Control 3 mechs with one mechanitor",1,15,-1),
+            new Goal(QuestGroup.Colony, "raised","Coming of age","Raise a child to adulthood in the colony",1,25,60),
+            new Goal(QuestGroup.Combat, "KillsEntities","In the dark","Kill 10 entities",10,10,15),
+            new Goal(QuestGroup.World, "orbit","Above the rim","Have a colonist on an orbital map",1,20,-1),
             new Goal(QuestGroup.Survival, "year","Another orbit","Survive 60 days",60,30,0),
             new Goal(QuestGroup.Combat, "kills","Bloodied","Kill 10 pawns",10,5,30),
             new Goal(QuestGroup.Survival, "stand","Back on your feet","Recover from being downed",1,3,15),
@@ -169,6 +185,7 @@ namespace RimRogue
 
         private void SaveGoals()
         {
+            SaveColony();
             Scribe_Values.Look(ref started,"arrival",-1);
             Scribe_Values.Look(ref earnedRP,"earnedRP");
             Scribe_Values.Look(ref earnedMP,"earnedMP");
@@ -193,9 +210,10 @@ namespace RimRogue
         {
             if (wallet == null) return;
             outcome = outcome ?? "Death";
+            string legacy=ColonyLegacy();
             wallet.history.Add("Life " + life + "  ·  " + game.World.info.name + "  ·  " +
                 (Math.Max(0, Now - started) / (double)GenDate.TicksPerDay).ToString("0.0") + " days\n" +
-                outcome + "  ·  +" + earnedRP + " RP  ·  +" + earnedMP + " MP");
+                outcome + "  ·  +" + earnedRP + " RP  ·  +" + earnedMP + " MP"+legacy);
             wallet.deposit = 0;
             wallet.scenario = null;
             wallet.biome = null;
@@ -219,7 +237,7 @@ namespace RimRogue
         }
         internal void Advance(string key, int amount = 1)
         {
-            if (amount <= 0 || !Goal.Index.TryGetValue(key,out var goal) || Remaining(key) != 0 || memory != null) return;
+            if (amount <= 0 || !Goal.Index.TryGetValue(key,out var goal) || !goal.Enabled || Remaining(key) != 0 || memory != null) return;
             int n = (counts.TryGetValue(key,out int prev) ? prev : 0) + amount;
             if (n < goal.target) { counts[key] = n; return; }
             counts[key] = 0;
@@ -242,6 +260,7 @@ namespace RimRogue
         }
         internal void Rescue(Pawn p)
         {
+            CommunityRescue(p);
             if (Remaining("rescue") == 0 && rescues.Add(p.thingIDNumber)) Advance("rescue");
         }
 

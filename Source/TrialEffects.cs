@@ -78,7 +78,7 @@ namespace RimRogue
         internal void TrialRaid(IncidentParms parms,List<Pawn> pawns)
         {
             if(pawns.NullOrEmpty() || parms.target!=TrialMap)return;
-            if(!spawningTrialRaid && trials.id!="last" && trials.id!="untouched")return;
+            if(!spawningTrialRaid && trials.id!="last" && trials.id!="untouched" && trials.id!="defense")return;
             if(trials.raiders.Count==0) trials.hurt=false;
             trials.raiders.AddRange(pawns);
         }

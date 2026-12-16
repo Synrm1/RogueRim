@@ -153,7 +153,7 @@ namespace RimRogue
             }
             y+=40;
             var view=new Rect(0,y,width,height-y);
-            var goals=goalsByGroup[selectedGroup];
+            var goals=goalsByGroup[selectedGroup].Where(g=>g.Enabled);
             float w=width-18;
             var full=new Rect(0,0,w,Math.Max(view.height,goals.Count()*50));
             Widgets.BeginScrollView(view,ref objectiveScroll,full);
@@ -176,6 +176,15 @@ namespace RimRogue
         private void History(Rect r)
         {
             var list=owner.History;
+            var heading=new Rect(0,0,r.width,34);
+            RogueUI.Label(heading,"Colony Legacy  ·  Evaluated after 60 days  ·  Hover for rewards",RogueUI.Cyan);
+            TooltipHandler.TipRegion(heading,"After one year, reincarnation rewards surviving companions with 60 days in the colony."+
+                "\n\n+10 MP per survivor\n+25 MP per colonist with a level 20 skill\n+25 MP per married couple"+
+                "\n+100 MP per colony-born child raised to adulthood\n+20 MP per close friend (mutual opinion +75)"+
+                "\n+100 MP for average companion mood above 80%\n\nSolo or together"+
+                "\n+100 MP for the last 60 days without a companion death\n+250 MP for surviving five years"+
+                "\n\nHover over a past life to see its breakdown.");
+            r.yMin+=38;
             if(list.Count==0){ RogueUI.Label(r,"Your first life is still in progress.",RogueUI.Muted); return; }
             var inner=new Rect(0,0,r.width-18,Math.Max(r.height,70*list.Count));
             Widgets.BeginScrollView(r,ref journal,inner);
@@ -183,7 +192,9 @@ namespace RimRogue
             {
                 var row=new Rect(0,i*70,inner.width,66);
                 Widgets.DrawBoxSolid(row,RogueUI.Panel);
-                RogueUI.Label(row.ContractedBy(8),list[list.Count-1-i],Color.white);
+                var entry=list[list.Count-1-i].Split(new[]{'\n'},3);
+                RogueUI.Label(row.ContractedBy(8),string.Join("\n",entry.Take(2)),Color.white);
+                if(entry.Length>2) TooltipHandler.TipRegion(row,entry[2]);
             }
             Widgets.EndScrollView();
         }

@@ -8,7 +8,7 @@ using Verse.AI.Group;
 
 namespace RimRogue
 {
-    internal enum Miracle { DivineIntervention, SecondChance, PerfectRestoration, EternalYouth, RewriteReality, Genesis }
+    internal enum Miracle { DivineIntervention, SecondChance, PerfectRestoration, EternalYouth, RewriteReality, Genesis, CollectiveEnlightenment }
 
     public sealed partial class RogueRun
     {
@@ -27,7 +27,7 @@ namespace RimRogue
             if(Scribe.mode==LoadSaveMode.PostLoadInit && raidPawns==null)raidPawns=new List<Pawn>();
         }
 
-        internal static int MiracleCost(Miracle power) => power==Miracle.Genesis ? 3 : 1;
+        internal static int MiracleCost(Miracle power) => power==Miracle.Genesis ? 3 : power==Miracle.CollectiveEnlightenment ? 2 : 1;
         internal string MiracleBlock(Miracle power)
         {
             if(Live!=this || hero.Dead || openingPending)return "Unavailable";
@@ -50,6 +50,7 @@ namespace RimRogue
                 case Miracle.EternalYouth: changed=RejuvenateColony();break;
                 case Miracle.RewriteReality: changed=RemoveConditions(map);break;
                 case Miracle.Genesis: changed=EnrichSoil(map);break;
+                case Miracle.CollectiveEnlightenment: changed=EnlightenCompanions();break;
                 default:return false;
             }
             if(!changed)
@@ -152,7 +153,26 @@ namespace RimRogue
             return count>0;
         }
 
-        private static IEnumerable<Pawn> Colonists() =>
+        private bool EnlightenCompanions()
+        {
+            bool changed=false;
+            foreach(var p in Colonists())
+            {
+                if(p==hero || p.skills==null) continue;
+                foreach(var s in p.skills.skills)
+                {
+                    if(s.TotallyDisabled || s.Level>=20) continue;
+                    // Level includes aptitude on read but writes the underlying skill.
+                    int next=Math.Min(20,Math.Min(20,s.Level+2)-s.Aptitude);
+                    if(next<=s.GetLevel(false)) continue;
+                    s.Level=next;
+                    changed=true;
+                }
+            }
+            return changed;
+        }
+
+        private static List<Pawn> Colonists() =>
             PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_FreeColonists_NoLodgers.ToList();
 
         private bool RestoreColony()

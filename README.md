@@ -29,7 +29,25 @@ To end a run early, open **Rim Rogue → Overview → Force reincarnate**. Confi
 
 The game saves a checkpoint before replacing the world. Load it to retry selection or generation.
 
+### Colony Legacy
+
+After 60 days, reincarnation awards MP for the colony you leave behind. Hover over the life in **History** for the breakdown. The displayed MP total already includes Legacy and prestige. Companions stay in their own world. Only the protagonist returns.
+
+Each surviving free companion who has been a member for at least 60 continuous days earns **10 MP**. Each of these bonuses can also apply.
+
+| Achievement among eligible companions | Extra MP |
+| --- | ---: |
+| At least one level 20 skill | 25 per specialist |
+| Married to another eligible companion | 25 per couple |
+| Born in the colony and raised to adulthood there | 100 per child |
+| Mutual opinion of at least +75 with the protagonist | 20 per friend |
+| Average mood above 80% | 100 |
+
+Solo and group runs both earn **100 MP** for finishing with 60 consecutive days without a companion death and **250 MP** for surviving at least five years. The protagonist's death ends the evaluation without counting as a casualty.
+
 ## Quests and purchases
+
+Companions can earn minor quest rewards through friendship, marriage, tending patients, defending the colony and crafting masterworks. Extinguishing 25 fires also pays RP. Enabled expansions add objectives for holding a royal title, filling an ideology role, controlling mechs, raising a child, defeating entities and reaching orbit.
 
 - The Quests page has separate Minor, Major, Story and Rogue Trials tabs. Minor quests are grouped into Survival, Combat, Production, Crafting, Colony and World. Major quests include visible non-story objectives, even those with no acceptance deadline or threat points. Only successful completion pays. Hover over a major quest for the calculation.
 - **Passive quests** give no RogueRim RP, MP or world encounter credit. These include Mechanoid Signal, The Gravship tracker, Strange Signal (monolith arrival), reliquary pilgrim visits, ordinary wanderer arrivals, the starting mechanitor mech and delayed reward deliveries. Vanilla rewards and follow-up missions are unchanged. The exclusion uses quest IDs, so translations and unrelated quests with similar titles are unaffected.
@@ -49,11 +67,26 @@ The game saves a checkpoint before replacing the world. Load it to retry selecti
 
 Open **Quests → Rogue Trials** after 15 days in a life. Pick one of three offers at home or let them expire. Offers refresh every 15 days while idle. Taking a trial closes the other two offers. If a trial lasts beyond the refresh date, the next choices arrive when the trial ends.
 
-- The 35 trials range from Common to Mythical. Offers depend on your colony, research and enabled expansions. More developed colonies see tougher offers and some production, combat, research and wealth targets rise by up to 20%. The target stays fixed once offered.
+- The 43 trials range from Common to Mythical. Offers depend on your colony, research and enabled expansions. More developed colonies see tougher offers and some production, combat, research and wealth targets rise by up to 20%. The target stays fixed once offered.
 - Only progress made after acceptance counts. Check the card before confirming. Some trials immediately start raids or disasters. Others temporarily restrict purchases or powers.
 - Wins add 5% to the next RP reward per consecutive win, up to 20%. At ten wins the bonus reaches 25%. Completed trials have a 30-day cooldown.
 - **MP equals 10% of the RP you actually receive**, rounded to the nearest point with halves rounded up. A 75 RP offer after one win pays 79 RP and 8 MP if you have room. If you can only hold 15 more RP, you get 15 RP and 2 MP. Hover over the reward to check your current limit.
 - Skipping a set keeps your streak. Failure, abandonment, lowering threat scale or death resets it. Progress survives saving and loading. Each new life starts its own 15-day wait.
+
+### Community trials
+
+These optional offers appear in the same rotation once you have companions. Guests do not count. Solo colonies keep their existing trial pool. The usual streak bonus, RP cap and 10% MP payout apply.
+
+| Trial | Objective | Base RP |
+| --- | --- | ---: |
+| The Shepherd | Keep five original colonists for 60 days without a casualty. | 200 |
+| The Delegator | Leave work assignments to others for 30 days. Eating and sleeping are fine. | 150 |
+| Strength in Numbers | Defeat three new home raids without the protagonist fighting in them. | 250 |
+| School of Excellence | Five different colonists newly master five different skills at level 20. | 300 |
+| A Place Called Home | Keep at least ten colonists above 80% mood for 30 consecutive days. | 250 |
+| No One Left Behind | Rescue five unrelated outsiders and recruit them. | 200 |
+| The Next Generation | Raise three children to adulthood with Biotech. | 500 |
+| Civilization | Maintain a population of at least 30 for 60 consecutive days. | 500 |
 
 ## Story milestones
 
@@ -88,6 +121,7 @@ Open **Rim Rogue → Miracle** to see your available and maximum Miracle Points.
 | Perfect Restoration | 1 Miracle Point | Heals harmful conditions and regrows missing body parts across your colony. Installed parts and signed Corruption Contracts stay in place. |
 | Eternal Youth | 1 Miracle Point | Reverses the biological age of adult colonists over 21 to 21. Younger colonists and chronological ages are unchanged. |
 | Rewrite Reality | 1 Miracle Point | Ends harmful conditions affecting the current map. Regional effects can end on other maps too. An ongoing source can create a new condition. |
+| Collective Enlightenment | 2 Miracle Points | Gives every free colonist except the protagonist two levels in each enabled skill, up to 20. Passions stay unchanged. |
 | Genesis | 3 Miracle Points | Changes exposed natural soil on the current map to rich soil. Floors, water, sand and rock stay intact. |
 
 ### Choosing a starting biome

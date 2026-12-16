@@ -74,6 +74,11 @@ namespace RimRogue
         }
         internal void TrialRecruit(Pawn pawn)
         {
+            if(trials.id=="refuge" && trials.rescued.Remove(pawn.thingIDNumber) && !trials.recruits.Contains(pawn.thingIDNumber))
+            {
+                trials.recruits.Add(pawn.thingIDNumber);
+                TrialCount("refuge",1);
+            }
             if(trials.id=="recruits" && !trials.recruits.Contains(pawn.thingIDNumber))
             {
                 trials.recruits.Add(pawn.thingIDNumber);

@@ -6,7 +6,7 @@ using Verse;
 
 namespace RimRogue
 {
-    internal enum TrialGroup { Combat, Production, Colony, Restriction, Calamity, Mythical }
+    internal enum TrialGroup { Combat, Production, Colony, Restriction, Calamity, Mythical, Community }
     internal enum TrialTier { Common, Uncommon, Rare, Legendary, Mythical }
     internal sealed class Trial
     {
@@ -30,6 +30,15 @@ namespace RimRogue
             survival=target==0 || id=="last" || id=="wrath";
         }
         internal static readonly Trial[] All={
+            new Trial(TrialGroup.Community,"shepherd","The Shepherd","Keep at least 5 of your current colonists for 60 days without any colonist deaths.",200,0,60),
+            new Trial(TrialGroup.Community,"delegate","The Delegator","Leave all work assignments to companions for 30 days. Stay in a group.",150,0,30),
+            new Trial(TrialGroup.Community,"defense","Strength in Numbers","Defeat 3 new raids at home without the protagonist fighting in them.",250,3,60),
+            new Trial(TrialGroup.Community,"school","School of Excellence","Have 5 colonists newly reach level 20 in 5 different skills.",300,5,120),
+            new Trial(TrialGroup.Community,"home","A Place Called Home","Keep at least 10 colonists above 80% mood for 30 consecutive days.",250,30,60),
+            new Trial(TrialGroup.Community,"refuge","No One Left Behind","Rescue and recruit 5 different downed outsiders unrelated to the colony.",200,5,120),
+            new Trial(TrialGroup.Community,"generation","The Next Generation","Raise 3 children to adulthood in the colony.",500,3,300),
+            new Trial(TrialGroup.Community,"civilization","Civilization","Keep at least 30 colonists for 60 consecutive days.",500,60,90),
+
             new Trial(TrialGroup.Combat,"blood","Blood Tribute","Personally kill {0:N0} hostile pawns.",40,10),
             new Trial(TrialGroup.Combat,"scrap","Scrapyard","Destroy {0:N0} hostile mechanoids.",75,15),
             new Trial(TrialGroup.Combat,"untouched","Untouchable","Defeat a new raid at home without the protagonist taking damage during it.",100,1),
@@ -83,6 +92,9 @@ namespace RimRogue
         internal float progress, wealth, threat, raidPoints;
         internal bool hurt;
         internal List<string> offers=new List<string>();
+        internal List<string> priorMastery=new List<string>();
+        internal List<string> newMastery=new List<string>();
+        internal List<int> rescued=new List<int>();
         internal List<int> conditions=new List<int>(), recruits=new List<int>(), oldHomes=new List<int>();
         internal List<Pawn> raiders=new List<Pawn>();
         internal Dictionary<string,int> cooldowns=new Dictionary<string,int>();
@@ -106,6 +118,9 @@ namespace RimRogue
             Scribe_Values.Look(ref raidPoints,"raidPoints");
             Scribe_Values.Look(ref hurt,"hurt");
             Scribe_Collections.Look(ref offers,"offers",LookMode.Value);
+            Scribe_Collections.Look(ref priorMastery,"priorMastery",LookMode.Value);
+            Scribe_Collections.Look(ref newMastery,"newMastery",LookMode.Value);
+            Scribe_Collections.Look(ref rescued,"rescued",LookMode.Value);
             Scribe_Collections.Look(ref conditions,"conditions",LookMode.Value);
             Scribe_Collections.Look(ref recruits,"recruits",LookMode.Value);
             Scribe_Collections.Look(ref oldHomes,"previousSites",LookMode.Value);
@@ -114,6 +129,9 @@ namespace RimRogue
             if(Scribe.mode==LoadSaveMode.PostLoadInit)
             {
                 offers=offers??new List<string>(); offers.RemoveAll(k=>Trial.Get(k)==null);
+                priorMastery=priorMastery??new List<string>();
+                newMastery=newMastery??new List<string>();
+                rescued=rescued??new List<int>();
                 cooldowns=cooldowns??new Dictionary<string,int>();
                 conditions=conditions??new List<int>(); recruits=recruits??new List<int>();
                 oldHomes=oldHomes??new List<int>(); raiders=raiders??new List<Pawn>();

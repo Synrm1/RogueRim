@@ -25,8 +25,9 @@ namespace RimRogue
 
             var areaList=new Rect(0,58,area.width,area.height-58);
             float step=area.width<720 ? 91 : 68;
-            bool scroll=areaList.height<step*6;
-            var view=new Rect(0,0,area.width-(scroll?18:0),Math.Max(areaList.height,step*6));
+            float contentHeight=step*Enum.GetValues(typeof(Miracle)).Length;
+            bool scroll=areaList.height<contentHeight;
+            var view=new Rect(0,0,area.width-(scroll?18:0),Math.Max(areaList.height,contentHeight));
             Widgets.BeginScrollView(areaList,ref miracleScroll,view);
             int index=0;
             void Row(Miracle power,string name,string detail)
@@ -61,6 +62,7 @@ namespace RimRogue
             Row(Miracle.PerfectRestoration,"Perfect Restoration","Heal all colonists and regrow missing body parts. Installed parts stay in place.");
             Row(Miracle.EternalYouth,"Eternal Youth","Return adult colonists older than 21 to biological age 21.");
             Row(Miracle.RewriteReality,"Rewrite Reality","End negative conditions affecting this map. Active sources can cause them again.");
+            Row(Miracle.CollectiveEnlightenment,"Collective Enlightenment","All colonists except the protagonist gain 2 levels in each enabled skill, up to 20.");
             Row(Miracle.Genesis,"Genesis","Turn all exposed natural soil on this map into rich soil.");
             Widgets.EndScrollView();
         }

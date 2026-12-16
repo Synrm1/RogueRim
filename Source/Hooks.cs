@@ -44,6 +44,8 @@ namespace RimRogue
             }
             Watch(typeof(ResearchManager),"FinishProject",nameof(Research),nameof(ResearchStart));
             Watch(typeof(Pawn_JobTracker),"EndCurrentJob",null,nameof(Rescued));
+            Watch(typeof(Pawn_JobTracker),"StartJob",nameof(WorkStarted));
+            Watch(typeof(Verb),"TryCastNextBurstShot",null,nameof(CombatAction));
             Watch(typeof(TradeDeal),"TryExecute",nameof(Traded),nameof(Trading));
             Watch(typeof(QuestManager),"Notify_PawnBorn",nameof(Born));
             Watch(typeof(WorldObject),"set_Tile",nameof(Moved),nameof(Moving));
@@ -101,12 +103,15 @@ namespace RimRogue
         }
         static void Added(RecordDef __0, float __1, Pawn ___pawn)
         {
+            if(__0==RecordDefOf.DamageDealt && __1>0) RogueRun.Live?.CheckCombat(___pawn);
             if(__0==RecordDefOf.ResearchPointsResearched && ___pawn.IsFreeColonist)
                 RogueRun.Live?.TrialCount("science",__1);
             if (Goal.Index.ContainsKey(__0.defName) && ___pawn.IsFreeColonist) RogueRun.Live?.Advance(__0.defName,(int)__1);
         }
         static void Recorded(RecordDef __0, Pawn ___pawn)
         {
+            if(__0==RecordDefOf.TimesTendedOther && RogueRun.Live is RogueRun run && run.Companion(___pawn))
+                run.Advance("medic");
             if (Goal.Index.ContainsKey(__0.defName) && ___pawn.IsFreeColonist) RogueRun.Live?.Advance(__0.defName);
         }
         static void Recovered(Pawn ___pawn)
@@ -114,22 +119,35 @@ namespace RimRogue
             var r = RogueRun.Live;
             if (r?.Hero == ___pawn && !___pawn.Dead && !___pawn.Downed) r?.Advance("stand");
         }
-        static void Dying(Pawn __instance, DamageInfo? __0, Hediff __1,out bool __state)
+        static void WorkStarted(Pawn ___pawn)
         {
-            __state=!__instance.Dead && !__instance.IsPrisoner && !__instance.IsSlave && __instance.HostileTo(Faction.OfPlayer);
+            if(___pawn.CurJob?.workGiverDef!=null) RogueRun.Live?.CheckWork(___pawn);
+        }
+        static void CombatAction(Verb __instance)
+        {
+            if(__instance.verbProps?.violent==true && __instance.CasterPawn!=null)
+                RogueRun.Live?.CheckCombat(__instance.CasterPawn);
+        }
+        static void Dying(Pawn __instance, DamageInfo? __0, Hediff __1,out (bool hostile,bool companion) __state)
+        {
             var r = RogueRun.Live;
+            __state=(!__instance.Dead && !__instance.IsPrisoner && !__instance.IsSlave && __instance.HostileTo(Faction.OfPlayer),
+                !__instance.Dead && r?.Companion(__instance)==true);
             if (r?.Hero == __instance)
             {
+                r.RememberFriends();
                 r.RememberDeathLocation();
                 r.outcome = __1?.LabelCap.ToString() ?? __0?.Def?.label ?? "Death";
             }
         }
-        static void Killed(Pawn __instance, DamageInfo? __0,bool __state)
+        static void Killed(Pawn __instance, DamageInfo? __0,(bool hostile,bool companion) __state)
         {
             var r = RogueRun.Live;
             if (r == null) return;
-            if(__state && __instance.Dead && __0?.Instigator is Pawn killer && killer.Faction==Faction.OfPlayer)
+            if(__state.companion && __instance.Dead) r.CompanionDied(__instance);
+            if(__state.hostile && __instance.Dead && __0?.Instigator is Pawn killer && killer.Faction==Faction.OfPlayer)
             {
+                if(r.Companion(killer)) r.Advance("watch");
                 if(killer==r.Hero){r.TrialCount("blood",1);r.TrialCount("army",1);}
                 if(__instance.RaceProps.IsMechanoid) r.TrialCount("scrap",1);
             }
@@ -144,7 +162,11 @@ namespace RimRogue
         {
             if(__2?.IsFreeColonist==true && __result!=null) RogueRun.Live?.TrialProduct(__result);
             if (__2?.IsFreeColonist == true && __result != null && __result.TryGetQuality(out var q) && q >= QualityCategory.Excellent)
-                RogueRun.Live?.Advance(q.ToString());
+            {
+                var r=RogueRun.Live;
+                r?.Advance(q.ToString());
+                if(q>=QualityCategory.Masterwork && r?.Companion(__2)==true) r.Advance("artisan");
+            }
         }
         static void ResearchStart(ResearchProjectDef __0, out bool __state) => __state = !__0.IsFinished;
         static void Research(ResearchProjectDef __0, bool __state)
@@ -172,6 +194,7 @@ namespace RimRogue
         {
             var r = RogueRun.Live;
             if (r != null && __0 is Pawn baby && !baby.Dead && (r.Hero == __1 || r.Hero == __2 || r.Hero == __3)) r.Advance("child");
+            if(__0 is Pawn newborn && !newborn.Dead) r?.ColonyBirth(newborn);
         }
         static void Moving(WorldObject __instance, out PlanetTile __state) => __state = __instance.Tile;
         static void Moved(WorldObject __instance, PlanetTile __state)

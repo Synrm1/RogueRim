@@ -48,6 +48,7 @@ namespace RimRogue
         private bool EligibleTrial(Trial t,Map map)
         {
             if (map==null || !map.IsPlayerHome || (trials.cooldowns.TryGetValue(t.id,out int until) && Now<until)) return false;
+            if(t.group==TrialGroup.Community) return CommunityEligible(t);
             bool Solo() => People.Count==1 && People.Contains(hero);
             bool HasPowers() => ModsConfig.AnomalyActive && wallet.shardUpgrades.Count>0;
             bool HasPsy() => ModsConfig.RoyaltyActive && hero.GetPsylinkLevel()>0 &&
@@ -108,6 +109,7 @@ namespace RimRogue
             if(!Here || !hero.Map.IsPlayerHome) return "Return home";
             if(!EligibleTrial(t,hero.Map)) return "Unavailable";
             if(t.id=="power" && UsingPower()) return "Switch off power";
+            if(t.id=="delegate" && hero.CurJob?.workGiverDef!=null) return "Stop working";
             return null;
         }
 
@@ -122,6 +124,7 @@ namespace RimRogue
                 raidPoints=StorytellerUtility.DefaultThreatPointsNow(map) };
             if(t.id=="migration") trials.oldHomes=Find.Maps.Where(m=>m.IsPlayerHome).Select(m=>m.Tile.tileId).ToList();
             if(t.id=="recruits") trials.recruits=People.Select(p=>p.thingIDNumber).ToList();
+            if(t.group==TrialGroup.Community) StartCommunity(t);
             if((t.group==TrialGroup.Calamity && !StartConditions(t,map)) ||
                 ((t.id=="horde" || t.id=="wrath") && !LaunchTrialRaid(map)))
             {
@@ -181,7 +184,7 @@ namespace RimRogue
             var t=ActiveTrial;
             if(t==null)return;
             if(Find.Storyteller.difficulty.threatScale+.0001f<trials.threat ||
-                ((t.group==TrialGroup.Combat || t.id=="wrath" || t.id=="last") && !RaidsEnabled && t.id!="base"))
+                ((t.group==TrialGroup.Combat || t.id=="wrath" || t.id=="last" || t.id=="defense") && !RaidsEnabled && t.id!="base"))
             { FinishTrial(false,"difficulty reduced");return; }
             var map=TrialMap;
             if(t.group==TrialGroup.Calamity && !ConditionsIntact(map))
@@ -206,7 +209,8 @@ namespace RimRogue
                 else if(trials.holdSince<0)trials.holdSince=Now;
                 trials.progress=trials.holdSince<0?0:(Now-trials.holdSince)/(float)Day;
             }
-            if(t.id=="horde" || t.id=="wrath" || t.id=="last" || t.id=="untouched")
+            if(t.group==TrialGroup.Community && !CheckCommunity(t)) return;
+            if(t.id=="horde" || t.id=="wrath" || t.id=="last" || t.id=="untouched" || t.id=="defense")
             {
                 if(map==null || !map.IsPlayerHome){FinishTrial(false,"home lost");return;}
                 TrackRaids(map);

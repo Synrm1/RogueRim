@@ -114,6 +114,7 @@ namespace RimRogue
             if (tick % 60 == 0 && parcels.Count > 0 && hero.Spawned) Deliver();
             if (tick % 250 != 0) return;
             if(raidPawns.Count>0) PruneRaidPawns();
+            TrackColony();
             TickTrials();
             CheckContracts();
             while (tick - yearStart >= GenDate.TicksPerYear)
