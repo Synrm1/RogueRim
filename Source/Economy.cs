@@ -14,6 +14,7 @@ namespace RimRogue
         public void ExposeData()
         {
             SaveProgress();
+            SavePrestige();
             // Older saves omitted these values when they equaled the original defaults.
             Scribe_Values.Look(ref rp, "rp", 5, forceSave: true);
             Scribe_Values.Look(ref mp, "mp", 50, forceSave: true);
@@ -134,13 +135,20 @@ namespace RimRogue
         {
             if(trials.id=="reject") reward=0;
             // Increase capacity before crediting the RP from the same quest.
-            wallet.mp += bonusMP;
-            earnedMP += bonusMP;
+            bonusMP=EarnMP(bonusMP);
+            CreditRP(reason,reward,bonusMP);
+        }
+
+        private int CreditRP(string reason,int amount,int bonusMP=0)
+        {
+            int reward=Scaled(amount,wallet.rpFraction,out int fraction);
             int gained = Math.Min(reward, Math.Max(0, MP - wallet.rp));
+            if(reward>0 && gained==reward) wallet.rpFraction=fraction;
             wallet.rp += gained;
             earnedRP += gained;
             string bonus = bonusMP > 0 ? " · +" + bonusMP + " MP" : "";
             Messages.Message(reason + " · +" + gained + " RP" + bonus + (gained < reward ? " (capacity reached)." : "."), MessageTypeDefOf.PositiveEvent, false);
+            return gained;
         }
 
         internal bool Buy(ShopCart cart)

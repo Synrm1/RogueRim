@@ -289,9 +289,7 @@ namespace RimRogue
             AbilityDef reward = ending=="Royal ascent" ? GrantRoyalAscent() : null;
             if(ending=="Ship launch") wallet.shipLaunches++;
             if(ending=="Archonexus" || (ending=="Ship launch" && !ModsConfig.IdeologyActive)) wallet.archo=true;
-            int amount=story.reward;
-            wallet.mp += amount;
-            earnedMP += amount;
+            int amount=EarnMP(story.reward);
             string milestone=ending=="Ship launch" ? "  ·  Vault slots "+VaultSlots+(first?"  ·  Biome choice unlocked":"") :
                 ending=="Mechhive" && ModsConfig.BiotechActive ? "  ·  +1 bandwidth (+"+BandwidthBonus+" total)" :
                 ending=="Void awakening" ? "  ·  +1 Shard ("+Shards+" available)" :

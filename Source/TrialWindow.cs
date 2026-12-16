@@ -83,7 +83,7 @@ namespace RimRogue
             int room=Math.Max(0,owner.MP-owner.RP);
             var payout=Row(r.height-83,34);
             RogueUI.Label(payout,"+"+rp+" RP   ·   +"+mp+" MP"+(room<rp?"   *":""),RogueUI.Gold);
-            TooltipHandler.TipRegion(payout,"Includes the streak bonus. MP is 10% of the RP actually received, rounded to the nearest whole point."+
+            TooltipHandler.TipRegion(payout,"Includes streak and prestige bonuses. MP is 10% of the RP actually received, rounded to the nearest whole point."+
                 (room<rp?"\nAt your current cap you would receive "+room+" RP and "+Trial.Reward(room,10)+" MP.":""));
             string block=null;
             if(!active && !trialBlocks.TryGetValue(t,out block))trialBlocks[t]=block=owner.TrialBlock(t);

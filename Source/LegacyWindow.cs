@@ -21,6 +21,7 @@ namespace RimRogue
                 if(run.RoyalShop && ModsConfig.RoyaltyActive) tabs.Add("Imperial");
                 if(run.VoidShop && ModsConfig.AnomalyActive) tabs.Add("Contracts");
                 if(run.MechanitorUnlocked) tabs.Add("Mechanitor");
+                if(run.VaultOpen) tabs.Add("Prestige");
                 if(tabs.Count==0) return;
                 if(!tabs.Contains(legacyPage)) legacyPage=tabs[0];
                 float cell=Math.Min(190,area.width/tabs.Count);
@@ -34,6 +35,7 @@ namespace RimRogue
                     case "Vault": title="Interstellar Inheritance"; quote="You escaped a world. Now carry a piece of it with you."; break;
                     case "Imperial": title="Imperial Legacy"; quote="Even across lifetimes, the Empire remembers your service."; break;
                     case "Mechanitor": title="Machine Sovereignty"; quote="The hive remembers your signal."; break;
+                    case "Prestige": title="Apotheosis"; quote="What will you give up to carry more into every life?"; break;
                     default: title="Beyond Humanity"; quote="Something followed you through the darkness. It recognizes you now."; break;
                 }
                 RogueUI.Label(new Rect(body.x,body.y,body.width,24),title+"    /    "+quote,RogueUI.Cyan);
@@ -44,6 +46,7 @@ namespace RimRogue
                     case "Imperial": Imperial(content); break;
                     case "Contracts": Contracts(content); break;
                     case "Mechanitor": Mechanitor(content); break;
+                    case "Prestige": PrestigePanel(content); break;
                 }
             }
 

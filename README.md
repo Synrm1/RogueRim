@@ -62,6 +62,16 @@ The **Legacy** tab appears between lives after your first unlock. Each milestone
 - **Archonexus — Transcendence.** With Biotech, each completion adds **+1 permanent metabolic efficiency** to the protagonist. The first completion also unlocks archogenes. Implants and artificial parts last only for the current life.
 - **Void Awakening — Beyond Humanity.** Each completion grants **1 Shard**. Unspent Shards carry over between lives. Sign Corruption Contracts between lives and survive 60 days in a single life. Early death restarts unfinished timers. Once earned, the bonus persists along with the disadvantage. Removing a contract between lives returns its bonus, so you need that much free MP.
 
+### Prestige
+
+Complete each story ending available with your enabled expansions once. **Quests → Story quests** shows which endings still count toward this cycle. Between lives, open **Legacy → Prestige** to review the exact exchange and confirm. You can wait and earn more MP before prestiging.
+
+- Prestige refunds every MP purchase, including passions, traits and purchased endogenes. Drawback traits and Corruption Contracts are removed along with their MP credits. Scenario and biome choices reset. This gives you the full underlying MP balance.
+- Keep **500 MP** and **up to 500 RP**. All remaining MP is sacrificed. Every full 100 MP sacrificed adds **0.1%** permanently to RP and MP earnings. The part below 100 is discarded each time. Excess RP is lost and contributes nothing.
+- For example, 8,259 MP after refunds leaves 7,759 MP to sacrifice, adding **7.7%**. A later 1,199 MP sacrifice adds 1.1%, bringing the total to **8.8%**.
+- Milestones, extra trait slots, vault contents, Shards and Shard purchases persist. You keep the protagonist's own progress. Every enabled ending must be completed again after prestige. Extra completions from previous cycles do not count.
+- Fractional earnings accumulate separately for RP and MP. Major quest bonuses apply to both base rewards. Rogue Trial MP stays at 10% of the boosted RP actually received, rounded to the nearest whole point. Refunds and temporary MP adjustments earn no bonus.
+
 ### Choosing a starting biome
 
 After launching a ship, choose **Biome** between lives. **Random location** is the free default each time. A biome choice filters the new world's valid surface settlements and picks a random site within that biome. If no valid tile exists, you get a random landing with no biome charge or bonus.

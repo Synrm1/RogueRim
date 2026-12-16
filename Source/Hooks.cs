@@ -96,7 +96,7 @@ namespace RimRogue
             var run = RogueRun.Live;
             if (run==null || !RogueRun.Major(___selected) || ___selected.EverAccepted || ___selected.Historical) return;
             RogueUI.Label(new UnityEngine.Rect(__0.x,__1+4,__0.width,28),
-                "Rim Rogue reward  ·  "+run.RewardFor(___selected).Label,RogueUI.Gold);
+                "Rim Rogue reward  ·  "+run.MajorLabel(run.RewardFor(___selected)),RogueUI.Gold);
             __1+=34;
         }
         static void Added(RecordDef __0, float __1, Pawn ___pawn)

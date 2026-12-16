@@ -15,7 +15,7 @@ namespace RimRogue
         internal IEnumerable<Trial> TrialOffers => trials.offers.Select(Trial.Get).Where(t=>t!=null);
         internal int TrialStreak => trials.streak;
         internal int StreakBonus => trials.streak>=10 ? 25 : Math.Min(4,trials.streak)*5;
-        internal int TrialReward(Trial t) => ActiveTrial==t ? trials.earned : Trial.Reward(t.rp,100+StreakBonus);
+        internal int TrialReward(Trial t) => PreviewRP(ActiveTrial==t ? trials.earned : Trial.Reward(t.rp,100+StreakBonus));
         internal int TrialTarget(Trial t) => t.Target(trials.scale);
         internal int TrialDays => Math.Max(0,(int)Math.Ceiling(((trials.next==0 ? started+15*Day : trials.next)-Now)/(double)Day));
         internal int TrialTime => ActiveTrial==null ? 0 : Math.Max(0,trials.start+ActiveTrial.days*Day-Now);
@@ -157,12 +157,12 @@ namespace RimRogue
             trials.cooldowns[t.id]=Now+30*Day;
             // Only RP that fits the current wallet generates MP. This also prevents
             // the bonus itself from raising the cap used to calculate the reward.
-            int received=Math.Min(last.earned,Math.Max(0,MP-RP));
+            // Prestige already scales the credited RP. Applying it again to the
+            // derived MP would exceed the trial's 10% conversion.
+            int received=CreditRP(t.title,last.earned);
             int bonus=Trial.Reward(received,10);
-            Award(t.title,received);
             wallet.mp+=bonus;earnedMP+=bonus;
-            Messages.Message("Trial complete  ·  +"+bonus+" MP  ·  Streak "+trials.streak+
-                (received<last.earned ? "  ·  RP capacity reached" : ""),MessageTypeDefOf.PositiveEvent,false);
+            Messages.Message("Trial complete  ·  +"+bonus+" MP  ·  Streak "+trials.streak,MessageTypeDefOf.PositiveEvent,false);
         }
 
         private void TickTrials()

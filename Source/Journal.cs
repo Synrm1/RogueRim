@@ -82,14 +82,16 @@ namespace RimRogue
             var contracts=Contract.All.Where(c=>ModsConfig.AnomalyActive && owner.Signed(c)).ToList();
             var full=new Rect(0,0,area.width-18,Math.Max(area.height,stories.Count*82+42+contracts.Count*40));
             Widgets.BeginScrollView(area,ref storyScroll,full);
-            RogueUI.Label(new Rect(0,0,full.width,36),"Each ending grants a trait slot on your first win. Repeat wins still pay MP and advance milestones.",RogueUI.Muted);
+            RogueUI.Label(new Rect(0,0,full.width,36),"Prestige "+owner.PrestigeCount+"   ·   "+owner.PrestigeBonus+" RP and MP   ·   "+owner.CycleProgress+
+                (owner.CycleComplete?"   ·   Ready between lives in Legacy":"   ·   Complete each ending this cycle"),RogueUI.Gold);
             float y=40;
             foreach(var story in stories)
             {
                 var row=new Rect(0,y,full.width,78);
                 Widgets.DrawBoxSolid(row,RogueUI.Panel);
-                RogueUI.Label(new Rect(12,y+4,row.width-164,24),story.name+(owner.HasEnding(story) ? "  ·  Trait slot earned" : "  ·  +1 trait slot on first win"),RogueUI.Cyan);
-                RogueUI.Label(new Rect(row.xMax-144,y+4,130,24),"+"+story.reward.ToString("N0")+" MP",RogueUI.Gold,GameFont.Small,TextAnchor.MiddleRight);
+                RogueUI.Label(new Rect(12,y+4,row.width-164,24),story.name+(owner.WonThisCycle(story) ? "  ·  Complete" : "  ·  Needed")+
+                    (owner.HasEnding(story) ? "  ·  Trait slot earned" : "  ·  +1 trait slot on first win"),RogueUI.Cyan);
+                RogueUI.Label(new Rect(row.xMax-144,y+4,130,24),"+"+owner.PreviewMP(story.reward).ToString("N0")+" MP",RogueUI.Gold,GameFont.Small,TextAnchor.MiddleRight);
                 RogueUI.Label(new Rect(12,y+27,row.width-24,23),story.objective,Color.white);
                 string unlock=story.Unlock(owner);
                 string fate=story.endsLife ? "Begins a new life" : "Current life continues";
@@ -132,8 +134,8 @@ namespace RimRogue
                     RogueUI.Label(new Rect(10,row.y,row.width-305,36),(q.name ?? "Quest").Truncate(row.width-305),Color.white);
                     RogueUI.Label(new Rect(row.xMax-290,row.y,80,36),q.EverAccepted?"Active":"Offered",RogueUI.Muted);
                     var reward=owner.RewardFor(q);
-                    RogueUI.Label(new Rect(row.xMax-210,row.y,200,36),reward.Label,RogueUI.Gold,GameFont.Small,TextAnchor.MiddleRight);
-                    TooltipHandler.TipRegion(row,reward.Hint);
+                    RogueUI.Label(new Rect(row.xMax-210,row.y,200,36),owner.MajorLabel(reward),RogueUI.Gold,GameFont.Small,TextAnchor.MiddleRight);
+                    TooltipHandler.TipRegion(row,owner.MajorHint(reward));
                 }
                 Widgets.EndScrollView();
                 return;
@@ -166,7 +168,7 @@ namespace RimRogue
                 RogueUI.Label(new Rect(10,row.y,w-236,23),g.title,Color.white);
                 RogueUI.Label(new Rect(10,row.y+22,w-236,22),g.task,RogueUI.Muted,GameFont.Tiny);
                 RogueUI.Label(new Rect(w-220,row.y,129,46),progress,rest<0?RogueUI.Cyan:RogueUI.Muted);
-                RogueUI.Label(new Rect(w-90,row.y,90,46),"+"+g.reward+" RP",RogueUI.Gold);
+                RogueUI.Label(new Rect(w-90,row.y,90,46),"+"+owner.PreviewRP(g.reward)+" RP",RogueUI.Gold);
                 TooltipHandler.TipRegion(row,g.days<0?"Once this life":g.days>0?g.days+" day cooldown":g.key=="ally"?"Once per faction":"Repeats each year");
             }
             Widgets.EndScrollView();

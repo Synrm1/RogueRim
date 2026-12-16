@@ -113,7 +113,6 @@ namespace RimRogue
         private int DurationRP => (int)Math.Round(Days * 2,MidpointRounding.AwayFromZero);
         internal int RP => ThreatRP + (ValueRP > 0 ? ValueRP : DurationRP);
         internal int MP => (int)Math.Round(RP / 10.0,MidpointRounding.AwayFromZero);
-        internal string Label => "+" + RP + " RP  ·  +" + MP + " MP";
         internal string Hint
         {
             get
@@ -128,7 +127,7 @@ namespace RimRogue
                     text += "You can choose any reward.\n";
                 }
                 else text += Days.ToString("0.##") + " quest days at 2 RP per day  ·  +" + DurationRP + " RP\n";
-                return text + "Bonus MP is 10% of total RP, rounded to the nearest whole MP. Your RP limit still applies.";
+                return text + "Base MP is 10% of base RP, rounded to the nearest whole MP. Your RP limit still applies.";
             }
         }
     }
