@@ -92,13 +92,11 @@ namespace RimRogue
     public sealed partial class Wallet
     {
         internal Dictionary<string,string> modVictories=new Dictionary<string,string>();
-        internal int deserterWins;
-        internal int ImperialLevels => royalAscents-deserterWins;
+        internal int bonusPsylinkLevels;
+        internal int ImperialLevels => royalAscents+bonusPsylinkLevels;
         private void SaveEndings()
         {
-            Scribe_Values.Look(ref deserterWins,"deserterWins");
-            Scribe_Collections.Look(ref expandedCasts,"expandedPsycasts",LookMode.Value);
-            if(Scribe.mode==LoadSaveMode.PostLoadInit) expandedCasts??=new List<string>();
+            Scribe_Values.Look(ref bonusPsylinkLevels,"bonusPsylinkLevels");
             Scribe_Collections.Look(ref modVictories,"modVictories",LookMode.Value,LookMode.Value);
             if(Scribe.mode==LoadSaveMode.PostLoadInit) modVictories??=new Dictionary<string,string>();
         }

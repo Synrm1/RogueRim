@@ -20,14 +20,16 @@ namespace RimRogue
 
         private string GrantRoyalAscent(bool empire,bool deserters)
         {
+            var (_,casts)=BranchReward(empire);
             wallet.royalAscents++;
-            if(deserters) wallet.deserterWins++;
-            if(Expanded && !empire && !deserters) return "";
+            if(empire) wallet.bonusPsylinkLevels+=EmpireLevels-1;
+            if(Expanded) return "";
+            // Unmodified Royal Ascent still grants one power alongside its level.
+            if(!empire && !deserters) casts=1;
             var rewards=new System.Collections.Generic.List<string>();
-            int level=Math.Max(1,LinkLevel);
-            for(int i=0;i<(empire ? 3 : 1);i++)
+            for(int i=0;i<casts;i++)
             {
-                Def reward=Expanded ? RollExpandedCast(level) : RollCast(level);
+                var reward=RollCast(LinkLevel);
                 if(reward==null) break;
                 rewards.Add(reward.LabelCap);
             }
@@ -43,18 +45,6 @@ namespace RimRogue
             var reward=(tier!=null && tier.Count>0 ? tier : candidates).RandomElement();
             wallet.permanentCasts.Add(reward);
             return reward;
-        }
-
-        // A Deserters-first win banks a level-one power until any psylink becomes available.
-        private int lastLink=-1;
-        private void RestoreCasts(Pawn pawn)
-        {
-            lastLink=pawn.GetPsylinkLevel();
-            if(lastLink<=0) return;
-            if(Expanded) { RestoreExpandedCasts(pawn); return; }
-            foreach(var a in wallet.permanentCasts)
-                if(a.IsPsycast && a.level<=lastLink && pawn.abilities.GetAbility(a)==null)
-                    pawn.abilities.GainAbility(a);
         }
 
         private void RestoreLegacy(Pawn pawn)
@@ -82,8 +72,10 @@ namespace RimRogue
                     // Discard the temporary random powers from vanilla level changes.
                     foreach(var a in pawn.abilities.abilities.Select(a=>a.def).Where(d=>d.IsPsycast && !prior.Contains(d)).ToList())
                         pawn.abilities.RemoveAbility(a);
+                    foreach(var a in wallet.permanentCasts)
+                        if(a.IsPsycast && a.level<=pawn.GetPsylinkLevel() && pawn.abilities.GetAbility(a)==null)
+                            pawn.abilities.GainAbility(a);
                 }
-                RestoreCasts(pawn);
             }
             if (VoidShop && ModsConfig.AnomalyActive && wallet.contracts.Count>0)
             {

@@ -28,7 +28,6 @@ namespace RimRogue
             if (before>=LevelLimit) return false;
             hero.ChangePsylinkLevel(1,false);
             if(hero.GetPsylinkLevel()<=before) return false;
-            RestoreCasts(hero);
             wallet.rp-=500; return true;
         }
         internal float NeuralHeat => hero?.psychicEntropy?.EntropyValue ?? 0f;
@@ -103,11 +102,11 @@ namespace RimRogue
                 if(royal)
                 {
                     RogueUI.Label(new Rect(12,y+27,row.width-218,23),empire ?
-                        "Empire  ·  Royal Parade  ·  +1 permanent psylink and 3 permanent psycasts" : story.Unlock(owner),Color.white);
+                        "Empire  ·  Royal Parade  ·  "+owner.BranchPreview(true) : story.Unlock(owner),Color.white);
                     Price(y+27,story.reward);
                     if(deserters)
                     {
-                        RogueUI.Label(new Rect(12,y+50,row.width-218,23),"Deserters  ·  Destroy the flagship  ·  1 permanent psycast, no psylink",Color.white);
+                        RogueUI.Label(new Rect(12,y+50,row.width-218,23),"Deserters  ·  Destroy the flagship  ·  "+owner.BranchPreview(false),Color.white);
                         Price(y+50,ModEndings.DeserterReward);
                     }
                     RogueUI.Label(new Rect(12,y+50+extra,row.width-24,23),deserters ?

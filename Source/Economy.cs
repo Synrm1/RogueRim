@@ -119,7 +119,6 @@ namespace RimRogue
                 if (tick-started==Contract.Days*GenDate.TicksPerDay) CheckContracts();
                 return;
             }
-            if(RoyalShop && ModsConfig.RoyaltyActive && lastLink!=hero.GetPsylinkLevel()) RestoreCasts(hero);
             if(raidPawns.Count>0) PruneRaidPawns();
             TrackColony();
             TickTrials();

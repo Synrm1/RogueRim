@@ -107,11 +107,11 @@ The **Legacy** tab appears between lives after your first unlock. Each milestone
 
 | Ending | Permanent MP | Permanent powers |
 | --- | ---: | --- |
-| Vanilla Factions Expanded – Empire (Royal Parade) | 1,000 | +1 psylink level and 3 random psycasts |
-| Vanilla Factions Expanded – Deserters (destroy the flagship) | 3,000 | 1 random psycast, no psylink increase |
+| Vanilla Factions Expanded – Empire (Royal Parade) | 1,000 | +3 permanent psylink levels |
+| Vanilla Factions Expanded – Deserters (destroy the flagship) | 3,000 | +1 permanent psylink level |
 | Other detected mod victories | 1,000 | None |
 
-Either Expanded branch completes Royal Ascent for the current prestige cycle. They share one first-win trait slot. A Deserters victory before your first permanent psylink banks a level-one power. Gain a temporary or permanent psylink to use it. Powers are drawn without repeats while eligible powers remain. With Vanilla Psycasts Expanded the two branches draw from its own powers.
+Either Expanded branch completes Royal Ascent for the current prestige cycle. They share one first-win trait slot. Each level above the vanilla cap of 6 becomes one random permanent psycast without repeats while powers remain. At level 5, Empire gives one level and two permanent psycasts. With Vanilla Psycasts Expanded, both branches grant levels only, including beyond level 6.
 
 Other mod endings are optional for prestige and grant no trait slots. Rim Rogue discovers standard endgame quest nodes and generated endgame parts. Mods that directly start a custom victory countdown or show winning credits can appear on first victory. Mods with entirely private victory screens need individual support. Ordinary quest completions and opening the credits from a menu do not qualify.
 
