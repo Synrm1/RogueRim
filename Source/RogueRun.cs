@@ -56,8 +56,8 @@ namespace RimRogue
         {
             if(!CanForceReincarnate)return;
             outcome="Forced reincarnation";
+            // Leave the next life pending so GameComponentUpdate opens the normal between-lives menu.
             RecordDeath(hero);
-            BeginNextLife();
         }
 
         public void RecordDeath(Pawn dead)

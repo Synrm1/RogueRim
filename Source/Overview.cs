@@ -97,7 +97,7 @@ namespace RimRogue
             Widgets.EndScrollView();
 
             var action=new Rect(r.xMax-192,r.yMax-38,192,38);
-            RogueUI.Label(new Rect(12,action.y,r.width-216,38),"Skip the between-lives menu and start a new life.",RogueUI.Muted);
+            RogueUI.Label(new Rect(12,action.y,r.width-216,38),"End this life and choose your next traits and passions.",RogueUI.Muted);
             if(RogueUI.Button(action,"Force reincarnate",owner.CanForceReincarnate))
                 ConfirmReincarnation();
         }
@@ -106,8 +106,8 @@ namespace RimRogue
         {
             var run=owner;
             if(run==null || !run.CanForceReincarnate)return;
-            string prompt="End life "+run.Life+" and immediately begin life "+(run.Life+1)+"?\n\n"+
-                "You will skip the between-lives menu and start alone at a random location. "+
+            string prompt="End life "+run.Life+" and open the between-lives menu?\n\n"+
+                "You can change traits, passions and other choices before you begin life "+(run.Life+1)+".\n\n"+
                 "Your usual progression carries over. Your colony and items outside the vault stay behind."+
                 (run.ActiveTrial==null ? "" : "\n\nYour active trial will fail without a reward.");
             var dialog=Dialog_MessageBox.CreateConfirmation(prompt,()=>{
