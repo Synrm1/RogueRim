@@ -124,6 +124,7 @@ namespace RimRogue
         private void SaveProgress()
         {
             SaveLegacy();
+            SaveEndings();
             Scribe_Values.Look(ref firstAge, "firstAge", -1L);
             Scribe_Values.Look(ref firstChrono, "firstChrono");
             Scribe_Values.Look(ref firstStage, "firstStage");
@@ -326,10 +327,13 @@ namespace RimRogue
             switch (q.root?.defName)
             {
                 case "EndGame_VoidAwakening": Story("Void awakening"); return;
-                case "EndGame_RoyalAscent": Story("Royal ascent"); return;
+                case "EndGame_RoyalAscent":
+                case ModEndings.Empire:
+                case ModEndings.Deserters: ModEndings.Signal(this,q.root); return;
                 case "EndGame_ArchonexusVictory_ThirdCycle": Story("Archonexus"); return;
                 case "Gravcore_Mechhive": Story("Mechhive"); return;
             }
+            if (ModEndings.IsFinale(q)) return; // The actual endgame signal decides victory.
             if (Major(q))
             {
                 var reward = RewardFor(q);
@@ -341,6 +345,8 @@ namespace RimRogue
         internal void Story(string ending)
         {
             if (wallet == null || memory != null) return;
+            bool empire=ending==ModEndings.Empire, deserters=ending==ModEndings.Deserters;
+            if(empire || deserters) ending="Royal ascent";
             var story=StoryGoal.All.FirstOrDefault(s=>s.name==ending);
             if(story==null || !story.Enabled) return;
             bool first=!HasEnding(story);
@@ -348,22 +354,22 @@ namespace RimRogue
             if(ending=="Void awakening") wallet.awakenings++;
             if(ending=="Archonexus") wallet.archonexusWins++;
             if(ending=="Mechhive") wallet.mechhiveWins++;
-            AbilityDef reward = ending=="Royal ascent" ? GrantRoyalAscent() : null;
+            string casts=ending=="Royal ascent" ? GrantRoyalAscent(empire,deserters) : "";
             if(ending=="Ship launch") wallet.shipLaunches++;
             if(ending=="Archonexus" || (ending=="Ship launch" && !ModsConfig.IdeologyActive)) wallet.archo=true;
-            int amount=EarnMP(story.reward);
+            int amount=EarnMP(deserters ? ModEndings.DeserterReward : story.reward);
             string milestone=ending=="Ship launch" ? "  ·  Vault slots "+VaultSlots+(first?"  ·  Biome choice unlocked":"") :
                 ending=="Mechhive" && ModsConfig.BiotechActive ? "  ·  +1 bandwidth (+"+BandwidthBonus+" total)" :
                 ending=="Void awakening" ? "  ·  +1 Shard ("+Shards+" available)" :
                 ending=="Archonexus" && ModsConfig.BiotechActive ? "  ·  +1 metabolic efficiency (+"+MetabolicBonus+" total)" :
                 ending=="Royal ascent" ? "  ·  Permanent psylink level "+LinkLevel : "";
-            if(reward!=null) milestone+="  ·  "+reward.LabelCap;
+            if(casts.Length>0) milestone+="  ·  "+casts;
+            if(empire) ending="Royal ascent (Empire)";
+            if(deserters) ending="Royal ascent (Deserters)";
             if(first) milestone+="  ·  +1 trait slot";
             Messages.Message(ending + " · +" + amount + " permanent MP"+milestone+".",MessageTypeDefOf.PositiveEvent,false);
             if (!story.endsLife) return;
-            outcome = ending;
-            shipEnding = true;
-            RecordDeath(hero);
+            EndStoryLife(ending);
         }
     }
 }

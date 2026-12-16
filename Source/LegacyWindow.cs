@@ -91,17 +91,18 @@ namespace RimRogue
             {
                 int level=run.LinkLevel;
                 string title=!Expanded && level>=run.LevelLimit ? "Permanent psylink  ·  Level "+level+" (max)" :
-                    "Permanent psylink  ·  Level "+level+"  ·  +1 per Royal Ascent";
+                    "Permanent psylink  ·  Level "+level+(ModEndings.HasEmpire ? "  ·  +1 per Empire win" : "  ·  +1 per Royal Ascent");
                 RogueUI.Label(new Rect(0,r.y,r.width,36),title,RogueUI.Gold);
-                string info=Expanded ? "Manage powers in Vanilla Psycasts Expanded." :
+                string info=ModEndings.HasDeserters && level==0 ? "Your permanent psycast becomes available when you gain a psylink." :
+                    ModEndings.HasEmpire ? "Empire grants 3 permanent psycasts."+(ModEndings.HasDeserters ? " Deserters grants 1 and leaves your psylink level unchanged." : "") :
+                    Expanded ? "Manage powers in Vanilla Psycasts Expanded." :
                     run.AllCastsEarned ? "All permanent psycasts earned. Royal Ascent still awards permanent MP." :
                     "Each Royal Ascent grants a random permanent psycast at the new level. After level 6, it draws from all levels without repeats.";
                 RogueUI.Label(new Rect(0,r.y+39,r.width,36),info,RogueUI.Muted);
-                if(Expanded) return;
-                var earned=run.wallet.permanentCasts;
+                var earned=Expanded ? run.ExpandedRewards.ToList() : run.wallet.permanentCasts.Cast<Def>().ToList();
                 Rows(Below(r,80),earned.Count,45,(i,row)=>{
                     var a=earned[i];
-                    RogueUI.Label(new Rect(10,row.y,row.width-155,row.height),"Level "+a.level+"  ·  "+a.LabelCap,Color.white);
+                    RogueUI.Label(new Rect(10,row.y,row.width-155,row.height),(a is AbilityDef cast ? "Level "+cast.level+"  ·  " : "")+a.LabelCap,Color.white);
                     RogueUI.Label(new Rect(row.xMax-137,row.y,125,row.height),"Permanent",RogueUI.Cyan,GameFont.Small,TextAnchor.MiddleRight);
                     if(!string.IsNullOrEmpty(a.description)) TooltipHandler.TipRegion(row,a.description);
                 });

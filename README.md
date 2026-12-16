@@ -15,7 +15,7 @@ Disclaimer: Yes this is AI coded by Astra 6.2 and 6.3
 
 You begin at **0 RP / 500 MP**. RP pays for purchases during play. Your available MP caps your RP. **Permanent MP** carries across lives and counts toward prestige. **Temporary MP** from drawbacks lasts only while the trait is selected and contributes nothing to prestige. Reserving MP below your current balance discards excess RP. Refunds restore capacity. They cannot restore discarded RP.
 
-The first life opens with a guide to survival, rebirth and point limits. At the start and between lives, choose passions, traits and permanent genes. A minor passion reserves 100 MP and a major passion reserves 500 MP total. Trait prices use rarity, degree and strength. Drawbacks grant temporary MP that must be available to give back when refunded. The initial trait limit follows the game's generation range. The first victory in each distinct story ending adds one permanent trait slot. With all expansions enabled, you can earn five extra slots. Repeat victories keep paying MP and advancing their own rewards. Trait slots cannot be purchased. Mods that replace trait generation independently may use different limits.
+The first life opens with a guide to survival, rebirth and point limits. At the start and between lives, choose passions, traits and permanent genes. A minor passion reserves 100 MP and a major passion reserves 500 MP total. Trait prices use rarity, degree and strength. Drawbacks grant temporary MP that must be available to give back when refunded. The initial trait limit follows the game's generation range. The first victory in each required story ending adds one permanent trait slot. With all expansions enabled, you can earn five extra slots. Repeat victories keep paying permanent MP and advancing their own rewards. Trait slots cannot be purchased. Mods that replace trait generation independently may use different limits.
 
 With Biotech, endogenes cost **200 MP per complexity plus 500 MP per archite**. Xenogenes start at **200 RP per complexity** with a 100 RP minimum. Each purchase multiplies the complexity price by 1.2 for this life. Round up, then add **250 RP per archite**. Archogenes unlock through Archonexus, or through the ship ending when Ideology is disabled.
 
@@ -96,19 +96,33 @@ These optional offers appear in the same rotation once you have companions. Gues
 The **Legacy** tab appears between lives after your first unlock. Each milestone persists through rebirth. You can see unlocked benefits and active contract timers under **Quests → Story quests**.
 
 - **Ship Launch — Interstellar Inheritance.** Your first Ship Launch unlocks the **Biome** tab between lives. Each Ship Launch also adds one Sub Space Vault slot, starting with the first launch. Use **Rim Rogue → Vault** while alive to move a stack, worn apparel or equipped gear into storage for free. Withdrawals go to the protagonist's inventory. Only stored items cross worlds. You can review stored items between lives. Slots only come from ship launches.
-- **Royal Ascent — Imperial Legacy.** Each Royal Ascent earns one permanent psylink level up to the game's limit and one random permanent psycast at that new level. After the sixth ascent, every completion draws from all remaining vanilla psycasts across levels 1–6 without repeats. Once you have them all, each completion still pays 1,000 MP. Permanent levels and powers cannot be purchased or refunded. Honor and titles reset. Vanilla Psycasts Expanded manages its own powers and level limit, including progression beyond level 6.
+- **Royal Ascent — Imperial Legacy.** Each base-game Royal Ascent earns one permanent psylink level up to the game's limit and one random permanent psycast at that new level. After the sixth ascent, every completion draws from all remaining vanilla psycasts across levels 1–6 without repeats. Once you have them all, each completion still pays 1,000 permanent MP. Permanent levels and powers cannot be purchased or refunded. Honor and titles reset. Vanilla Psycasts Expanded manages its own powers and level limit, including progression beyond level 6.
 - **Mechhive — Machine Sovereignty.** In Odyssey, destroying or scavenging the orbital Mechhive’s Cerebrex core counts as the same ending. With Biotech, each victory permanently adds 1 bandwidth to the protagonist. After your first victory, open **Legacy → Mechanitor** between lives to enable **Start each life with a mechlink**. The toggle starts off and remembers your choice. If you acquire a mechlink during a life, the bonus applies then too. Odyssey players without Biotech still earn the MP and first-win trait slot.
 - **Archonexus — Transcendence.** With Biotech, each completion adds **+1 permanent metabolic efficiency** to the protagonist. The first completion also unlocks archogenes. Implants and artificial parts last only for the current life.
 - **Void Awakening — Beyond Humanity.** Each completion grants **1 Shard**. Unspent Shards carry over between lives. Sign Corruption Contracts between lives. Survive 60 days in a single life to lift their colony-wide penalties and earn permanent MP. You can sign them again between lives.
 
+### Modded endings
+
+**Quests → Story quests** lists detected endings. All payouts below are permanent MP before your prestige bonus and repeat on each victory.
+
+| Ending | Permanent MP | Permanent powers |
+| --- | ---: | --- |
+| Vanilla Factions Expanded – Empire (Royal Parade) | 1,000 | +1 psylink level and 3 random psycasts |
+| Vanilla Factions Expanded – Deserters (destroy the flagship) | 3,000 | 1 random psycast, no psylink increase |
+| Other detected mod victories | 1,000 | None |
+
+Either Expanded branch completes Royal Ascent for the current prestige cycle. They share one first-win trait slot. A Deserters victory before your first permanent psylink banks a level-one power. Gain a temporary or permanent psylink to use it. Powers are drawn without repeats while eligible powers remain. With Vanilla Psycasts Expanded the two branches draw from its own powers.
+
+Other mod endings are optional for prestige and grant no trait slots. Rim Rogue discovers standard endgame quest nodes and generated endgame parts. Mods that directly start a custom victory countdown or show winning credits can appear on first victory. Mods with entirely private victory screens need individual support. Ordinary quest completions and opening the credits from a menu do not qualify.
+
 ### Prestige
 
-Complete each story ending available with your enabled expansions once. **Quests → Story quests** shows which endings still count toward this cycle. Between lives, open **Legacy → Prestige** to review the exact exchange and confirm. You can wait and earn more MP before prestiging.
+Complete each required story ending available with your enabled expansions once. **Quests → Story quests** shows which endings still count toward this cycle. Between lives, open **Legacy → Prestige** to review the exact exchange and confirm. You can wait and earn more MP before prestiging.
 
 - Prestige refunds every MP purchase, including passions, traits and purchased endogenes. Prestige removes drawback traits and their temporary MP, and cancels unfinished contracts. Completed contracts contribute their permanent MP to the sacrifice. Scenario and biome choices reset. This gives you the full underlying MP balance.
 - Keep **500 MP** and **up to 500 RP**. All remaining MP is sacrificed. Every full 100 MP sacrificed adds **0.1%** permanently to RP and MP earnings. The part below 100 is discarded each time. Excess RP is lost and contributes nothing.
 - For example, 8,259 MP after refunds leaves 7,759 MP to sacrifice, adding **7.7%**. A later 1,199 MP sacrifice adds 1.1%, bringing the total to **8.8%**.
-- Milestones, extra trait slots, vault contents, Shards and Shard purchases persist. You keep the protagonist's own progress. Every enabled ending must be completed again after prestige. Extra completions from previous cycles do not count.
+- Milestones, extra trait slots, vault contents, Shards and Shard purchases persist. You keep the protagonist's own progress. Every required ending must be completed again after prestige. Extra completions from previous cycles do not count.
 - Fractional earnings accumulate separately for RP and MP. Major quest bonuses apply to both base rewards. Rogue Trial MP stays at 10% of the boosted RP actually received, rounded to the nearest whole point. Refunds and temporary MP adjustments earn no bonus.
 
 ### Miracle Points

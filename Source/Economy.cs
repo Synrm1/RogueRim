@@ -34,6 +34,7 @@ namespace RimRogue
         private Wallet wallet;
         private int yearStart, killsAtStart, carriedKills, killReady, launchesSeen;
         private bool shipEnding;
+        internal bool EndingLife => shipEnding;
         private HashSet<int> settled = new HashSet<int>();
         private List<Thing> parcels = new List<Thing>();
         private bool openingPending;
@@ -118,6 +119,7 @@ namespace RimRogue
                 if (tick-started==Contract.Days*GenDate.TicksPerDay) CheckContracts();
                 return;
             }
+            if(RoyalShop && ModsConfig.RoyaltyActive && lastLink!=hero.GetPsylinkLevel()) RestoreCasts(hero);
             if(raidPawns.Count>0) PruneRaidPawns();
             TrackColony();
             TickTrials();

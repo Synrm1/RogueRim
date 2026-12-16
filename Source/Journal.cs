@@ -28,6 +28,7 @@ namespace RimRogue
             if (before>=LevelLimit) return false;
             hero.ChangePsylinkLevel(1,false);
             if(hero.GetPsylinkLevel()<=before) return false;
+            RestoreCasts(hero);
             wallet.rp-=500; return true;
         }
         internal float NeuralHeat => hero?.psychicEntropy?.EntropyValue ?? 0f;
@@ -62,6 +63,8 @@ namespace RimRogue
                 case "+1,000 MP": wallet.mp+=1000; break;
                 case "Reset cooldowns": ready.Clear(); killReady=0; carriedKills=0; killsAtStart=PawnKills; break;
                 case "End life": outcome="Dev mode"; RecordDeath(hero); break;
+                case "Empire": Story(ModEndings.Empire); break;
+                case "Deserters": Story(ModEndings.Deserters); break;
                 default: Story(name); break;
             }
         }
@@ -80,23 +83,54 @@ namespace RimRogue
         {
             var stories=StoryGoal.All.Where(s=>s.Enabled).ToList();
             var contracts=Contract.All.Where(c=>ModsConfig.AnomalyActive && owner.Signed(c)).ToList();
-            var full=new Rect(0,0,area.width-18,Math.Max(area.height,stories.Count*82+42+contracts.Count*40));
+            var optional=owner.OptionalEndings.ToList();
+            bool empire=ModEndings.HasEmpire, deserters=ModEndings.HasDeserters;
+            int extra=deserters ? 24 : 0;
+            var full=new Rect(0,0,area.width-18,Math.Max(area.height,stories.Count*82+42+extra+contracts.Count*40+optional.Count*60));
             Widgets.BeginScrollView(area,ref storyScroll,full);
             RogueUI.Label(new Rect(0,0,full.width,36),"Prestige "+owner.PrestigeCount+"   ·   "+owner.PrestigeBonus+" RP and MP   ·   "+owner.CycleProgress+
-                (owner.CycleComplete?"   ·   Ready between lives in Legacy":"   ·   Complete each ending this cycle"),RogueUI.Gold);
+                (owner.CycleComplete?"   ·   Ready between lives in Legacy":"   ·   Complete each required ending"),RogueUI.Gold);
+            void Price(float top,int amount) => RogueUI.Label(new Rect(full.width-200,top,186,24),
+                "+"+owner.PreviewMP(amount).ToString("N0")+" permanent MP",RogueUI.Gold,GameFont.Small,TextAnchor.MiddleRight);
             float y=40;
             foreach(var story in stories)
             {
-                var row=new Rect(0,y,full.width,78);
+                bool royal=story.name=="Royal ascent" && (empire || deserters);
+                var row=new Rect(0,y,full.width,78+(royal ? extra : 0));
                 Widgets.DrawBoxSolid(row,RogueUI.Panel);
                 RogueUI.Label(new Rect(12,y+4,row.width-218,24),story.name+(owner.WonThisCycle(story) ? "  ·  Complete" : "  ·  Needed")+
                     (owner.HasEnding(story) ? "  ·  Trait slot earned" : "  ·  +1 trait slot on first win"),RogueUI.Cyan);
-                RogueUI.Label(new Rect(row.xMax-200,y+4,186,24),"+"+owner.PreviewMP(story.reward).ToString("N0")+" permanent MP",RogueUI.Gold,GameFont.Small,TextAnchor.MiddleRight);
+                if(royal)
+                {
+                    RogueUI.Label(new Rect(12,y+27,row.width-218,23),empire ?
+                        "Empire  ·  Royal Parade  ·  +1 permanent psylink and 3 permanent psycasts" : story.Unlock(owner),Color.white);
+                    Price(y+27,story.reward);
+                    if(deserters)
+                    {
+                        RogueUI.Label(new Rect(12,y+50,row.width-218,23),"Deserters  ·  Destroy the flagship  ·  1 permanent psycast, no psylink",Color.white);
+                        Price(y+50,ModEndings.DeserterReward);
+                    }
+                    RogueUI.Label(new Rect(12,y+50+extra,row.width-24,23),deserters ?
+                        "Either branch begins a new life and counts for prestige. Both share one trait slot." :
+                        "Begins a new life  ·  Permanent psylink level "+owner.LinkLevel,RogueUI.Muted);
+                    y+=82+extra;
+                    continue;
+                }
+                Price(y+4,story.reward);
                 RogueUI.Label(new Rect(12,y+27,row.width-24,23),story.objective,Color.white);
                 string unlock=story.Unlock(owner);
                 string fate=story.endsLife ? "Begins a new life" : "Current life continues";
                 RogueUI.Label(new Rect(12,y+50,row.width-24,23),fate+(unlock==""?"":"  ·  "+unlock),RogueUI.Muted);
                 y+=82;
+            }
+            foreach(var entry in optional)
+            {
+                Widgets.DrawBoxSolid(new Rect(0,y,full.width,56),RogueUI.Panel);
+                RogueUI.Label(new Rect(12,y+4,full.width-218,24),entry.Value.Truncate(full.width-230),RogueUI.Cyan);
+                Price(y+4,ModEndings.Reward);
+                RogueUI.Label(new Rect(12,y+27,full.width-24,23),"Optional  ·  No trait slot  ·  Begins a new life"+
+                    (owner.WonOptional(entry.Key) ? "  ·  Completed" : ""),RogueUI.Muted);
+                y+=60;
             }
             foreach(var c in contracts)
             {
@@ -239,10 +273,12 @@ namespace RimRogue
         private void Dev(Rect r)
         {
             if(!Prefs.DevMode)return;
-            RogueUI.Label(new Rect(0,0,r.width,42),"Test actions change this save. Story endings award MP and can end this life.",RogueUI.Gold);
+            RogueUI.Label(new Rect(0,0,r.width,42),"Test actions change this save. Story endings award permanent MP and can end this life.",RogueUI.Gold);
             int i=0;
             var actions=new[]{"Fill RP","+1,000 MP","Reset cooldowns"}
-                .Concat(StoryGoal.All.Where(s=>s.Enabled).Select(s=>s.name)).Append("End life");
+                .Concat(StoryGoal.All.Where(s=>s.Enabled).Select(s=>s.name=="Royal ascent" && ModEndings.HasEmpire ? "Empire" : s.name));
+            if(ModEndings.HasDeserters) actions=actions.Append("Deserters");
+            actions=actions.Append("End life");
             foreach(var name in actions)
             {
                 var rect=new Rect(i%2*r.width/2,54+(i/2)*52,r.width/2-6,44);

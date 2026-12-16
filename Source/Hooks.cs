@@ -53,7 +53,10 @@ namespace RimRogue
             Watch(typeof(QuestPart_Choice),"Choose",null,nameof(Choosing));
             Watch(typeof(Quest),"End",nameof(Finished),nameof(Finishing));
             Watch(typeof(ArchonexusCountdown),"EndGame",nameof(Archonexus));
-            Watch(typeof(QuestPart_EndGame),"Notify_QuestSignalReceived",nameof(Royal));
+            Watch(typeof(QuestPart_EndGame),"Notify_QuestSignalReceived",nameof(Finale),nameof(BeforeFinale));
+            Watch(typeof(Screen_Credits),"PreOpen",nameof(Credits));
+            h.Patch(AccessTools.Method(typeof(ShipCountdown),"InitiateCountdown",new[]{typeof(string)}),
+                postfix:new HarmonyMethod(typeof(ModEndings),nameof(ModEndings.DirectVictory)));
             if (ModsConfig.BiotechActive)
             {
                 Watch(typeof(StatPart_MetabolismTotal),"CurveXGetter",nameof(MetabolicStat));
@@ -226,10 +229,17 @@ namespace RimRogue
             if (__instance.Historical) run.ForgetOffer(__instance.id);
         }
         static void Archonexus() => RogueRun.Live?.Story("Archonexus");
-        static void Royal(QuestPart_EndGame __instance, Signal __0)
+        static void BeforeFinale(QuestPart_EndGame __instance, Signal __0,out bool __state)
+            => __state=__instance.inSignal==__0.tag && !ShipCountdown.CountingDown;
+        static void Finale(QuestPart_EndGame __instance,bool __state)
         {
-            if (__instance.inSignal == __0.tag && __instance.quest?.root?.defName == "EndGame_RoyalAscent")
-                RogueRun.Live?.Story("Royal ascent");
+            if(__state && ShipCountdown.CountingDown) ModEndings.Signal(RogueRun.Live,__instance.quest?.root);
+        }
+        static void Credits(Screen_Credits __instance)
+        {
+            if(!__instance.wonGame) return;
+            ModEndings.DirectVictory();
+            if(Current.Game?.GetComponent<RogueRun>()?.EndingLife==true) __instance.exitToMainMenu=false;
         }
     }
 }

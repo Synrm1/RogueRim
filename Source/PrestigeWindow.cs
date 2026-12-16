@@ -24,7 +24,7 @@ namespace RimRogue
                     RogueUI.Label(new Rect(9,y,row.width-100,36),goal.name,Color.white);
                     RogueUI.Label(new Rect(row.xMax-96,y,86,36),won?"Complete":"Needed",
                         won?RogueUI.Cyan:RogueUI.Muted,GameFont.Small,TextAnchor.MiddleRight);
-                    TooltipHandler.TipRegion(row,goal.objective);
+                    TooltipHandler.TipRegion(row,goal.name=="Royal ascent" && ModEndings.HasDeserters ? "Either Empire or Deserters completes Royal Ascent." : goal.objective);
                     y+=40;
                 }
 
@@ -39,7 +39,7 @@ namespace RimRogue
                 TooltipHandler.TipRegion(grant,"Earn 1 Miracle Point per prestige and 1 more for every full 10,000 Max Points sacrificed this time.");
                 RogueUI.Label(Line(144,48),"Every full 100 Max Points adds 0.1% permanently. You keep "+Math.Min(run.RP,500)+" RP. Discarded RP gives no bonus.",RogueUI.Muted);
                 RogueUI.Label(Line(194,54),"MP purchases and contracts reset. Story rewards, vault contents, Shard purchases and the protagonist’s own progress stay with you.",RogueUI.Muted);
-                RogueUI.Label(new Rect(0,253,view.width-230,50),"Complete each enabled ending again after every prestige.",RogueUI.Muted);
+                RogueUI.Label(new Rect(0,253,view.width-230,50),"Complete each required ending again after every prestige.",RogueUI.Muted);
                 if(RogueUI.Button(new Rect(view.width-217,256,217,42),run.CanPrestige?"Prestige…":"Prestige locked",run.CanPrestige,run.CanPrestige))
                 {
                     string prompt="Prestige and sacrifice "+run.Sacrifice.ToString("N0")+" Max Points?\n\n"+
@@ -48,7 +48,7 @@ namespace RimRogue
                         "\nRemaining balance   "+Math.Min(500,run.RP)+" RP / 500 MP\n\n"+
                         "This refunds all MP upgrades, including drawback traits. Contracts, scenario and biome selections reset. "+
                         "You keep story milestones, vault contents and Shard purchases.\n\n"+
-                        "You must complete every enabled ending again to prestige. This cannot be undone.";
+                        "You must complete every required ending again to prestige. This cannot be undone.";
                     var dialog=Dialog_MessageBox.CreateConfirmation(prompt,()=>{
                         run.Prestige();
                         options=null;

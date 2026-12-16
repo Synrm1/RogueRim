@@ -152,7 +152,7 @@ namespace RimRogue
         };
         internal static bool PassiveQuest(Quest q) => PassiveRoots.Contains(q?.root?.defName);
         internal static bool Major(Quest q) => q != null && !q.hidden && !q.hiddenInUI &&
-            !PassiveQuest(q) && q.root?.defName!="Gravcore_Mechhive" &&
+            !PassiveQuest(q) && !ModEndings.IsFinale(q) && q.root?.defName!="Gravcore_Mechhive" &&
             q.root?.defName.StartsWith("EndGame_",StringComparison.Ordinal) != true;
 
         internal MajorReward RewardFor(Quest q)
