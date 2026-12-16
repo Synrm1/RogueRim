@@ -43,7 +43,7 @@ namespace RimRogue
         public bool Active => hero != null || memory != null;
         public int Life => life;
         public int RP => wallet?.rp ?? 0;
-        public int MP => wallet == null ? 0 : Math.Max(0, wallet.mp - wallet.deposit - wallet.biomeDeposit - wallet.upgrades.Values.Sum() - LegacyPassionCost * wallet.passions.Count - wallet.purchased.Values.Sum(PassionPrice));
+        public int MP => wallet == null ? 0 : Math.Max(0, wallet.mp - wallet.deposit - wallet.upgrades.Values.Sum() - LegacyPassionCost * wallet.passions.Count - wallet.purchased.Values.Sum(PassionPrice));
         public int Days => Math.Max(0, Find.TickManager.TicksGame - yearStart) / GenDate.TicksPerDay;
         public int Cooldown => Math.Max(0, killReady - Find.TickManager.TicksGame);
         public int Kills => Math.Max(0, PawnKills - killsAtStart);

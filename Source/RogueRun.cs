@@ -71,7 +71,7 @@ namespace RimRogue
 
         private void BeginNextLife()
         {
-            if (changingWorld) return;
+            if (changingWorld || !CanAffordBiome) return;
             changingWorld = true;
             // Store the completed life before dismantling its world. A loaded
             // checkpoint presents the same choice even if the corpse was destroyed.

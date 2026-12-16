@@ -74,29 +74,19 @@ Complete each story ending available with your enabled expansions once. **Quests
 
 ### Choosing a starting biome
 
-After launching a ship, choose **Biome** between lives. **Random location** is the free default each time. A biome choice filters the new world's valid surface settlements and picks a random site within that biome. If no valid tile exists, you get a random landing with no biome charge or bonus.
+After launching a ship, choose **Biome** between lives. **Random location** is free and is the default each time. The game picks a random valid settlement site within your chosen biome. If none exists, it selects a random location for free.
 
-Easier starts reserve MP during setup. As with scenarios, lowering the cap can discard excess RP after confirmation. Harsher starts increase your MP cap when you land. These changes stack with your scenario and expire at the end of that life. Any RP above the resulting cap is lost.
+Paid starts cost RP once, on landing. Changing your selection is free. If another purchase lowers your RP below the price, choose an affordable biome before starting. Biomes never award points or change your MP cap. Scenario reservations still use MP.
 
-| Biome | MP for one life |
+| Biome | Landing cost |
 | --- | ---: |
-| Temperate forest | −40 |
-| Grasslands | −30 |
-| Arid shrubland | −20 |
-| Boreal forest | −15 |
-| Tropical rainforest | −10 |
-| Random location | 0 |
-| Temperate swamp | +10 |
-| Desert | +15 |
-| Tropical swamp | +20 |
-| Cold bog | +25 |
-| Tundra, glowforest | +30 |
-| Scarlands | +35 |
-| Glacial plain | +40 |
-| Extreme desert | +45 |
-| Lava field | +50 |
-| Ice sheet | +60 |
-| Sea ice | +75 |
+| Temperate forest | 40 RP |
+| Grassland | 30 RP |
+| Arid shrubland | 20 RP |
+| Boreal forest | 15 RP |
+| Tropical rainforest | 10 RP |
+| All other listed biomes, including ice sheet and sea ice | Free |
+| Random location | Free |
 
 ### Anomaly shop
 

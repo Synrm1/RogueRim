@@ -103,7 +103,6 @@ namespace RimRogue
         internal int EndingSlots => StoryGoal.All.Count(s=>s.Wins(this)>0);
         internal string scenario;
         internal string biome;
-        internal int biomeDeposit;
         internal List<string> history = new List<string>();
         internal Dictionary<string,int> upgrades = new Dictionary<string,int>();
         private void SaveProgress()
@@ -124,7 +123,6 @@ namespace RimRogue
             Scribe_Values.Look(ref startWithMechlink, "startWithMechlink");
             Scribe_Values.Look(ref scenario, "scenarioChoice");
             Scribe_Values.Look(ref biome, "biomeChoice");
-            Scribe_Values.Look(ref biomeDeposit, "biomeDeposit");
             Scribe_Collections.Look(ref upgrades, "upgrades", LookMode.Value, LookMode.Value);
             Scribe_Collections.Look(ref history, "history", LookMode.Value);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
@@ -201,7 +199,6 @@ namespace RimRogue
             wallet.deposit = 0;
             wallet.scenario = null;
             wallet.biome = null;
-            wallet.biomeDeposit = 0;
             wallet.rp = Math.Min(wallet.rp,MP);
         }
 

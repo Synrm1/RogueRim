@@ -62,7 +62,7 @@ namespace RimRogue
             wallet.passions.Clear();
             wallet.upgrades.Clear();
             wallet.contracts.Clear();
-            wallet.deposit=wallet.biomeDeposit=0;
+            wallet.deposit=0;
             wallet.scenario=wallet.biome=null;
             wallet.mp=500;
             wallet.rp=Math.Min(wallet.rp,500);
