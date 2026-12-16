@@ -48,6 +48,16 @@ namespace RimRogue
             if (biomeNotice!=null) Messages.Message(biomeNotice,MessageTypeDefOf.NeutralEvent,false);
         }
 
+        internal bool CanForceReincarnate => Live==this && !openingPending && !hero.Dead && !shipEnding;
+
+        internal void ForceReincarnate()
+        {
+            if(!CanForceReincarnate)return;
+            outcome="Forced reincarnation";
+            RecordDeath(hero);
+            BeginNextLife();
+        }
+
         public void RecordDeath(Pawn dead)
         {
             if (dead == null || dead != hero || memory != null) return;

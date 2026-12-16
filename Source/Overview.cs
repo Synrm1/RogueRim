@@ -73,7 +73,7 @@ namespace RimRogue
             RogueUI.Label(new Rect(12,62,r.width-24,34),"Skills",RogueUI.Cyan,GameFont.Medium);
             var skills=hero.skills.skills.Where(s=>!s.TotallyDisabled).OrderByDescending(s=>s.Level).ToList();
             int rows=Math.Max(1,(skills.Count+1)/2);
-            var view=new Rect(0,102,r.width,r.height-102);
+            var view=new Rect(0,102,r.width,r.height-152);
             float rowHeight=Mathf.Clamp(view.height / rows,40f,58f);
             bool overflow=rows*rowHeight>view.height;
             var inside=new Rect(0,0,r.width-(overflow?18:0),Math.Max(view.height,rows*rowHeight));
@@ -94,6 +94,28 @@ namespace RimRogue
                 Widgets.DrawBoxSolid(bar,RogueUI.Cyan);
             }
             Widgets.EndScrollView();
+
+            var action=new Rect(r.xMax-192,r.yMax-38,192,38);
+            RogueUI.Label(new Rect(12,action.y,r.width-216,38),"Skip the between-lives menu and start a new life.",RogueUI.Muted);
+            if(RogueUI.Button(action,"Force reincarnate",owner.CanForceReincarnate))
+                ConfirmReincarnation();
+        }
+
+        private void ConfirmReincarnation()
+        {
+            var run=owner;
+            if(run==null || !run.CanForceReincarnate)return;
+            string prompt="End life "+run.Life+" and immediately begin life "+(run.Life+1)+"?\n\n"+
+                "You will skip the between-lives menu and start alone at a random location. "+
+                "Your usual progression carries over. Your colony and items outside the vault stay behind."+
+                (run.ActiveTrial==null ? "" : "\n\nYour active trial will fail without a reward.");
+            var dialog=Dialog_MessageBox.CreateConfirmation(prompt,()=>{
+                if(!run.CanForceReincarnate)return;
+                Find.MainTabsRoot.EscapeCurrentTab(false);
+                run.ForceReincarnate();
+            },true,"Force reincarnation");
+            dialog.forcePause=true;
+            Find.WindowStack.Add(dialog);
         }
     }
 }

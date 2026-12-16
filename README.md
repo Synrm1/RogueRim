@@ -25,6 +25,8 @@ From life 2 onward, the protagonist skips random starting health conditions such
 
 After a life ends, preview a scenario or keep the free solo start. Scenario MP returns when that life ends. The estimate sums the normal market value of defined starting and scattered goods, fixed animals and mechs, divides by ten and rounds up. Colonists, random pets, research and custom scripted assets have no fixed price in this estimate. The picker reads scenario definitions with standard starting pawn configuration. Custom scenarios requiring their own setup pages may need separate compatibility work.
 
+To end a run early, open **Rim Rogue → Overview → Force reincarnate**. Confirming immediately starts the next life alone at a random location, skipping the between-lives menu. Normal inheritance and vault storage apply. Any active trial fails without a reward. Cancel to continue the current life unchanged.
+
 The game saves a checkpoint before replacing the world. Load it to retry selection or generation.
 
 ## Quests and purchases
