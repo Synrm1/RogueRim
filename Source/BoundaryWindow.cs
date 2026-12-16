@@ -54,17 +54,13 @@ namespace RimRogue
                 else if(page=="Biome") Biomes(area);
                 else if(page!="Passions") Upgrades(area);
                 else Passions(r,first);
+                if (!first && ModsConfig.IdeologyActive)
+                    IdeologyChoice(new Rect(0,r.yMax-39,r.width-232,38));
                 if (page=="Guide")
                 {
                     RogueUI.Label(new Rect(0,r.yMax-39,r.width-230,38),"Choose upgrades before you enter the colony.",RogueUI.Muted);
                     if (RogueUI.Button(new Rect(r.width-220,r.yMax-39,220,38),"Choose upgrades",selected:true))
                     { page="Passions"; scroll=Vector2.zero; }
-                }
-                else if(!first && !run.CanAffordBiome)
-                {
-                    RogueUI.Label(new Rect(0,r.yMax-39,r.width-230,38),"You no longer have enough RP for this biome.",RogueUI.Gold);
-                    if(RogueUI.Button(new Rect(r.width-220,r.yMax-39,220,38),"Change biome",selected:true))
-                    { page="Biome"; scroll=Vector2.zero; }
                 }
                 else if(RogueUI.Button(new Rect(r.width-220,r.yMax-39,220,38), first ? "Enter colony" : "Begin life "+(run.Life+1), selected:true))
                 {

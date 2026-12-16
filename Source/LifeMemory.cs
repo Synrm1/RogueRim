@@ -101,9 +101,10 @@ namespace RimRogue
 
         [System.ThreadStatic] internal static bool generatingSuccessor;
 
-        public Pawn CreateSuccessor(bool naked = true)
+        public Pawn CreateSuccessor(bool naked = true, Ideo startingIdeo = null)
         {
             var request = StartingPawnUtility.GetGenerationRequest(0);
+            if (startingIdeo != null) request.FixedIdeo = startingIdeo;
             request.FixedGender = gender;
             request.ExcludeBiologicalAgeRange = null;
             request.BiologicalAgeRange = null;

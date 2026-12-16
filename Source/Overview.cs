@@ -12,6 +12,19 @@ namespace RimRogue
         private Vector2 bodyScroll;
         private static readonly Section[] sections = (Section[])Enum.GetValues(typeof(Section));
 
+        private bool VisibleSection(Section section)
+        {
+            switch(section)
+            {
+                case Section.Dev: return Prefs.DevMode;
+                case Section.Xenogenes: return ModsConfig.BiotechActive;
+                case Section.Psycasts: return ModsConfig.RoyaltyActive;
+                case Section.Vault: return owner.VaultOpen;
+                case Section.Miracle: return owner.PrestigeCount>0;
+                default: return true;
+            }
+        }
+
         private void Select(Section section)
         {
             page = section;
@@ -25,15 +38,13 @@ namespace RimRogue
         {
             if (owner == null || owner != Current.Game.GetComponent<RogueRun>()) return;
             RogueUI.Header(new Rect(0, 0, rect.width, 80), owner, "RIM ROGUE  /  ARCHOTECH IMPRINT");
-            int count = sections.Length - (ModsConfig.BiotechActive ? 0 : 1) - (ModsConfig.RoyaltyActive ? 0 : 1) - (Prefs.DevMode ? 0 : 1);
-            if (!owner.VaultOpen) count--;
+            if(!VisibleSection(page)) Select(Section.Overview);
+            int count = sections.Count(VisibleSection);
             float cell = rect.width / count;
             int index = 0;
             foreach (var section in sections)
             {
-                if (section == Section.Psycasts && !ModsConfig.RoyaltyActive || section == Section.Dev && !Prefs.DevMode) continue;
-                if (section == Section.Xenogenes && !ModsConfig.BiotechActive) continue;
-                if (section == Section.Vault && !owner.VaultOpen) continue;
+                if (!VisibleSection(section)) continue;
                 if (RogueUI.Button(new Rect(index++ * cell, 88, cell - 3, 34), section.ToString(), selected: page == section)) Select(section);
             }
             var viewport = new Rect(0, 132, rect.width, rect.height - 132);

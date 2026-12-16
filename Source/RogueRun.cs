@@ -86,7 +86,7 @@ namespace RimRogue
 
         private void BeginNextLife()
         {
-            if (changingWorld || !CanAffordBiome) return;
+            if (changingWorld || !IdeologyFileReady()) return;
             changingWorld = true;
             // Store the completed life before dismantling its world. A loaded
             // checkpoint presents the same choice even if the corpse was destroyed.
@@ -104,6 +104,7 @@ namespace RimRogue
             var storyteller = game.storyteller;
             var commitment = game.Info.permadeathMode;
             var classicIdeology = ModsConfig.IdeologyActive && Find.IdeoManager.classicMode;
+            var ideologyFile = ModsConfig.IdeologyActive ? nextIdeoFile : null;
             var nextLife = life + 1;
             var inherited = memory;
             var nextWallet = wallet;
@@ -133,13 +134,16 @@ namespace RimRogue
                 string landingNotice = ChooseLanding(next.InitData,nextWallet);
                 if (ModsConfig.IdeologyActive) Find.IdeoManager.classicMode = classicIdeology;
                 var faction = Faction.OfPlayer;
+                var chosenIdeo = LoadStartingIdeology(ideologyFile);
+                if (ideologyFile!=null && chosenIdeo==null)
+                    landingNotice = "The saved ideology could not be loaded. Using the default ideology. " + landingNotice;
                 if (faction.ideos != null && faction.ideos.PrimaryIdeo == null)
                 {
                     faction.ideos.ChooseOrGenerateIdeo(new IdeoGenerationParms(faction.def, forceNoExpansionIdeo: classicIdeology));
                     faction.ideos.PrimaryIdeo.initialPlayerIdeo = true;
                 }
                 next.Scenario.PostIdeoChosen();
-                var successor = inherited.CreateSuccessor(wallet.scenario == null);
+                var successor = inherited.CreateSuccessor(wallet.scenario == null, chosenIdeo);
                 ApplyUpgrades(successor, nextWallet);
                 nextWallet.ReassignVaultIds();
                 next.InitData.PrepForMapGen();
@@ -164,6 +168,8 @@ namespace RimRogue
             SaveMiracles();
             Scribe_References.Look(ref hero, "protagonist");
             Scribe_Deep.Look(ref memory, "deathMemory");
+            Scribe_Values.Look(ref nextIdeoFile, "nextIdeoFile");
+            Scribe_Values.Look(ref nextIdeoName, "nextIdeoName");
             Scribe_Values.Look(ref life, "life", 1);
         }
     }

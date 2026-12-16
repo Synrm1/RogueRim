@@ -112,7 +112,7 @@ Complete each story ending available with your enabled expansions once. **Quests
 
 Every prestige permanently increases your maximum by **1 Miracle Point**, plus **1 more for each full 10,000 Max Points sacrificed** in that prestige. The 500 Max Points you keep do not count. Sacrificing 9,999 earns 1 Miracle Point, 10,000 earns 2, and 20,000 earns 3. Leftover amounts do not carry into the next prestige.
 
-Open **Rim Rogue → Miracle** to see your available and maximum Miracle Points. They refill when you start a new life, including forced reincarnation. Loading a save keeps your current balance. Confirm a miracle to use it. If there are no valid targets, you keep your points.
+The **Miracle** tab appears after your first prestige. Open **Rim Rogue → Miracle** to see your available and maximum Miracle Points. They refill when you start a new life, including forced reincarnation. Loading a save keeps your current balance. Confirm a miracle to use it. If there are no valid targets, you keep your points.
 
 | Miracle | Cost | Effect |
 | --- | --- | --- |
@@ -126,19 +126,13 @@ Open **Rim Rogue → Miracle** to see your available and maximum Miracle Points.
 
 ### Choosing a starting biome
 
-After launching a ship, choose **Biome** between lives. **Random location** is free and is the default each time. The game picks a random valid settlement site within your chosen biome. If none exists, it selects a random location for free.
+After launching a ship, choose **Biome** between lives. Every biome is free. **Random location** is the default each time. The game picks a random valid settlement site within your chosen biome. If none exists, it selects a random location. Biomes never award or spend RP or MP. Scenario reservations still use MP.
 
-Paid starts cost RP once, on landing. Changing your selection is free. If another purchase lowers your RP below the price, choose an affordable biome before starting. Biomes never award points or change your MP cap. Scenario reservations still use MP.
+### Choosing an ideology for the next life
 
-| Biome | Landing cost |
-| --- | ---: |
-| Temperate forest | 40 RP |
-| Grassland | 30 RP |
-| Arid shrubland | 20 RP |
-| Boreal forest | 15 RP |
-| Tropical rainforest | 10 RP |
-| All other listed biomes, including ice sheet and sea ice | Free |
-| Random location | Free |
+With Ideology enabled, select **Load ideology** at the bottom of the between-lives menu. RimWorld opens its standard saved ideology browser. Your selection becomes the starting ideology of the protagonist and player faction in the next world. It applies for one life only.
+
+Use **Change ideology** to pick another file or **Clear** to restore the scenario default before you select **Begin life**. Keep the saved ideology file available until the new world starts.
 
 ### Anomaly shop
 
