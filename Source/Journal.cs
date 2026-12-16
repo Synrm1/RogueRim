@@ -60,7 +60,7 @@ namespace RimRogue
             {
                 case "Fill RP": wallet.rp=MP; break;
                 case "+1,000 MP": wallet.mp+=1000; break;
-                case "Reset cooldowns": ready.Clear(); killReady=0; killsAtStart=PawnKills; break;
+                case "Reset cooldowns": ready.Clear(); killReady=0; carriedKills=0; killsAtStart=PawnKills; break;
                 case "End life": outcome="Dev mode"; RecordDeath(hero); break;
                 default: Story(name); break;
             }
@@ -169,7 +169,8 @@ namespace RimRogue
                 RogueUI.Label(new Rect(10,row.y+22,w-236,22),g.task,RogueUI.Muted,GameFont.Tiny);
                 RogueUI.Label(new Rect(w-220,row.y,129,46),progress,rest<0?RogueUI.Cyan:RogueUI.Muted);
                 RogueUI.Label(new Rect(w-90,row.y,90,46),"+"+owner.PreviewRP(g.reward)+" RP",RogueUI.Gold);
-                TooltipHandler.TipRegion(row,g.days<0?"Once this life":g.days>0?g.days+" day cooldown":g.key=="ally"?"Once per faction":"Repeats each year");
+                TooltipHandler.TipRegion(row,g.days<0?"Once this life":g.key=="ally"?"Once per faction in this world":
+                    (g.days>0?g.days+" day cooldown":"Repeats every 60 days")+"\nProgress and remaining cooldown carry across lives.");
             }
             Widgets.EndScrollView();
         }

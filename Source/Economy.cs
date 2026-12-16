@@ -32,7 +32,7 @@ namespace RimRogue
     public sealed partial class RogueRun
     {
         private Wallet wallet;
-        private int yearStart, killsAtStart, killReady, launchesSeen;
+        private int yearStart, killsAtStart, carriedKills, killReady, launchesSeen;
         private bool shipEnding;
         private HashSet<int> settled = new HashSet<int>();
         private List<Thing> parcels = new List<Thing>();
@@ -46,7 +46,7 @@ namespace RimRogue
         public int MP => wallet == null ? 0 : Math.Max(0, wallet.mp - wallet.deposit - wallet.upgrades.Values.Sum() - LegacyPassionCost * wallet.passions.Count - wallet.purchased.Values.Sum(PassionPrice));
         public int Days => Math.Max(0, Find.TickManager.TicksGame - yearStart) / GenDate.TicksPerDay;
         public int Cooldown => Math.Max(0, killReady - Find.TickManager.TicksGame);
-        public int Kills => Math.Max(0, PawnKills - killsAtStart);
+        public int Kills => carriedKills + Math.Max(0, PawnKills - killsAtStart);
         public bool Here => hero != null && !hero.Dead && hero.Spawned && hero.Map == Find.CurrentMap && memory == null;
         private int PawnKills => hero?.records?.GetAsInt(RecordDefOf.Kills) ?? 0;
         private int legacyKillBaseline;
@@ -93,6 +93,7 @@ namespace RimRogue
             Scribe_Values.Look(ref launchesSeen, "launchesSeen");
             Scribe_Values.Look(ref shipEnding, "shipEnding");
             Scribe_Values.Look(ref killsAtStart, "pawnKillBaseline", -1);
+            Scribe_Values.Look(ref carriedKills, "carriedMinorKills");
             if (Scribe.mode == LoadSaveMode.LoadingVars && killsAtStart < 0)
                 Scribe_Values.Look(ref legacyKillBaseline, "killBaseline");
             Scribe_Values.Look(ref killReady, "killReadyTick");
@@ -129,6 +130,7 @@ namespace RimRogue
             if (tick < killReady) killsAtStart = PawnKills;
             else if (Kills >= 10)
             {
+                carriedKills = 0;
                 killsAtStart = PawnKills;
                 killReady = tick + 30 * GenDate.TicksPerDay;
                 Award("Ten pawn kills", 5);

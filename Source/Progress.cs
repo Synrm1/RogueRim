@@ -163,6 +163,42 @@ namespace RimRogue
         private HashSet<int> allies = new HashSet<int>(), visits = new HashSet<int>(), rescues = new HashSet<int>(), sites = new HashSet<int>();
         private float saleFraction;
         private int Now => Find.TickManager.TicksGame;
+
+        // A new world has its own clock and can reuse pawn, settlement and faction IDs.
+        // Only portable counters and durations travel through world generation.
+        private MinorQuestCarryover pendingGoals;
+        private sealed class MinorQuestCarryover
+        {
+            private readonly Dictionary<string,int> progress, cooldowns;
+            private readonly float fraction;
+            private readonly int survivalTicks, kills, killCooldown;
+
+            internal MinorQuestCarryover(RogueRun old)
+            {
+                int now=old.Now;
+                progress=old.counts.Where(kv=>kv.Value>0 && Goal.Index.TryGetValue(kv.Key,out var g) && g.days>=0)
+                    .ToDictionary(kv=>kv.Key,kv=>kv.Value);
+                // Negative entries mark goals completed once in the departing life.
+                cooldowns=old.ready.Where(kv=>kv.Value>now).ToDictionary(kv=>kv.Key,kv=>kv.Value-now);
+                fraction=old.saleFraction;
+                survivalTicks=Math.Max(0,now-old.yearStart);
+                kills=old.Progress("kills");
+                killCooldown=old.Cooldown;
+            }
+
+            internal void Restore(RogueRun next)
+            {
+                int now=next.Now;
+                next.counts=progress;
+                next.ready=cooldowns.ToDictionary(kv=>kv.Key,kv=>now+kv.Value);
+                next.saleFraction=fraction;
+                // Leave the real arrival time alone for trials, contracts and Colony Legacy.
+                next.yearStart=now-survivalTicks;
+                next.carriedKills=kills;
+                next.killReady=now+killCooldown;
+            }
+        }
+
         internal static RogueRun Live
         {
             get
@@ -209,6 +245,9 @@ namespace RimRogue
         private void Archive()
         {
             if (wallet == null) return;
+            // Keep the partial kill count even if the pawn is gone on checkpoint load.
+            carriedKills=Progress("kills");
+            killsAtStart=PawnKills;
             outcome = outcome ?? "Death";
             string legacy=ColonyLegacy();
             wallet.history.Add("Life " + life + "  ·  " + game.World.info.name + "  ·  " +
@@ -256,7 +295,7 @@ namespace RimRogue
         {
             if (settlement?.Faction == null || settlement.Faction.IsPlayer || Remaining("visit") != 0 || !visits.Add(settlement.ID)) return;
             Advance("visit");
-            if (visits.Count >= 3) visits.Clear();
+            if (Progress("visit")==0) visits.Clear();
         }
         internal void Rescue(Pawn p)
         {
