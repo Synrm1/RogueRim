@@ -2,6 +2,8 @@
 
 A RimWorld 1.7 mod about one colonist living successive lives on different planets. The repository includes the compiled assembly.
 
+Discalimer: Yes this is AI coded by Astra 6.2 and 6.3
+
 ## Install
 
 1. Enable [Harmony for RimWorld](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077) before Core.
