@@ -13,9 +13,9 @@ Disclaimer: Yes this is AI coded by Astra 6.2 and 6.3
 
 ## Lives and points
 
-You begin at **0 RP / 500 MP**. RP pays for purchases during play. Your available MP caps your RP. Reserving MP below your current balance discards excess RP. Refunds restore capacity. They cannot restore discarded RP.
+You begin at **0 RP / 500 MP**. RP pays for purchases during play. Your available MP caps your RP. **Permanent MP** carries across lives and counts toward prestige. **Temporary MP** from drawbacks lasts only while the trait is selected and contributes nothing to prestige. Reserving MP below your current balance discards excess RP. Refunds restore capacity. They cannot restore discarded RP.
 
-The first life opens with a guide to survival, rebirth and point limits. At the start and between lives, choose passions, traits and permanent genes. A minor passion reserves 100 MP and a major passion reserves 500 MP total. Trait prices use rarity, degree and strength. Drawbacks grant MP that must be available to give back when refunded. The initial trait limit follows the game's generation range. The first victory in each distinct story ending adds one permanent trait slot. With all expansions enabled, you can earn five extra slots. Repeat victories keep paying MP and advancing their own rewards. Trait slots cannot be purchased. Mods that replace trait generation independently may use different limits.
+The first life opens with a guide to survival, rebirth and point limits. At the start and between lives, choose passions, traits and permanent genes. A minor passion reserves 100 MP and a major passion reserves 500 MP total. Trait prices use rarity, degree and strength. Drawbacks grant temporary MP that must be available to give back when refunded. The initial trait limit follows the game's generation range. The first victory in each distinct story ending adds one permanent trait slot. With all expansions enabled, you can earn five extra slots. Repeat victories keep paying MP and advancing their own rewards. Trait slots cannot be purchased. Mods that replace trait generation independently may use different limits.
 
 With Biotech, endogenes cost **200 MP per complexity plus 500 MP per archite**. Xenogenes start at **200 RP per complexity** with a 100 RP minimum. Each purchase multiplies the complexity price by 1.2 for this life. Round up, then add **250 RP per archite**. Archogenes unlock through Archonexus, or through the ship ending when Ideology is disabled.
 
@@ -33,7 +33,7 @@ The game saves a checkpoint before replacing the world. Load it to retry selecti
 
 ### Colony Legacy
 
-After 60 days, reincarnation awards MP for the colony you leave behind. Hover over the life in **History** for the breakdown. The displayed MP total already includes Legacy and prestige. Companions stay in their own world. Only the protagonist returns.
+After 60 days, reincarnation awards permanent MP for the colony you leave behind. Hover over the life in **History** for the breakdown. The displayed MP total already includes Legacy and prestige. Companions stay in their own world. Only the protagonist returns.
 
 Each surviving free companion who has been a member for at least 60 continuous days earns **10 MP**. Each of these bonuses can also apply.
 
@@ -60,7 +60,7 @@ Companions can earn minor quest rewards through friendship, marriage, tending pa
 - Items cost 1 RP per 10 silver, rounded up for the cart. Repeated additions of the same item, material and quality share a row. Gene banks, xenogerms and psycast trainers are excluded by default. Uncheck them individually in mod settings to make them available. Skill neurotrainers remain available.
 - **Buy & install one** purchases a single compatible artificial part or implant for the protagonist, separately from the cart. The price is the single-item RP cost plus 20%, rounded up. Choose a location if prompted and confirm the purchase. Normal cart purchases still deliver the item without installing it.
 - Weather and random quests cost 50 RP, caravans 100, orbital traders 200 and psychic pulses 250. **Events → Random events** offers a positive event for 200 RP or a negative event for 100 RP. Only a successful event costs RP.
-- Story quests pay their full MP reward on each new completion, including after a shop has unlocked. Void awakening awards 500 MP and 1 Shard each time and opens the Anomaly shop without ending the life. Ship Launch, Royal Ascent and Mechhive each award 1,000 MP. Archonexus awards 2,000 MP. These four endings start rebirth.
+- Story quests pay their full permanent MP reward on each new completion, including after a shop has unlocked. Void awakening awards 500 MP and 1 Shard each time and opens the Anomaly shop without ending the life. Ship Launch, Royal Ascent and Mechhive each award 1,000 MP. Archonexus awards 2,000 MP. These four endings start rebirth.
 - Spend Shards in **Anomaly** between lives. The shop includes creepjoiner powers from other mods. Anomaly traits never use regular trait slots. Refunding a Shard purchase returns its Shards without changing MP or RP. By default, Disturbing and Void Fascination grant MP while selected.
 - Royal Ascent opens temporary psylink upgrades at 500 RP per level. Vanilla psycasts cost 200 RP per level of the ability. RP purchases last for the current life. With Vanilla Psycasts Expanded, the configured level limit applies and individual psycasts are unavailable for purchase.
 - **Psycasts → Erase Heat** clears all of the protagonist’s neural heat for 1 RP per heat, rounded to the nearest whole RP with halves rounded up. You need enough RP for the full cost. This also works with Vanilla Psycasts Expanded.
@@ -98,13 +98,13 @@ The **Legacy** tab appears between lives after your first unlock. Each milestone
 - **Royal Ascent — Imperial Legacy.** Each Royal Ascent earns one permanent psylink level up to the game's limit and one random permanent psycast at that new level. After the sixth ascent, every completion draws from all remaining vanilla psycasts across levels 1–6 without repeats. Once you have them all, each completion still pays 1,000 MP. Permanent levels and powers cannot be purchased or refunded. Honor and titles reset. Vanilla Psycasts Expanded manages its own powers and level limit, including progression beyond level 6.
 - **Mechhive — Machine Sovereignty.** In Odyssey, destroying or scavenging the orbital Mechhive’s Cerebrex core counts as the same ending. With Biotech, each victory permanently adds 1 bandwidth to the protagonist. After your first victory, open **Legacy → Mechanitor** between lives to enable **Start each life with a mechlink**. The toggle starts off and remembers your choice. If you acquire a mechlink during a life, the bonus applies then too. Odyssey players without Biotech still earn the MP and first-win trait slot.
 - **Archonexus — Transcendence.** With Biotech, each completion adds **+1 permanent metabolic efficiency** to the protagonist. The first completion also unlocks archogenes. Implants and artificial parts last only for the current life.
-- **Void Awakening — Beyond Humanity.** Each completion grants **1 Shard**. Unspent Shards carry over between lives. Sign Corruption Contracts between lives and survive 60 days in a single life. Early death restarts unfinished timers. Once earned, the bonus persists along with the disadvantage. Removing a contract between lives returns its bonus, so you need that much free MP.
+- **Void Awakening — Beyond Humanity.** Each completion grants **1 Shard**. Unspent Shards carry over between lives. Sign Corruption Contracts between lives. Survive 60 days in a single life to lift their colony-wide penalties and earn permanent MP. You can sign them again between lives.
 
 ### Prestige
 
 Complete each story ending available with your enabled expansions once. **Quests → Story quests** shows which endings still count toward this cycle. Between lives, open **Legacy → Prestige** to review the exact exchange and confirm. You can wait and earn more MP before prestiging.
 
-- Prestige refunds every MP purchase, including passions, traits and purchased endogenes. Drawback traits and Corruption Contracts are removed along with their MP credits. Scenario and biome choices reset. This gives you the full underlying MP balance.
+- Prestige refunds every MP purchase, including passions, traits and purchased endogenes. Prestige removes drawback traits and their temporary MP, and cancels unfinished contracts. Completed contracts contribute their permanent MP to the sacrifice. Scenario and biome choices reset. This gives you the full underlying MP balance.
 - Keep **500 MP** and **up to 500 RP**. All remaining MP is sacrificed. Every full 100 MP sacrificed adds **0.1%** permanently to RP and MP earnings. The part below 100 is discarded each time. Excess RP is lost and contributes nothing.
 - For example, 8,259 MP after refunds leaves 7,759 MP to sacrifice, adding **7.7%**. A later 1,199 MP sacrifice adds 1.1%, bringing the total to **8.8%**.
 - Milestones, extra trait slots, vault contents, Shards and Shard purchases persist. You keep the protagonist's own progress. Every enabled ending must be completed again after prestige. Extra completions from previous cycles do not count.
@@ -154,16 +154,20 @@ With Anomaly enabled, open **Options → Mod settings → Rim Rogue → Anomaly*
 
 ### Corruption Contracts
 
-| Contract | Penalty | MP while active after 60 days |
+Each signed penalty affects the protagonist and every other colonist, including starting companions, new recruits and colonists traveling away from home. Guests and prisoners are excluded. A colonist who leaves the colony loses the penalties. Perfect Restoration cannot remove them.
+
+Survive 60 days in one life to automatically lift the penalties and earn permanent MP once per contract. Recruits join the existing timer. Colony size never multiplies the reward. An early reincarnation pays nothing and restarts unfinished timers unless you cancel between lives. Completed contracts can be signed again between lives for a fresh 60-day term. The rewards count toward prestige and receive the usual prestige bonus. Completing all eight together earns 500 permanent MP before that bonus, the same as one Void Awakening.
+
+| Contract | Penalty | Base permanent MP after 60 days |
 |---|---|---:|
-| Hollow Hunger | Hunger rises 30% faster | +150 MP |
-| The Long Vigil | Rest falls 40% faster | +250 MP |
-| Echo of Agony | Pain rises by 20 percentage points | +400 MP |
-| Fading Ink | Learn skills 30% more slowly | +200 MP |
-| Grave Chill | Gain immunity 25% more slowly | +250 MP |
-| Leaden Shadow | Move 15% more slowly | +300 MP |
-| Fractured Will | Mental break threshold rises by 10 percentage points | +350 MP |
-| Borrowed Hands | Global work speed falls by 25% | +400 MP |
+| Hollow Hunger | Hunger rises 30% faster | +30 MP |
+| The Long Vigil | Rest falls 40% faster | +50 MP |
+| Echo of Agony | Pain rises by 20 percentage points | +80 MP |
+| Fading Ink | Learn skills 30% more slowly | +40 MP |
+| Grave Chill | Gain immunity 25% more slowly | +60 MP |
+| Leaden Shadow | Move 15% more slowly | +70 MP |
+| Fractured Will | Mental break threshold rises by 10 percentage points | +70 MP |
+| Borrowed Hands | Global work speed falls by 25% | +100 MP |
 
 ## Testing and building
 

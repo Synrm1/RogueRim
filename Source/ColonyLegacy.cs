@@ -117,7 +117,7 @@ namespace RimRogue
             if(lastLoss<0 || Now-lastLoss>=60*Day) Add("A year without a companion death",1,100);
             if(Now-started>=300*Day) Add("Five years survived",1,250);
             int paid=EarnMP(total);
-            return "  ·  Legacy +"+paid+" MP\nColony Legacy  ·  "+paid+" MP included in this life’s earnings\n"+
+            return "  ·  Legacy +"+paid+" MP\nColony Legacy  ·  "+paid+" permanent MP included in this life’s earnings\n"+
                 "Companions must survive 60 days in the colony.\n"+
                 (total==0 ? "No qualifying bonuses." : string.Join("\n",lines))+
                 (paid==total ? "" : "\nPrestige bonus  ·  +"+(paid-total)+" MP");

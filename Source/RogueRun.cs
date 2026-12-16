@@ -66,6 +66,7 @@ namespace RimRogue
             // The scenario and the Kill hook can both notify us while death is still
             // being processed. Let the corpse finish spawning before resurrection.
             if(secondChanceArmed && dead.Dead)return;
+            if(started>=0 && Now-started>=Contract.Days*GenDate.TicksPerDay) CheckContracts();
             if(ActiveTrial!=null) FinishTrial(false,"life ended");
             trials=new TrialState();
             memory = new LifeMemory(dead);

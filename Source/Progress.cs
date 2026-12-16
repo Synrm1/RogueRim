@@ -148,7 +148,7 @@ namespace RimRogue
                 shardUpgrades = shardUpgrades ?? new Dictionary<string,int>();
                 permanentCasts = permanentCasts ?? new List<AbilityDef>();
                 permanentCasts.RemoveAll(a=>a==null);
-                foreach (var key in upgrades.Keys.Where(k=>k.StartsWith("implant/") || k.StartsWith("link/") || k.StartsWith("cast/")).ToList())
+                foreach (var key in upgrades.Keys.Where(k=>k.StartsWith("contract/") || k.StartsWith("implant/") || k.StartsWith("link/") || k.StartsWith("cast/")).ToList())
                     upgrades.Remove(key);
             }
         }
@@ -213,7 +213,7 @@ namespace RimRogue
             string legacy=ColonyLegacy();
             wallet.history.Add("Life " + life + "  ·  " + game.World.info.name + "  ·  " +
                 (Math.Max(0, Now - started) / (double)GenDate.TicksPerDay).ToString("0.0") + " days\n" +
-                outcome + "  ·  +" + earnedRP + " RP  ·  +" + earnedMP + " MP"+legacy);
+                outcome + "  ·  +" + earnedRP + " RP  ·  +" + earnedMP + " permanent MP"+legacy);
             wallet.deposit = 0;
             wallet.scenario = null;
             wallet.biome = null;
@@ -320,7 +320,7 @@ namespace RimRogue
                 ending=="Royal ascent" ? "  ·  Permanent psylink level "+LinkLevel : "";
             if(reward!=null) milestone+="  ·  "+reward.LabelCap;
             if(first) milestone+="  ·  +1 trait slot";
-            Messages.Message(ending + " · +" + amount + " MP"+milestone+".",MessageTypeDefOf.PositiveEvent,false);
+            Messages.Message(ending + " · +" + amount + " permanent MP"+milestone+".",MessageTypeDefOf.PositiveEvent,false);
             if (!story.endsLife) return;
             outcome = ending;
             shipEnding = true;

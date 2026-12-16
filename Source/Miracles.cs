@@ -207,10 +207,9 @@ namespace RimRogue
                 }
                 foreach(var h in set.hediffs.ToList())
                 {
-                    // Signed contract effects are re-applied by CheckContracts. They
-                    // do not constitute a successful cure on their own.
+                    // A signed contract is never a cure target, even for a new recruit.
                     if(!h.def.isBad || h is Hediff_MissingPart || h.def.pregnant ||
-                        (p==hero && Contract.All.Any(c=>Signed(c) && c.Def==h.def)) ||
+                        IsContractEffect(h) ||
                         h.def.countsAsAddedPartOrImplant || h is Hediff_AddedPart ||
                         !set.hediffs.Contains(h))continue;
                     p.health.RemoveHediff(h);

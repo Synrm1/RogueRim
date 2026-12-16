@@ -112,7 +112,11 @@ namespace RimRogue
             if (hero == null || hero.Dead || memory != null || wallet == null) return;
             int tick = Find.TickManager.TicksGame;
             if (tick % 60 == 0 && parcels.Count > 0 && hero.Spawned) Deliver();
-            if (tick % 250 != 0) return;
+            if (tick % 250 != 0)
+            {
+                if (tick-started==Contract.Days*GenDate.TicksPerDay) CheckContracts();
+                return;
+            }
             if(raidPawns.Count>0) PruneRaidPawns();
             TrackColony();
             TickTrials();
@@ -148,7 +152,7 @@ namespace RimRogue
             if(reward>0 && gained==reward) wallet.rpFraction=fraction;
             wallet.rp += gained;
             earnedRP += gained;
-            string bonus = bonusMP > 0 ? " · +" + bonusMP + " MP" : "";
+            string bonus = bonusMP > 0 ? " · +" + bonusMP + " permanent MP" : "";
             Messages.Message(reason + " · +" + gained + " RP" + bonus + (gained < reward ? " (capacity reached)." : "."), MessageTypeDefOf.PositiveEvent, false);
             return gained;
         }

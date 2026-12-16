@@ -118,7 +118,7 @@ namespace RimRogue
                     var count=new Rect(searchWidth+12,area.y,area.width-searchWidth-12,32);
                     string used=run.PermanentTraits().Count(UsesSlot)+" / "+run.Slots+" slots";
                     RogueUI.Label(count,used+"  ·  +"+run.wallet.EndingSlots+" from endings",RogueUI.Cyan);
-                    TooltipHandler.TipRegion(count,"Each different story ending adds one permanent slot on its first completion. Anomaly traits use no slots. Drawbacks grant MP while selected.");
+                    TooltipHandler.TipRegion(count,"Each different story ending adds one permanent slot on its first completion. Anomaly traits use no slots. Drawbacks grant temporary MP while selected.");
                 }
                 else
                 {
@@ -164,7 +164,8 @@ namespace RimRogue
                     TooltipHandler.TipRegion(row.LeftPart(.6f),o.info);
                     int reserved=paid ? -delta : o.cost;
                     string Unit(int n)=>run.UsesShards(o) ? (n==1 ? " Shard" : " Shards") : " MP";
-                    RogueUI.Label(new Rect(row.xMax-259,row.y,102,42),(reserved<0?"+":"")+Math.Abs(reserved)+Unit(reserved),RogueUI.Gold);
+                    string price=reserved<0 ? "+"+Math.Abs(reserved)+" MP\nTemporary" : reserved+Unit(reserved);
+                    RogueUI.Label(new Rect(row.xMax-259,row.y,102,42),price,RogueUI.Gold);
                     int need=delta-run.Balance(o);
                     string label=block ?? (paid?(delta>0?"Return bonus":"Refund"):need>0?"Need "+need+Unit(need):"Select");
                     string hint=block=="At limit" || block=="Below -5" ? RogueUI.EfficiencyRule : o.info;

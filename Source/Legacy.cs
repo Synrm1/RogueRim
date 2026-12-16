@@ -64,8 +64,11 @@ namespace RimRogue
                             pawn.abilities.GainAbility(a);
                 }
             }
-            if (VoidShop && ModsConfig.AnomalyActive)
-                foreach (var c in Contract.All.Where(Signed)) ApplyContract(pawn,c);
+            if (VoidShop && ModsConfig.AnomalyActive && wallet.contracts.Count>0)
+            {
+                var start=Find.GameInitData;
+                ApplyContracts(start.startingAndOptionalPawns.Take(start.startingPawnCount).Append(pawn));
+            }
         }
     }
 }

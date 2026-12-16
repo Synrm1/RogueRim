@@ -75,7 +75,7 @@ namespace RimRogue
                 {
                     ("First light", "If you can read this, the transfer worked. You wake alone, naked and empty-handed. Find food and shelter. Open Rim Rogue on the bottom bar to see your quests."),
                     ("RP  /  Rogue Points", "Complete quests to earn RP. Spend it on supplies, events and upgrades during a life. Your unspent RP travels with you when you die."),
-                    ("MP  /  Max Points", "You start with 500 MP and 0 RP. Each available MP lets you hold 1 RP. Major quests also give 10% of their RP reward as MP. Story quests give larger MP rewards."),
+                    ("MP  /  Max Points", "Start with 500 MP and 0 RP. Each available MP holds 1 RP. Permanent MP carries across lives until prestige. Drawback traits give temporary MP while selected."),
                     ("Before you spend", "Reserving 100 MP for a passion leaves room for 400 RP. If your limit falls below your balance, the excess RP is lost for good. Leave room for supplies."),
                     ("When you die", "You leave this world, your gear and your companions behind. Your skills, passions and traits survive. Change your upgrades, choose a new start and wake under another sky.")
                 };

@@ -38,7 +38,7 @@ namespace RimRogue
             if(active==null && choices.Count==0)
             {
                 Widgets.DrawBoxSolid(body,RogueUI.Panel);
-                RogueUI.Label(body.ContractedBy(20),"Survive 15 days to receive your first three trials. Choose one or wait for the next offer. Skipping a set keeps your streak.\n\nComplete a trial to earn RP and 10% of the RP received as MP. Spending RP before completion can make room for the full reward.",RogueUI.Muted,GameFont.Small,TextAnchor.MiddleCenter);
+                RogueUI.Label(body.ContractedBy(20),"Survive 15 days to receive your first three trials. Choose one or wait for the next offer. Skipping a set keeps your streak.\n\nComplete a trial to earn RP and 10% of the RP received as permanent MP. Spending RP before completion can make room for the full reward.",RogueUI.Muted,GameFont.Small,TextAnchor.MiddleCenter);
                 return;
             }
             bool stacked=active==null && body.width<780;
@@ -82,16 +82,16 @@ namespace RimRogue
             int rp=owner.TrialReward(t),mp=Trial.Reward(rp,10);
             int room=Math.Max(0,owner.MP-owner.RP);
             var payout=Row(r.height-83,34);
-            RogueUI.Label(payout,"+"+rp+" RP   ·   +"+mp+" MP"+(room<rp?"   *":""),RogueUI.Gold);
+            RogueUI.Label(payout,"+"+rp+" RP  ·  +"+mp+" permanent MP"+(room<rp?" *":""),RogueUI.Gold);
             TooltipHandler.TipRegion(payout,"Includes streak and prestige bonuses. MP is 10% of the RP actually received, rounded to the nearest whole point."+
-                (room<rp?"\nAt your current cap you would receive "+room+" RP and "+Trial.Reward(room,10)+" MP.":""));
+                (room<rp?"\nAt your current cap you would receive "+room+" RP and "+Trial.Reward(room,10)+" permanent MP.":""));
             string block=null;
             if(!active && !trialBlocks.TryGetValue(t,out block))trialBlocks[t]=block=owner.TrialBlock(t);
             if(RogueUI.Button(Row(r.height-38,38),active?"Abandon trial":block??"Accept trial",block==null,!active && block==null))
             {
                 var run=owner;
                 string text=active ? "Abandon "+t.title+"? You will lose your streak and receive no reward." :
-                    t.title+"   ·   "+t.days+" days\n\n"+objective+"\n\nUp to "+rp+" RP and "+mp+" MP. MP is 10% of the RP received. "+
+                    t.title+"   ·   "+t.days+" days\n\n"+objective+"\n\nUp to "+rp+" RP and "+mp+" permanent MP. MP is 10% of the RP received. "+
                     (room<rp?"You currently have room for "+room+" RP. ":"")+
                     "The trial starts immediately. Other offers expire. Lowering threat scale, abandoning the trial or dying resets your streak.";
                 Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(text,()=>{

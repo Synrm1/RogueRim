@@ -99,7 +99,7 @@ namespace RimRogue
         }
 
         internal string MajorLabel(MajorReward reward) =>
-            "+"+PreviewRP(reward.RP)+" RP  ·  +"+PreviewMP(reward.MP)+" MP";
+            "+"+PreviewRP(reward.RP)+" RP  ·  +"+PreviewMP(reward.MP)+" permanent MP";
         internal string MajorHint(MajorReward reward) => reward.Hint+
             (wallet.prestigeMP==0 ? "" : "\nPrestige adds "+PrestigeBonus+" to both base rewards. Fractional points carry forward.");
     }

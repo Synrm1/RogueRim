@@ -89,9 +89,9 @@ namespace RimRogue
             {
                 var row=new Rect(0,y,full.width,78);
                 Widgets.DrawBoxSolid(row,RogueUI.Panel);
-                RogueUI.Label(new Rect(12,y+4,row.width-164,24),story.name+(owner.WonThisCycle(story) ? "  ·  Complete" : "  ·  Needed")+
+                RogueUI.Label(new Rect(12,y+4,row.width-218,24),story.name+(owner.WonThisCycle(story) ? "  ·  Complete" : "  ·  Needed")+
                     (owner.HasEnding(story) ? "  ·  Trait slot earned" : "  ·  +1 trait slot on first win"),RogueUI.Cyan);
-                RogueUI.Label(new Rect(row.xMax-144,y+4,130,24),"+"+owner.PreviewMP(story.reward).ToString("N0")+" MP",RogueUI.Gold,GameFont.Small,TextAnchor.MiddleRight);
+                RogueUI.Label(new Rect(row.xMax-200,y+4,186,24),"+"+owner.PreviewMP(story.reward).ToString("N0")+" permanent MP",RogueUI.Gold,GameFont.Small,TextAnchor.MiddleRight);
                 RogueUI.Label(new Rect(12,y+27,row.width-24,23),story.objective,Color.white);
                 string unlock=story.Unlock(owner);
                 string fate=story.endsLife ? "Begins a new life" : "Current life continues";
@@ -100,7 +100,7 @@ namespace RimRogue
             }
             foreach(var c in contracts)
             {
-                RogueUI.Label(new Rect(10,y,full.width-20,36),c.name+"  ·  "+c.effect+"  ·  "+owner.ContractProgress(c),RogueUI.Gold);
+                RogueUI.Label(new Rect(10,y,full.width-20,36),c.name+"  ·  All colonists  ·  "+c.effect+"  ·  "+owner.ContractProgress(c),RogueUI.Gold);
                 y+=40;
             }
             Widgets.EndScrollView();
@@ -131,10 +131,10 @@ namespace RimRogue
                 {
                     Rect row=new Rect(0,i++*38,majorArea.width,36);
                     Widgets.DrawBoxSolid(row,RogueUI.Panel);
-                    RogueUI.Label(new Rect(10,row.y,row.width-305,36),(q.name ?? "Quest").Truncate(row.width-305),Color.white);
-                    RogueUI.Label(new Rect(row.xMax-290,row.y,80,36),q.EverAccepted?"Active":"Offered",RogueUI.Muted);
+                    RogueUI.Label(new Rect(10,row.y,row.width-370,36),(q.name ?? "Quest").Truncate(row.width-370),Color.white);
+                    RogueUI.Label(new Rect(row.xMax-355,row.y,80,36),q.EverAccepted?"Active":"Offered",RogueUI.Muted);
                     var reward=owner.RewardFor(q);
-                    RogueUI.Label(new Rect(row.xMax-210,row.y,200,36),owner.MajorLabel(reward),RogueUI.Gold,GameFont.Small,TextAnchor.MiddleRight);
+                    RogueUI.Label(new Rect(row.xMax-275,row.y,265,36),owner.MajorLabel(reward),RogueUI.Gold,GameFont.Small,TextAnchor.MiddleRight);
                     TooltipHandler.TipRegion(row,owner.MajorHint(reward));
                 }
                 Widgets.EndScrollView();
@@ -178,7 +178,7 @@ namespace RimRogue
             var list=owner.History;
             var heading=new Rect(0,0,r.width,34);
             RogueUI.Label(heading,"Colony Legacy  ·  Evaluated after 60 days  ·  Hover for rewards",RogueUI.Cyan);
-            TooltipHandler.TipRegion(heading,"After one year, reincarnation rewards surviving companions with 60 days in the colony."+
+            TooltipHandler.TipRegion(heading,"All Colony Legacy rewards grant permanent MP. Companions must survive 60 days in the colony."+
                 "\n\n+10 MP per survivor\n+25 MP per colonist with a level 20 skill\n+25 MP per married couple"+
                 "\n+100 MP per colony-born child raised to adulthood\n+20 MP per close friend (mutual opinion +75)"+
                 "\n+100 MP for average companion mood above 80%\n\nSolo or together"+

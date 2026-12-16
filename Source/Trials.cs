@@ -165,7 +165,7 @@ namespace RimRogue
             int received=CreditRP(t.title,last.earned);
             int bonus=Trial.Reward(received,10);
             wallet.mp+=bonus;earnedMP+=bonus;
-            Messages.Message("Trial complete  ·  +"+bonus+" MP  ·  Streak "+trials.streak,MessageTypeDefOf.PositiveEvent,false);
+            Messages.Message("Trial complete  ·  +"+bonus+" permanent MP  ·  Streak "+trials.streak,MessageTypeDefOf.PositiveEvent,false);
         }
 
         private void TickTrials()

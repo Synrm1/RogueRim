@@ -94,7 +94,7 @@ namespace RimRogue
                     "Permanent psylink  ·  Level "+level+"  ·  +1 per Royal Ascent";
                 RogueUI.Label(new Rect(0,r.y,r.width,36),title,RogueUI.Gold);
                 string info=Expanded ? "Manage powers in Vanilla Psycasts Expanded." :
-                    run.AllCastsEarned ? "All permanent psycasts earned. Royal Ascent still awards MP." :
+                    run.AllCastsEarned ? "All permanent psycasts earned. Royal Ascent still awards permanent MP." :
                     "Each Royal Ascent grants a random permanent psycast at the new level. After level 6, it draws from all levels without repeats.";
                 RogueUI.Label(new Rect(0,r.y+39,r.width,36),info,RogueUI.Muted);
                 if(Expanded) return;
@@ -109,17 +109,16 @@ namespace RimRogue
 
             private void Contracts(Rect r)
             {
-                RogueUI.Label(new Rect(0,r.y,r.width,50),"Survive the full term in one life to gain MP. Early death restarts the timer. The penalty stays until you return the MP and remove the contract.",RogueUI.Gold);
+                RogueUI.Label(new Rect(0,r.y,r.width,50),"Every colonist shares the penalty. Survive 60 days in one life to lift it and earn permanent MP once per contract. Early death restarts the timer.",RogueUI.Gold);
                 Rows(Below(r,56),Contract.All.Length,78,(i,row)=>{
                     var c=Contract.All[i];
-                    bool signed=run.Signed(c),paid=run.Vested(c);
-                    RogueUI.Label(new Rect(12,row.y+3,row.width-220,24),c.name+"  ·  "+Contract.Days+" days  ·  +"+c.credit+" MP",RogueUI.Cyan);
+                    bool signed=run.Signed(c);
+                    RogueUI.Label(new Rect(12,row.y+3,row.width-220,24),c.name+"  ·  "+Contract.Days+" days  ·  +"+run.PreviewMP(c.reward)+" permanent MP",RogueUI.Cyan);
                     RogueUI.Label(new Rect(12,row.y+25,row.width-220,22),c.effect,Color.white);
-                    RogueUI.Label(new Rect(12,row.y+47,row.width-220,22),paid?"Fulfilled  ·  MP active":signed?"Signed  ·  Starts next life":"Available",RogueUI.Muted);
+                    RogueUI.Label(new Rect(12,row.y+47,row.width-220,22),signed?"Signed  ·  Starts next life":"Available  ·  Repeatable between lives",RogueUI.Muted);
                     TooltipHandler.TipRegion(row.LeftPart(.65f),c.Def.description);
-                    string label=!signed?"Sign contract":!paid?"Cancel contract":run.MP<c.credit?"Need "+(c.credit-run.MP)+" MP":"Return "+c.credit+" MP";
-                    if(RogueUI.Button(new Rect(row.xMax-195,row.y+17,188,38),label,!paid || run.MP>=c.credit,signed))
-                        Confirm(paid?c.credit:0,()=>run.ToggleContract(c));
+                    if(RogueUI.Button(new Rect(row.xMax-195,row.y+17,188,38),signed?"Cancel contract":"Sign contract",true,signed))
+                        run.ToggleContract(c);
                 });
             }
         }
