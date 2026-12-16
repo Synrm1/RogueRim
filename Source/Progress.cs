@@ -258,6 +258,13 @@ namespace RimRogue
         internal void Settle(Quest q)
         {
             if (q.State != QuestState.EndedSuccess || memory != null || !settled.Add(q.id)) return;
+            // Previously cached offers must not award points or advance the encounter goal.
+            if (PassiveQuest(q))
+            {
+                ForgetOffer(q.id);
+                sites.Remove(q.id);
+                return;
+            }
             switch (q.root?.defName)
             {
                 case "EndGame_VoidAwakening": Story("Void awakening"); return;

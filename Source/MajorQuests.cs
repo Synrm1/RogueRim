@@ -137,8 +137,23 @@ namespace RimRogue
         private Dictionary<int,MajorReward> majorRewards = new Dictionary<int,MajorReward>();
         internal void ForgetOffer(int id) => majorRewards.Remove(id);
 
+        // Match quest scripts, not generated titles, auto-accept flags or threat points.
+        // Individual gravcore missions and the Mechhive ending have separate roots.
+        private static readonly HashSet<string> PassiveRoots = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "MechanoidSignal",       // Receive and inspect the free grav engine.
+            "GravEngine",            // Background tracker for gravcore opportunities.
+            "MonolithMigration",     // Strange signal ends when the monolith arrives.
+            "ReliquaryPilgrims",     // Visitors venerate the relic and leave on their own.
+            "WandererJoins",         // Ordinary walk-in, separate from rescues and threats.
+            "MechanitorStartingMech",
+            "DelayedRewardDropPods",
+            "RefugeeDelayedReward"
+        };
+        internal static bool PassiveQuest(Quest q) => PassiveRoots.Contains(q?.root?.defName);
         internal static bool Major(Quest q) => q != null && !q.hidden && !q.hiddenInUI &&
-            q.root?.defName!="Gravcore_Mechhive" && q.root?.defName.StartsWith("EndGame_",StringComparison.Ordinal) != true;
+            !PassiveQuest(q) && q.root?.defName!="Gravcore_Mechhive" &&
+            q.root?.defName.StartsWith("EndGame_",StringComparison.Ordinal) != true;
 
         internal MajorReward RewardFor(Quest q)
         {

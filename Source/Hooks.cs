@@ -186,6 +186,7 @@ namespace RimRogue
         static void Choosing(QuestPart_Choice __instance) => Offered(__instance.quest);
         static void Finishing(Quest __instance)
         {
+            if (RogueRun.PassiveQuest(__instance)) return;
             Offered(__instance);
             if (RogueRun.Live != null && __instance.PartsListForReading.OfType<QuestPart_SpawnWorldObject>().Any(p=>p.worldObject is Site))
                 RogueRun.Live.RememberSite(__instance.id);
