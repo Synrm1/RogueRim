@@ -31,16 +31,20 @@ namespace RimRogue
                 float x=split+10, width=view.width-x;
                 Rect Line(float top,float height)=>new Rect(x,top,width,height);
                 RogueUI.Label(Line(0,32),"Prestige "+run.PrestigeCount+"  ·  "+run.PrestigeBonus+" RP and MP earnings",RogueUI.Gold);
-                Widgets.DrawBoxSolid(Line(38,82),RogueUI.Panel);
-                RogueUI.Label(Line(40,38).ContractedBy(10,0),run.wallet.mp.ToString("N0")+" MP after refunds  −  500 kept  =  "+run.Sacrifice.ToString("N0")+" MP sacrificed",Color.white);
-                RogueUI.Label(Line(78,38).ContractedBy(10,0),Percent(run.PrestigeCredit)+" this cycle   ·   "+Percent(run.wallet.prestigeMP+run.PrestigeCredit)+" total after prestige",RogueUI.Cyan);
-                RogueUI.Label(Line(124,52),"Every full 100 MP adds 0.1% permanently. You keep "+Math.Min(run.RP,500)+" RP. Discarded RP gives no bonus.",RogueUI.Muted);
-                RogueUI.Label(Line(178,66),"MP purchases and contracts reset. Story rewards, vault contents, Shard purchases and the protagonist’s own progress stay with you.",RogueUI.Muted);
+                Widgets.DrawBoxSolid(Line(38,102),RogueUI.Panel);
+                RogueUI.Label(Line(40,32).ContractedBy(10,0),run.wallet.mp.ToString("N0")+" after refunds  −  500 kept  =  "+run.Sacrifice.ToString("N0")+" Max Points sacrificed",Color.white);
+                RogueUI.Label(Line(72,32).ContractedBy(10,0),Percent(run.PrestigeCredit)+" this cycle   ·   "+Percent(run.wallet.prestigeMP+run.PrestigeCredit)+" total after prestige",RogueUI.Cyan);
+                var grant=Line(104,32).ContractedBy(10,0);
+                RogueUI.Label(grant,"+"+MiracleReward(run.MiracleGrant)+"   ·   New maximum  "+(run.MaximumMiraclePoints+run.MiracleGrant).ToString("N0"),RogueUI.Gold);
+                TooltipHandler.TipRegion(grant,"Earn 1 Miracle Point per prestige and 1 more for every full 10,000 Max Points sacrificed this time.");
+                RogueUI.Label(Line(144,48),"Every full 100 Max Points adds 0.1% permanently. You keep "+Math.Min(run.RP,500)+" RP. Discarded RP gives no bonus.",RogueUI.Muted);
+                RogueUI.Label(Line(194,54),"MP purchases and contracts reset. Story rewards, vault contents, Shard purchases and the protagonist’s own progress stay with you.",RogueUI.Muted);
                 RogueUI.Label(new Rect(0,253,view.width-230,50),"Complete each enabled ending again after every prestige.",RogueUI.Muted);
                 if(RogueUI.Button(new Rect(view.width-217,256,217,42),run.CanPrestige?"Prestige…":"Prestige locked",run.CanPrestige,run.CanPrestige))
                 {
-                    string prompt="Prestige and sacrifice "+run.Sacrifice.ToString("N0")+" MP?\n\n"+
+                    string prompt="Prestige and sacrifice "+run.Sacrifice.ToString("N0")+" Max Points?\n\n"+
                         "Permanent RP and MP bonus   "+run.PrestigeBonus+" → "+Percent(run.wallet.prestigeMP+run.PrestigeCredit)+
+                        "\nMaximum Miracle Points   "+run.MaximumMiraclePoints+" → "+(run.MaximumMiraclePoints+run.MiracleGrant)+
                         "\nRemaining balance   "+Math.Min(500,run.RP)+" RP / 500 MP\n\n"+
                         "This refunds all MP upgrades, including drawback traits. Contracts, scenario and biome selections reset. "+
                         "You keep story milestones, vault contents and Shard purchases.\n\n"+

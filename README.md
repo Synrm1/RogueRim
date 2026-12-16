@@ -75,6 +75,12 @@ Complete each story ending available with your enabled expansions once. **Quests
 - Milestones, extra trait slots, vault contents, Shards and Shard purchases persist. You keep the protagonist's own progress. Every enabled ending must be completed again after prestige. Extra completions from previous cycles do not count.
 - Fractional earnings accumulate separately for RP and MP. Major quest bonuses apply to both base rewards. Rogue Trial MP stays at 10% of the boosted RP actually received, rounded to the nearest whole point. Refunds and temporary MP adjustments earn no bonus.
 
+### Miracle Points
+
+Every prestige permanently increases your maximum by **1 Miracle Point**, plus **1 more for each full 10,000 Max Points sacrificed** in that prestige. The 500 Max Points you keep do not count. Sacrificing 9,999 earns 1 Miracle Point, 10,000 earns 2, and 20,000 earns 3. Leftover amounts do not carry into the next prestige.
+
+Open **Rim Rogue → Miracle** to see your available and maximum Miracle Points. They refill when you start a new life, including forced reincarnation. Loading a save keeps your current balance. Miracle purchases are not available yet.
+
 ### Choosing a starting biome
 
 After launching a ship, choose **Biome** between lives. **Random location** is free and is the default each time. The game picks a random valid settlement site within your chosen biome. If none exists, it selects a random location for free.

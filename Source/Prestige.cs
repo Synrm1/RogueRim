@@ -8,6 +8,7 @@ namespace RimRogue
     public sealed partial class Wallet
     {
         internal int prestiges;
+        internal int miraclePoints, maximumMiraclePoints;
         internal long prestigeMP;
         internal int rpFraction, mpFraction;
         // A win counts only if it happened after the previous prestige. Lifetime
@@ -16,6 +17,8 @@ namespace RimRogue
         private void SavePrestige()
         {
             Scribe_Values.Look(ref prestiges,"prestigeCount");
+            Scribe_Values.Look(ref miraclePoints,"miraclePoints");
+            Scribe_Values.Look(ref maximumMiraclePoints,"maximumMiraclePoints");
             Scribe_Values.Look(ref prestigeMP,"prestigeMP");
             Scribe_Values.Look(ref rpFraction,"prestigeRPFraction");
             Scribe_Values.Look(ref mpFraction,"prestigeMPFraction");
@@ -42,9 +45,13 @@ namespace RimRogue
         internal static string Percent(long mp) => "+"+(mp/1000m).ToString("0.#")+"%";
         internal string PrestigeBonus => Percent(wallet.prestigeMP);
         internal int PrestigeCount => wallet.prestiges;
+        internal int MiraclePoints => wallet.miraclePoints;
+        internal int MaximumMiraclePoints => wallet.maximumMiraclePoints;
 
         // Both reservations and drawback credits affect available MP but leave wallet.mp intact.
         private int Sacrifice => Math.Max(0,wallet.mp-500);
+        private int MiracleGrant => 1+Sacrifice/10000;
+        private static string MiracleReward(int count) => count.ToString("N0")+(count==1 ? " Miracle Point" : " Miracle Points");
         private int PrestigeCredit => Sacrifice/100*100;
         private bool CanPrestige => Between && CycleComplete && wallet.mp>=500;
         private void Prestige()
@@ -52,9 +59,12 @@ namespace RimRogue
             if(!CanPrestige)return;
             int amount=Sacrifice;
             int credit=PrestigeCredit;
+            int miracles=MiracleGrant;
             wallet.prestigeBaseline=StoryGoal.All.ToDictionary(s=>s.name,s=>s.Wins(wallet));
             wallet.prestiges++;
             wallet.prestigeMP+=credit;
+            wallet.maximumMiraclePoints+=miracles;
+            wallet.miraclePoints+=miracles;
 
             // Life memory already excludes purchased traits, genes and passions.
             // Shard purchases and lifetime story rewards are stored separately.
@@ -66,7 +76,7 @@ namespace RimRogue
             wallet.scenario=wallet.biome=null;
             wallet.mp=500;
             wallet.rp=Math.Min(wallet.rp,500);
-            wallet.history.Add("Prestige "+PrestigeCount+"  ·  "+amount.ToString("N0")+" MP sacrificed\n"+
+            wallet.history.Add("Prestige "+PrestigeCount+"  ·  "+amount.ToString("N0")+" Max Points sacrificed  ·  +"+MiracleReward(miracles)+"\n"+
                 Percent(credit)+" earned  ·  "+PrestigeBonus+" total RP and MP bonus");
         }
 

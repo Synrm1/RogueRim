@@ -44,6 +44,8 @@ namespace RimRogue
             if (wallet == null && !game.Scenario.AllParts.Any(part => part is RebirthPart)) return;
             hero = game.InitData.startingAndOptionalPawns[0];
             InitializeEconomy();
+            // Both voluntary and normal rebirths start a new game. Loading a save does not.
+            wallet.miraclePoints=wallet.maximumMiraclePoints;
             openingPending = life == 1;
             if (biomeNotice!=null) Messages.Message(biomeNotice,MessageTypeDefOf.NeutralEvent,false);
         }
