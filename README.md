@@ -124,6 +124,7 @@ The **Miracle** tab appears after your first prestige. Open **Rim Rogue → Mira
 | Eternal Youth | 1 Miracle Point | Reverses the biological age of adult colonists over 21 to 21. Younger colonists and chronological ages are unchanged. |
 | Rewrite Reality | 1 Miracle Point | Ends harmful conditions affecting the current map. Regional effects can end on other maps too. An ongoing source can create a new condition. |
 | Collective Enlightenment | 2 Miracle Points | Gives every free colonist except the protagonist two levels in each enabled skill, up to 20. Passions stay unchanged. |
+| Awakening | 2 Miracle Points | Requires Royalty. Gives each companion on the map you are viewing a first psylink or one more level up to their cap. The protagonist is excluded. |
 | Genesis | 3 Miracle Points | Changes exposed natural soil on the current map to rich soil. Floors, water, sand and rock stay intact. |
 
 ### Choosing a starting biome

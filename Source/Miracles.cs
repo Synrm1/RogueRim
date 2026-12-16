@@ -8,7 +8,7 @@ using Verse.AI.Group;
 
 namespace RimRogue
 {
-    internal enum Miracle { DivineIntervention, SecondChance, PerfectRestoration, EternalYouth, RewriteReality, Genesis, CollectiveEnlightenment }
+    internal enum Miracle { DivineIntervention, SecondChance, PerfectRestoration, EternalYouth, RewriteReality, Genesis, CollectiveEnlightenment, Awakening }
 
     public sealed partial class RogueRun
     {
@@ -27,10 +27,12 @@ namespace RimRogue
             if(Scribe.mode==LoadSaveMode.PostLoadInit && raidPawns==null)raidPawns=new List<Pawn>();
         }
 
-        internal static int MiracleCost(Miracle power) => power==Miracle.Genesis ? 3 : power==Miracle.CollectiveEnlightenment ? 2 : 1;
+        internal static int MiracleCost(Miracle power) => power==Miracle.Genesis ? 3 :
+            power==Miracle.CollectiveEnlightenment || power==Miracle.Awakening ? 2 : 1;
         internal string MiracleBlock(Miracle power)
         {
             if(Live!=this || hero.Dead || openingPending)return "Unavailable";
+            if(power==Miracle.Awakening && !ModsConfig.RoyaltyActive)return "Requires Royalty";
             if(power==Miracle.SecondChance && secondChanceArmed)return "Armed";
             if(TrialShopLocked)return "Trial restriction";
             return MiraclePoints<MiracleCost(power) ? "Insufficient points" : null;
@@ -39,7 +41,7 @@ namespace RimRogue
         internal bool InvokeMiracle(Miracle power,Map map)
         {
             if(MiracleBlock(power)!=null)return false;
-            if((power==Miracle.DivineIntervention || power==Miracle.RewriteReality || power==Miracle.Genesis) &&
+            if((power==Miracle.DivineIntervention || power==Miracle.RewriteReality || power==Miracle.Genesis || power==Miracle.Awakening) &&
                 (map==null || map!=Find.CurrentMap))return false;
             bool changed;
             switch(power)
@@ -51,6 +53,7 @@ namespace RimRogue
                 case Miracle.RewriteReality: changed=RemoveConditions(map);break;
                 case Miracle.Genesis: changed=EnrichSoil(map);break;
                 case Miracle.CollectiveEnlightenment: changed=EnlightenCompanions();break;
+                case Miracle.Awakening: changed=AwakenCompanions(map);break;
                 default:return false;
             }
             if(!changed)
@@ -151,6 +154,21 @@ namespace RimRogue
             }
             PruneRaidPawns();
             return count>0;
+        }
+
+        private bool AwakenCompanions(Map map)
+        {
+            bool changed=false;
+            int limit=LevelLimit;
+            foreach(var pawn in Colonists())
+            {
+                if(pawn==hero || pawn.MapHeld!=map || pawn.health?.hediffSet.GetBrain()==null) continue;
+                int before=pawn.GetPsylinkLevel();
+                if(before>=limit) continue;
+                pawn.ChangePsylinkLevel(1,false);
+                if(pawn.GetPsylinkLevel()>before) changed=true;
+            }
+            return changed;
         }
 
         private bool EnlightenCompanions()
