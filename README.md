@@ -2,7 +2,7 @@
 
 A RimWorld 1.7 mod about one colonist living successive lives on different planets. The repository includes the compiled assembly.
 
-Discalimer: Yes this is AI coded by Astra 6.2 and 6.3
+Disclaimer: Yes this is AI coded by Astra 6.2 and 6.3
 
 ## Install
 
