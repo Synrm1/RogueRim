@@ -20,6 +20,7 @@ namespace RimRogue
         private HairDef hair;
         private BeardDef beard;
         private Color hairColor, skinColor;
+        private List<RememberedFacePart> faceParts;
         private XenotypeDef xenotype;
         private string xenotypeName;
         private List<GeneDef> endogenes;
@@ -47,6 +48,7 @@ namespace RimRogue
             beard = p.style?.beardDef;
             hairColor = p.story.HairColor;
             skinColor = p.story.SkinColorBase;
+            faceParts = RememberedFacePart.Capture(p);
             if (p.genes != null)
             {
                 xenotype = p.genes.Xenotype;
@@ -145,6 +147,8 @@ namespace RimRogue
             p.story.HairColor = hairColor;
             p.story.SkinColorBase = skinColor;
             if (p.style != null && beard != null) p.style.beardDef = beard;
+            if (faceParts != null)
+                foreach (var part in faceParts) part?.Apply(p);
             if (ModsConfig.AnomalyActive)
             {
                 if (touched) p.health.AddHediff(DefDatabase<HediffDef>.GetNamed("VoidTouched"));
@@ -176,6 +180,7 @@ namespace RimRogue
             Scribe_Defs.Look(ref beard, "beard");
             Scribe_Values.Look(ref hairColor, "hairColor");
             Scribe_Values.Look(ref skinColor, "skinColor");
+            Scribe_Collections.Look(ref faceParts, "facialAnimationParts", LookMode.Deep);
             Scribe_Defs.Look(ref xenotype, "xenotype");
             Scribe_Values.Look(ref xenotypeName, "xenotypeName");
             Scribe_Collections.Look(ref endogenes, "endogenes", LookMode.Def);
