@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using RimWorld;
 using RimWorld.Planet;
@@ -87,15 +88,37 @@ namespace RimRogue
             Find.WindowStack.Add(boundary);
         }
 
+        private bool SaveCheckpoint(out string checkpoint)
+        {
+            string name = "Rim Rogue - Life " + life + " - " + Guid.NewGuid().ToString("N").Substring(0, 10);
+            checkpoint = name;
+            try
+            {
+                GameDataSaveLoader.SaveGame(name);
+                // RimSaves prefixes the physical filename with the active virtual folder.
+                // Match the complete unique name in that folder, including its random suffix.
+                foreach (var file in GenFilePaths.AllSavedGameFiles)
+                {
+                    string actual = Path.GetFileNameWithoutExtension(file.Name);
+                    if (!actual.EndsWith(name, StringComparison.Ordinal) || !file.Exists || file.Length == 0) continue;
+                    checkpoint = actual;
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error("[Rim Rogue] Could not save or verify checkpoint " + name + ".\n" + ex);
+            }
+            return false;
+        }
+
         private void BeginNextLife()
         {
             if (changingWorld || !IdeologyFileReady()) return;
             changingWorld = true;
             // Store the completed life before dismantling its world. A loaded
             // checkpoint presents the same choice even if the corpse was destroyed.
-            var checkpoint = "Rim Rogue - Life " + life + " - " + Guid.NewGuid().ToString("N").Substring(0, 10);
-            GameDataSaveLoader.SaveGame(checkpoint);
-            if (!SaveGameFilesUtility.SavedGameNamedExists(checkpoint))
+            if (!SaveCheckpoint(out string checkpoint))
             {
                 changingWorld = false;
                 Find.WindowStack.Add(new Dialog_MessageBox("Rim Rogue could not write the end-of-life save. Check your save folder and free space, then try again."));
