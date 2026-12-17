@@ -82,8 +82,9 @@ namespace RimRogue
             RogueUI.Label(traitRect,traits.Length==0 ? "No traits" : traits.Truncate(traitRect.width),RogueUI.Muted);
             if (traits.Length>0) TooltipHandler.TipRegion(traitRect,traits);
 
-            RogueUI.Label(new Rect(12,62,r.width-24,34),"Skills",RogueUI.Cyan,GameFont.Medium);
             var skills=hero.skills.skills.Where(s=>!s.TotallyDisabled).OrderByDescending(s=>s.Level).ToList();
+            RogueUI.Label(new Rect(12,62,r.width-24,34),"Skills",RogueUI.Cyan,GameFont.Medium);
+            float numberWidth=Math.Max(35f,Text.CalcSize((skills.FirstOrDefault()?.Level ?? 0).ToString()).x+6f);
             int rows=Math.Max(1,(skills.Count+1)/2);
             var view=new Rect(0,102,r.width,r.height-152);
             float rowHeight=Mathf.Clamp(view.height / rows,40f,58f);
@@ -97,13 +98,13 @@ namespace RimRogue
                 float x=(i/rows)*(column+12), y=i%rows*rowHeight;
                 var row=new Rect(x,y,column,rowHeight-4);
                 Widgets.DrawBoxSolid(row,RogueUI.Panel);
-                RogueUI.Label(new Rect(x+12,y,column-92,row.height-6),skill.def.LabelCap,Color.white);
-                RogueUI.PassionIcon(new Rect(row.xMax-67,row.center.y-13,20,20),skill.passion);
-                RogueUI.Label(new Rect(row.xMax-48,y,35,row.height-6),skill.Level.ToString(),RogueUI.Gold,GameFont.Small,TextAnchor.MiddleRight);
+                RogueUI.Label(new Rect(x+12,y,column-57-numberWidth,row.height-6),skill.def.LabelCap,Color.white);
+                RogueUI.PassionIcon(new Rect(row.xMax-32-numberWidth,row.center.y-13,20,20),skill.passion);
+                RogueUI.Label(new Rect(row.xMax-13-numberWidth,y,numberWidth,row.height-6),skill.Level.ToString(),RogueUI.Gold,GameFont.Small,TextAnchor.MiddleRight);
                 var bar=new Rect(x+12,row.yMax-7,column-24,3);
                 Widgets.DrawBoxSolid(bar,RogueUI.Surface);
                 bar.width*=Mathf.Clamp01(skill.Level/20f);
-                Widgets.DrawBoxSolid(bar,RogueUI.Cyan);
+                Widgets.DrawBoxSolid(bar,skill.Level>20 ? RogueUI.Gold : RogueUI.Cyan);
             }
             Widgets.EndScrollView();
 
