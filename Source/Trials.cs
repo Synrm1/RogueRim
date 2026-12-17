@@ -22,10 +22,8 @@ namespace RimRogue
             return null;
         }
 
-        internal int TrialStreak => board.streak;
-        internal int StreakBonus => board.streak>=10 ? 25 : Math.Min(4,board.streak)*5;
-        private int TrialPayout(int tenths,out int remainder) =>
-            Trial.Reward(Scaled(tenths,wallet.trialFraction,out remainder),10);
+        private int TrialPayout(Trial t,int step,out int remainder) =>
+            Trial.Reward(Scaled(t.Earnings(step),wallet.trialFraction,out remainder),10);
         // Include all home maps so moving the protagonist to an outpost cannot lower the challenge.
         internal int TrialStep
         {
@@ -37,8 +35,7 @@ namespace RimRogue
                 return TrialWealth.Step(silver);
             }
         }
-        internal int TrialReward(Trial t) => TrialPayout(Running(t.id)?.earned ??
-            t.Earnings(TrialStep,StreakBonus),out _);
+        internal int TrialReward(Trial t) => TrialPayout(t,Running(t.id)?.step ?? TrialStep,out _);
         internal int TrialTarget(Trial t) => Running(t.id)?.goal ?? t.Target(TrialStep);
         internal int TrialDays => Math.Max(0,(int)Math.Ceiling((board.next-Now)/(double)Day));
         internal int TrialTime(TrialState state) => Math.Max(0,state.start+state.duration*Day-Now);
@@ -145,7 +142,7 @@ namespace RimRogue
             Map map=hero.Map;
             int step=TrialStep;
             var trials=new TrialState { id=t.id,start=Now,step=step,goal=t.Target(step),duration=t.Days(step),
-                earned=t.Earnings(step,StreakBonus),mapId=map.uniqueID,origin=map.Tile.tileId,
+                mapId=map.uniqueID,origin=map.Tile.tileId,
                 wealth=map.wealthWatcher.WealthTotal,threat=Find.Storyteller.difficulty.threatScale,
                 raidPoints=t.Raid ? t.FirstRaidPoints(StorytellerUtility.DefaultThreatPointsNow(map),step) : 0 };
             if(t.id=="migration") trials.oldHomes=Find.Maps.Where(m=>m.IsPlayerHome).Select(m=>m.Tile.tileId).ToList();
@@ -155,7 +152,7 @@ namespace RimRogue
                 (t.Raid && !LaunchTrialRaid(map,trials)))
             {
                 EndConditions(trials);
-                Messages.Message("The trial could not start. Your choices and streak are unchanged.",MessageTypeDefOf.RejectInput,false);
+                Messages.Message("The trial could not start. Your offers are unchanged.",MessageTypeDefOf.RejectInput,false);
                 return;
             }
             bool wasSuppressed=SuspendsPowers;
@@ -176,18 +173,17 @@ namespace RimRogue
             bool suppressed=SuspendsPowers;
             if(!board.active.Remove(last)) return;
             Trial t=Trial.Get(last.id);
-            board.streak=success ? board.streak+1 : 0;
             EndConditions(last);
             if(suppressed && !SuspendsPowers && !hero.Dead && memory==null) ApplyUpgrades(hero,wallet,true);
             if(!success)
             {
-                Messages.Message(t.title+" failed  ·  "+why+". Trial streak reset.",MessageTypeDefOf.NegativeEvent,false);
+                Messages.Message(t.title+" failed  ·  "+why+".",MessageTypeDefOf.NegativeEvent,false);
                 return;
             }
             board.cooldowns[t.id]=Now+30*Day;
-            int bonus=TrialPayout(last.earned,out wallet.trialFraction);
+            int bonus=TrialPayout(t,last.step,out wallet.trialFraction);
             wallet.mp+=bonus;earnedMP+=bonus;
-            Messages.Message(t.title+" complete  ·  +"+bonus+" permanent MP  ·  Streak "+board.streak,MessageTypeDefOf.PositiveEvent,false);
+            Messages.Message(t.title+" complete  ·  +"+bonus+" permanent MP",MessageTypeDefOf.PositiveEvent,false);
         }
 
         private void EnsureTrials()

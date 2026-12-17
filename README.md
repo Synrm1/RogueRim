@@ -27,7 +27,7 @@ From life 2 onward, the protagonist skips random starting health conditions such
 
 After a life ends, preview a scenario or keep the free solo start. Scenario MP returns when that life ends. The estimate sums the normal market value of defined starting and scattered goods, fixed animals and mechs, divides by ten and rounds up. Colonists, random pets, research and custom scripted assets have no fixed price in this estimate. The picker reads scenario definitions with standard starting pawn configuration. Custom scenarios requiring their own setup pages may need separate compatibility work.
 
-To end a run early, open **Rim Rogue → Overview → Force reincarnate**. Confirming ends the current life and opens the usual between-lives menu. Change your traits, passions or other choices, then select **Begin life** when ready. Normal inheritance and vault storage apply. Any active trial fails without a reward. Cancel the confirmation to continue the current life unchanged.
+To end a run early, open **Rim Rogue → Overview → Force reincarnate**. Confirming ends the current life and opens the usual between-lives menu. Change your traits, passions or other choices, then select **Begin life** when ready. Normal inheritance and vault storage apply. Unfinished trials expire without rewards. Cancel the confirmation to continue the current life unchanged.
 
 The game saves a checkpoint before replacing the world. Load it to retry selection or generation.
 
@@ -69,8 +69,9 @@ Browse all **43 trials** by category.
 - **Offers** — Open **Quests → Rogue Trials** at the start of each life for up to three offers. Unaccepted offers refresh every **5 days**. Accept trials at home. Active trials keep their progress, timers and restrictions across refreshes.
 - **Slots** — Start with **3 quest slots**. The first win for each distinct required ending adds one permanent slot, up to eight with all five endings. Empire and Deserters share the Royal Ascent slot. Optional mod endings grant no slots.
 - **Availability** — Your colony, research and enabled expansions determine which trials can appear. More developed colonies see tougher offers.
-- **Rewards** — Each table shows **base permanent MP** before wealth, streak and prestige bonuses. The game applies bonuses before rounding to the nearest whole MP, with halves rounded up. Your RP balance has no effect. Completed trials have a 30-day cooldown.
-- **Streaks** — Each consecutive win adds 5% to future rewards, up to 20%. At ten wins the bonus rises to 25%. The bonus locks in when you accept. Skipping offers keeps your streak. Failure, abandonment, lowering threat scale or death resets it. Progress survives saving and loading. Rebirth clears unfinished trials.
+- **Rewards** — Each table shows **base permanent MP** before wealth and prestige bonuses. The game applies bonuses before rounding to the nearest whole MP, with halves rounded up. Your RP balance has no effect. Completed trials have a 30-day cooldown.
+- **Progress** — Saving and loading preserves progress within the same life. Lowering the threat scale fails active trials. Failing or abandoning a trial pays nothing. Each trial’s reward is independent of previous wins or losses.
+- **Reincarnation** — Death and forced reincarnation end all unfinished trials without rewards. Each new life starts with fresh offers and empty quest slots. Progress, timers, restrictions and cooldowns from the previous life expire. Permanent MP already earned and unlocked quest slots carry over.
 
 The **time limit** starts at acceptance. Only new progress counts. When an objective calls for consecutive days, finish that stretch within the time limit. For example, A Place Called Home gives you 60 days to maintain high mood for 30 days in a row.
 
@@ -88,14 +89,14 @@ All 43 trials use the combined wealth of your home maps. Offers update as you cr
 | 800,000 | 225% | 975% | 125% | 150% |
 | 1,600,000 and above | 250% | 1,300% | 130% | 160% |
 
-At **200,000 silver**, Blood Tribute sends a **713-point raid** and pays **7 permanent MP** before streak and prestige bonuses. Stockpiler requires **3,500 crops** and Eternal Night lasts **13 days**.
+At **200,000 silver**, Blood Tribute sends a **713-point raid** and pays **7 permanent MP** before any prestige bonus. Stockpiler requires **3,500 crops** and Eternal Night lasts **13 days**.
 
 The tables below show starting values. Check the **Scaling** column to see what changes for each trial.
 
 - **Single raid** and **Waves** increase raid points. The number and timing of waves stay the same.
 - **Quantity** raises the amount you must produce, research or accumulate.
 - **Survival** extends the full trial, including any imposed conditions.
-- **Hold** extends both the required consecutive days and the deadline by the same number of days. You keep the original amount of time to recover from a broken streak.
+- **Hold** extends both the required consecutive days and the deadline by the same number of days. If the count resets, you still have the same amount of extra time to try again.
 - **Deadline** keeps the objective fixed and cuts the time limit by 5% of its original length per step, rounded to whole days. Each step removes at least one day.
 
 ### Combat trials

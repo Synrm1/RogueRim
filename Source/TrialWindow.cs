@@ -30,14 +30,11 @@ namespace RimRogue
                 trialBlocks.Clear();
             }
 
-            var slots=new Rect(0,area.y,area.width*.34f,34);
+            var slots=new Rect(0,area.y,area.width*.5f,34);
             RogueUI.Label(slots,"Quest slots   "+active.Count+" / "+owner.QuestSlots,RogueUI.Cyan);
             TooltipHandler.TipRegion(slots,"3 starting slots  ·  +"+(owner.QuestSlots-3)+" from endings\nEach required story ending adds one permanent quest slot on its first win. Royal Ascent branches share a slot.");
             string when=owner.TrialDays+" day"+(owner.TrialDays==1?"":"s");
-            RogueUI.Label(new Rect(slots.xMax,area.y,area.width*.32f,34),"Refresh in "+when,RogueUI.Muted,GameFont.Small,TextAnchor.MiddleCenter);
-            var streak=new Rect(area.width*.66f,area.y,area.width*.34f,34);
-            RogueUI.Label(streak,"Streak "+owner.TrialStreak+"   ·   +"+owner.StreakBonus+"% MP",RogueUI.Gold,GameFont.Small,TextAnchor.MiddleRight);
-            TooltipHandler.TipRegion(streak,"Consecutive wins increase the next trial's permanent MP by 5% each up to 20%, then 25% after ten wins. The bonus locks in on acceptance. Failure, abandonment or death resets the streak.");
+            RogueUI.Label(new Rect(slots.xMax,area.y,area.width-slots.width,34),"Refresh in "+when,RogueUI.Muted,GameFont.Small,TextAnchor.MiddleRight);
 
             var body=new Rect(0,area.y+38,area.width,area.height-38);
             float height=body.width<740 ? 124 : 99;
@@ -101,7 +98,7 @@ namespace RimRogue
             var payout=new Rect(card.xMax-168,card.center.y-37,156,28);
             RogueUI.Label(payout,"+"+mp+" permanent MP",RogueUI.Gold,GameFont.Small,TextAnchor.MiddleCenter);
             string wealth="Colony wealth   +"+(TrialWealth.Percent(step)-100)+"% permanent MP";
-            TooltipHandler.TipRegion(payout,wealth+"\nIncludes streak and prestige bonuses.\n"+
+            TooltipHandler.TipRegion(payout,wealth+"\nThe reward includes any prestige bonus.\n"+
                 "Total home wealth sets difficulty and permanent MP. Both lock in at acceptance.\n"+
                 "Each step from 50,000 to 1,600,000 silver adds 25% at each doubling.");
             string block=null;
@@ -109,9 +106,9 @@ namespace RimRogue
             if(RogueUI.Button(new Rect(payout.x,card.center.y-4,156,36),active?"Abandon trial":block??"Accept trial",block==null,!active && block==null))
             {
                 var run=owner;
-                string text=active ? "Abandon "+t.title+"? You will lose your streak and receive no reward." :
+                string text=active ? "Abandon "+t.title+"? You will lose your progress on this trial and receive no reward." :
                     t.title+"   ·   "+days+" days\n\n"+objective+"\n\n"+wealth+"\nReward   +"+mp+" permanent MP. "+
-                    "Lowering threat scale, abandoning the trial or dying resets your streak.";
+                    "Lowering the threat scale fails this trial. Unfinished trials expire at reincarnation.";
                 if(!active && t.Raid)
                 {
                     int points=t.FirstRaidPoints(StorytellerUtility.DefaultThreatPointsNow(run.Hero.Map),step);

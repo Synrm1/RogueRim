@@ -121,7 +121,7 @@ namespace RimRogue
             string prompt="End life "+run.Life+" and open the between-lives menu?\n\n"+
                 "You can change traits, passions and other choices before you begin life "+(run.Life+1)+".\n\n"+
                 "Your usual progression carries over. Your colony and items outside the vault stay behind."+
-                (run.ActiveCount==0 ? "" : "\n\nAll active trials will fail without rewards.");
+                (run.ActiveCount==0 ? "" : "\n\nUnfinished trials expire without rewards.");
             var dialog=Dialog_MessageBox.CreateConfirmation(prompt,()=>{
                 if(!run.CanForceReincarnate)return;
                 Find.MainTabsRoot.EscapeCurrentTab(false);

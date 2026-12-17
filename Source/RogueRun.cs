@@ -78,8 +78,12 @@ namespace RimRogue
             // being processed. Let the corpse finish spawning before resurrection.
             if(secondChanceArmed && dead.Dead)return;
             if(started>=0 && Now-started>=Contract.Days*GenDate.TicksPerDay) CheckContracts();
-            foreach(var active in board.active.ToArray()) FinishTrial(active,false,"life ended");
+            // End trial effects before taking the life snapshot. Unfinished trials pay nothing.
+            var previousBoard=board;
+            bool restorePowers=SuspendsPowers && !dead.Dead;
             board=new TrialBoard();
+            foreach(var active in previousBoard.active) EndConditions(active);
+            if(restorePowers) ApplyUpgrades(dead,wallet,true);
             memory = new LifeMemory(dead);
             memory.Prepare(wallet);
             Archive();

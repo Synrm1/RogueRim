@@ -62,8 +62,7 @@ namespace RimRogue
             if(rule==TrialRule.Deadline) return Math.Max(1,Math.Min(days-step,Reward(days,TrialWealth.Deadline(step))));
             return days;
         }
-        internal int Earnings(int step,int streakBonus) =>
-            (int)Math.Round(mpTenths*TrialWealth.Percent(step)*(100+streakBonus)/10000d,MidpointRounding.AwayFromZero);
+        internal int Earnings(int step) => Reward(mpTenths,TrialWealth.Percent(step));
         internal string Objective(int goal,int duration) => string.Format(objective,goal,duration);
         internal static readonly int[] Weights={40,30,20,8,2};
         private static readonly int[] Terms={10,15,20,30,60};
@@ -135,7 +134,7 @@ namespace RimRogue
     // Stored in this world's game component, never copied into the next life's wallet.
     internal sealed class TrialBoard : IExposable
     {
-        internal int next, streak;
+        internal int next;
         internal List<string> offers=new List<string>();
         internal Dictionary<string,int> cooldowns=new Dictionary<string,int>();
         internal List<TrialState> active=new List<TrialState>();
@@ -143,7 +142,6 @@ namespace RimRogue
         public void ExposeData()
         {
             Scribe_Values.Look(ref next,"nextOffer");
-            Scribe_Values.Look(ref streak,"streak");
             Scribe_Collections.Look(ref offers,"offers",LookMode.Value);
             Scribe_Collections.Look(ref cooldowns,"cooldowns",LookMode.Value,LookMode.Value);
             Scribe_Collections.Look(ref active,"acceptedTrials",LookMode.Deep);
@@ -158,7 +156,7 @@ namespace RimRogue
 
     internal sealed class TrialState : IExposable
     {
-        internal int start, mapId, origin, earned, wave, nextWave, holdSince=-1, step, goal=-1, duration;
+        internal int start, mapId, origin, wave, nextWave, holdSince=-1, step, goal=-1, duration;
         internal string id;
         internal float progress, wealth, threat, raidPoints;
         internal bool hurt;
@@ -174,7 +172,6 @@ namespace RimRogue
             Scribe_Values.Look(ref start,"accepted");
             Scribe_Values.Look(ref mapId,"map");
             Scribe_Values.Look(ref origin,"origin");
-            Scribe_Values.Look(ref earned,"reward");
             Scribe_Values.Look(ref step,"wealthStep");
             Scribe_Values.Look(ref goal,"lockedGoal",-1);
             Scribe_Values.Look(ref duration,"lockedDays");
