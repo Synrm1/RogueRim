@@ -8,7 +8,7 @@ namespace RimRogue
 {
     public sealed partial class Wallet : IExposable
     {
-        public int rp, mp = 500;
+        public int rp, mp;
         public Dictionary<SkillDef, Passion> purchased = new Dictionary<SkillDef, Passion>();
         public List<SkillDef> passions = new List<SkillDef>();
         public void ExposeData()

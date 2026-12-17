@@ -75,8 +75,8 @@ namespace RimRogue
                 {
                     ("First light", "If you can read this, the transfer worked. You wake alone, naked and empty-handed. Find food and shelter. Open Rim Rogue on the bottom bar to see your quests."),
                     ("RP  /  Rogue Points", "Each life begins with full RP. Spend it on supplies, events and upgrades. Each day restores 1% of your available MP as RP, up to your limit."),
-                    ("MP  /  Max Points", "You begin with 500 MP. Story quests and Rogue Trials grant permanent MP until prestige. Drawbacks grant temporary MP while selected."),
-                    ("Before you spend", "Each available MP gives you 1 starting RP. Reserve 100 of your 500 MP for a passion and you enter the colony with 400 RP. Choose carefully."),
+                    ("MP  /  Max Points", "Your first life starts with 0 MP. Earn permanent MP from Rogue Trials and story quests. Each prestige leaves you with 500 MP."),
+                    ("Before you spend", "Each available MP gives you 1 starting RP. Upgrades reserve MP. Drawbacks grant temporary MP only while selected."),
                     ("When you die", "You leave this world, your gear and your companions behind. Your skills, passions and traits survive. Change your upgrades, choose a new start and wake under another sky.")
                 };
                 float width=area.width-18;

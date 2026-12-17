@@ -13,7 +13,9 @@ Disclaimer: Yes this is AI coded by Astra 6.2 and 6.3
 
 ## Lives and points
 
-You begin with **500 MP**. Each life starts with **RP equal to available MP** after reservations. A 100 MP passion leaves 400 starting RP. After each full day, you recover **1% of available MP as RP**, up to your current limit. Fractional points accumulate until you can receive a whole RP. At 150 MP you recover 3 RP every two days. Time at full RP gives no extra credit. Unspent RP expires at reincarnation. **Permanent MP** carries across lives until prestige. Drawbacks grant **temporary MP** only while selected and contribute nothing to prestige.
+Your first life starts with **0 MP**. Earn **permanent MP** from Rogue Trials and story quests. It carries across lives until prestige. **Each prestige leaves you with 500 MP** before reservations. Drawbacks grant **temporary MP** only while selected and contribute nothing to prestige.
+
+Each life starts with **RP equal to available MP** after reservations. With no drawbacks selected, you begin your first life with **0 RP**. After each full day, you recover **1% of available MP as RP**, up to your current limit. Fractional points accumulate until you can receive a whole RP. At 150 MP you recover 3 RP every two days. Time at full RP gives no extra credit. Unspent RP expires at reincarnation.
 
 The first life opens with a guide to survival, rebirth and point limits. At the start and between lives, choose passions, traits and permanent genes. A minor passion reserves 100 MP and a major passion reserves 500 MP total. Trait prices use rarity, degree and strength. Drawbacks grant temporary MP that must be available to give back when refunded. The initial trait limit follows the game's generation range. The first victory in each required story ending adds one permanent trait slot and one permanent quest slot. With all expansions enabled, you can earn five extra slots. Repeat victories keep paying permanent MP and advancing their own rewards. Trait slots cannot be purchased. Mods that replace trait generation independently may use different limits.
 
