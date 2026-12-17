@@ -30,7 +30,7 @@ namespace RimRogue
             foreach(var def in Conditions(t))
             {
                 // Allow one polling interval for the trial to settle before natural expiration.
-                var condition=GameConditionMaker.MakeCondition(def,t.days*Day+251);
+                var condition=GameConditionMaker.MakeCondition(def,trials.duration*Day+251);
                 if(condition is GameCondition_PsychicEmanation drone)
                 {
                     drone.gender=hero.gender;
@@ -117,7 +117,7 @@ namespace RimRogue
                 state.progress=state.wave;
                 state.raiders.Clear();
             }
-            if(TrialTime(state)==0 || state.wave>=t.target || Now<state.nextWave)return;
+            if(TrialTime(state)==0 || state.wave>=state.goal || Now<state.nextWave)return;
             if(t.id=="horde" && state.raiders.Count>0)return;
             if(!LaunchTrialRaid(map,state))state.nextWave=Now+GenDate.TicksPerHour;
         }

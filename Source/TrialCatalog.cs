@@ -8,34 +8,69 @@ namespace RimRogue
 {
     internal enum TrialGroup { Combat, Production, Colony, Restriction, Calamity, Mythical, Community }
     internal enum TrialTier { Common, Uncommon, Rare, Legendary, Mythical }
+    internal enum TrialRule { Raid, Quantity, Hold, Survive, Deadline }
+
+    internal static class TrialWealth
+    {
+        private static readonly int[] Thresholds={50000,100000,200000,400000,800000,1600000};
+        internal static int Step(float silver)
+        {
+            int step=0;
+            while(step<Thresholds.Length && silver>=Thresholds[step]) step++;
+            return step;
+        }
+        internal static int Percent(int step) => 100+25*step;
+        internal static int Endurance(int step) => 100+10*step;
+        internal static int Deadline(int step) => 100-5*step;
+        // Single raids start from a flat budget. Waves already use storyteller wealth scaling.
+        internal static int SingleRaid(int step) => 100+50*step+25*step*step;
+        internal static int Wave(int step) => 100+5*step;
+    }
+
     internal sealed class Trial
     {
         internal readonly string id, title, objective;
         internal readonly TrialGroup group;
         internal readonly TrialTier tier;
+        internal readonly TrialRule rule;
         internal readonly int mpTenths, days, target;
         internal readonly bool survival;
-        internal bool Raid => (group==TrialGroup.Combat && id!="base") || id=="last" || id=="wrath" || id=="defense";
+        internal bool Raid => rule==TrialRule.Raid;
         internal int WaveDays => id=="last" ? 10 : id=="horde" ? 0 : 5;
-        internal int FirstRaidPoints(float threat)
+        internal int FirstRaidPoints(float threat,int step)
         {
             switch(id)
             {
-                case "blood": return 150;
-                case "untouched": return 200;
-                case "scrap": return 350;
-                case "army": return 600;
-                default: return Math.Max(100,(int)Math.Round(threat));
+                case "blood": return Reward(150,TrialWealth.SingleRaid(step));
+                case "untouched": return Reward(200,TrialWealth.SingleRaid(step));
+                case "scrap": return Reward(350,TrialWealth.SingleRaid(step));
+                case "army": return Reward(600,TrialWealth.SingleRaid(step));
+                default: return Reward(Math.Max(100,(int)Math.Round(threat)),TrialWealth.Wave(step));
             }
         }
-        internal string Objective(int goal) => string.Format(objective,goal);
-        internal int Target(int scale) => objective.Contains("{0:N0}") ? Reward(target,scale) : target;
+        internal int Target(int step)
+        {
+            if(rule==TrialRule.Quantity) return Reward(target,TrialWealth.Percent(step));
+            if(rule==TrialRule.Hold) return Reward(target,TrialWealth.Endurance(step));
+            return target;
+        }
+        internal int Days(int step)
+        {
+            // Keep the same recovery window if a consecutive-day objective resets.
+            if(rule==TrialRule.Hold) return days+Target(step)-target;
+            if(rule==TrialRule.Survive) return Reward(days,TrialWealth.Endurance(step));
+            if(rule==TrialRule.Deadline) return Math.Max(1,Math.Min(days-step,Reward(days,TrialWealth.Deadline(step))));
+            return days;
+        }
+        internal int Earnings(int step,int streakBonus) =>
+            (int)Math.Round(mpTenths*TrialWealth.Percent(step)*(100+streakBonus)/10000d,MidpointRounding.AwayFromZero);
+        internal string Objective(int goal,int duration) => string.Format(objective,goal,duration);
         internal static readonly int[] Weights={40,30,20,8,2};
         private static readonly int[] Terms={10,15,20,30,60};
 
-        private Trial(TrialGroup group,string id,string title,string objective,int mpTenths,int target=0,int days=0)
+        private Trial(TrialGroup group,TrialRule rule,string id,string title,string objective,int mpTenths,int target=0,int days=0)
         {
-            this.group=group; this.id=id; this.title=title; this.objective=objective;
+            this.group=group; this.rule=rule; this.id=id; this.title=title; this.objective=objective;
             this.mpTenths=mpTenths; this.target=target;
             tier=group==TrialGroup.Mythical ? TrialTier.Mythical : mpTenths<=50 ? TrialTier.Common :
                 mpTenths<=100 ? TrialTier.Uncommon : mpTenths<=150 ? TrialTier.Rare : TrialTier.Legendary;
@@ -43,55 +78,55 @@ namespace RimRogue
             survival=target==0 || id=="last" || id=="wrath";
         }
         internal static readonly Trial[] All={
-            new Trial(TrialGroup.Community,"shepherd","The Shepherd","Keep at least 5 of your current colonists for 60 days without any colonist deaths.",200,0,60),
-            new Trial(TrialGroup.Community,"delegate","The Delegator","Leave all work assignments to companions for 30 days. Stay in a group.",150,0,30),
-            new Trial(TrialGroup.Community,"defense","Strength in Numbers","Defeat 3 raids, 5 days apart. Keep the protagonist out of combat.",250,3,60),
-            new Trial(TrialGroup.Community,"school","School of Excellence","Have 5 colonists newly reach level 20 in 5 different skills.",300,5,120),
-            new Trial(TrialGroup.Community,"home","A Place Called Home","Keep at least 10 colonists above 80% mood for 30 consecutive days.",250,30,60),
-            new Trial(TrialGroup.Community,"refuge","No One Left Behind","Rescue and recruit 5 different downed outsiders unrelated to the colony.",200,5,120),
-            new Trial(TrialGroup.Community,"generation","The Next Generation","Raise 3 children to adulthood in the colony.",500,3,300),
-            new Trial(TrialGroup.Community,"civilization","Civilization","Keep at least 30 colonists for 60 consecutive days.",500,60,90),
+            new Trial(TrialGroup.Community,TrialRule.Survive,"shepherd","The Shepherd","Keep at least 5 of your current colonists for {1} days without any colonist deaths.",200,0,60),
+            new Trial(TrialGroup.Community,TrialRule.Survive,"delegate","The Delegator","Leave all work assignments to companions for {1} days. Stay in a group.",150,0,30),
+            new Trial(TrialGroup.Community,TrialRule.Raid,"defense","Strength in Numbers","Defeat 3 raids, 5 days apart. Keep the protagonist out of combat.",250,3,60),
+            new Trial(TrialGroup.Community,TrialRule.Deadline,"school","School of Excellence","Have 5 colonists newly reach level 20 in 5 different skills.",300,5,120),
+            new Trial(TrialGroup.Community,TrialRule.Hold,"home","A Place Called Home","Keep at least 10 colonists above 80% mood for {0} consecutive days.",250,30,60),
+            new Trial(TrialGroup.Community,TrialRule.Deadline,"refuge","No One Left Behind","Rescue and recruit 5 different downed outsiders unrelated to the colony.",200,5,120),
+            new Trial(TrialGroup.Community,TrialRule.Deadline,"generation","The Next Generation","Raise 3 children to adulthood in the colony.",500,3,300),
+            new Trial(TrialGroup.Community,TrialRule.Hold,"civilization","Civilization","Keep at least 30 colonists for {0} consecutive days.",500,60,90),
 
-            new Trial(TrialGroup.Combat,"blood","Blood Tribute","Defeat the raiders sent to your home.",40,1),
-            new Trial(TrialGroup.Combat,"scrap","Scrapyard","Defeat a mechanoid raid at home.",75,1),
-            new Trial(TrialGroup.Combat,"untouched","Untouchable","Defeat the raid without the protagonist taking damage.",100,1),
-            new Trial(TrialGroup.Combat,"base","Extermination","Defeat a hostile settlement.",125,1),
-            new Trial(TrialGroup.Combat,"army","One Man Army","Defeat a large raid at home.",150,1),
-            new Trial(TrialGroup.Combat,"horde","Endless Horde","Defeat 3 raids. Each victory immediately triggers the next wave.",250,3),
+            new Trial(TrialGroup.Combat,TrialRule.Raid,"blood","Blood Tribute","Defeat the raiders sent to your home.",40,1),
+            new Trial(TrialGroup.Combat,TrialRule.Raid,"scrap","Scrapyard","Defeat a mechanoid raid at home.",75,1),
+            new Trial(TrialGroup.Combat,TrialRule.Raid,"untouched","Untouchable","Defeat the raid without the protagonist taking damage.",100,1),
+            new Trial(TrialGroup.Combat,TrialRule.Deadline,"base","Extermination","Defeat a hostile settlement.",125,1),
+            new Trial(TrialGroup.Combat,TrialRule.Raid,"army","One Man Army","Defeat a large raid at home.",150,1),
+            new Trial(TrialGroup.Combat,TrialRule.Raid,"horde","Endless Horde","Defeat 3 raids. Each victory immediately triggers the next wave.",250,3),
 
-            new Trial(TrialGroup.Production,"harvest","Stockpiler","Harvest {0:N0} units of crops.",30,2000),
-            new Trial(TrialGroup.Production,"components","Industrialist","Manufacture {0:N0} components.",50,50),
-            new Trial(TrialGroup.Production,"arms","Arms Dealer","Craft {0:N0} weapons of excellent quality or better.",75,10),
-            new Trial(TrialGroup.Production,"medicine","Pharmaceutical Empire","Produce {0:N0} units of medicine.",100,200),
-            new Trial(TrialGroup.Production,"master","Master Craftsman","Craft 3 masterwork or better items.",125,3),
-            new Trial(TrialGroup.Production,"legend","Divine Inspiration","Craft a legendary item.",200,1),
+            new Trial(TrialGroup.Production,TrialRule.Quantity,"harvest","Stockpiler","Harvest {0:N0} units of crops.",30,2000),
+            new Trial(TrialGroup.Production,TrialRule.Quantity,"components","Industrialist","Manufacture {0:N0} components.",50,50),
+            new Trial(TrialGroup.Production,TrialRule.Quantity,"arms","Arms Dealer","Craft {0:N0} weapons of excellent quality or better.",75,10),
+            new Trial(TrialGroup.Production,TrialRule.Quantity,"medicine","Pharmaceutical Empire","Produce {0:N0} units of medicine.",100,200),
+            new Trial(TrialGroup.Production,TrialRule.Deadline,"master","Master Craftsman","Craft 3 masterwork or better items.",125,3),
+            new Trial(TrialGroup.Production,TrialRule.Deadline,"legend","Divine Inspiration","Craft a legendary item.",200,1),
 
-            new Trial(TrialGroup.Colony,"wealth","Prosperity","Increase home colony wealth by {0:N0} silver.",40,25000),
-            new Trial(TrialGroup.Colony,"mood","Paradise","Keep average colonist mood above 80% for 10 consecutive days.",75,10),
-            new Trial(TrialGroup.Colony,"recruits","Sanctuary","Recruit 3 new colonists.",75,3),
-            new Trial(TrialGroup.Colony,"science","Scholarly Pursuits","Generate {0:N0} research points.",100,10000),
-            new Trial(TrialGroup.Colony,"breaks","Utopia","Avoid all colonist mental breaks for 30 days.",125,0,30),
-            new Trial(TrialGroup.Colony,"society","Perfect Society","Keep at least 15 colonists and average mood above 75% for 30 days.",200,30,30),
+            new Trial(TrialGroup.Colony,TrialRule.Quantity,"wealth","Prosperity","Increase home colony wealth by {0:N0} silver.",40,25000),
+            new Trial(TrialGroup.Colony,TrialRule.Hold,"mood","Paradise","Keep average colonist mood above 80% for {0} consecutive days.",75,10),
+            new Trial(TrialGroup.Colony,TrialRule.Deadline,"recruits","Sanctuary","Recruit 3 new colonists.",75,3),
+            new Trial(TrialGroup.Colony,TrialRule.Quantity,"science","Scholarly Pursuits","Generate {0:N0} research points.",100,10000),
+            new Trial(TrialGroup.Colony,TrialRule.Survive,"breaks","Utopia","Avoid all colonist mental breaks for {1} days.",125,0,30),
+            new Trial(TrialGroup.Colony,TrialRule.Hold,"society","Perfect Society","Keep at least 15 colonists and average mood above 75% for {0} days.",200,30,30),
 
-            new Trial(TrialGroup.Restriction,"drugs","Abstinence","No colonist may consume recreational drugs.",50,0,15),
-            new Trial(TrialGroup.Restriction,"shop","Self-Reliance","All Rogue purchases are disabled.",75,0,15),
-            new Trial(TrialGroup.Restriction,"power","Primitive","Use no powered devices. Switch them off before accepting.",100,0,15),
-            new Trial(TrialGroup.Restriction,"solo","Isolation","Remain the only colonist.",125,0,30),
-            new Trial(TrialGroup.Restriction,"psy","Severed Connection","The protagonist cannot cast psycasts.",150,0,30),
-            new Trial(TrialGroup.Restriction,"flesh","Mortal Flesh","Suspend all purchased Anomaly powers and beneficial traits.",150,0,30),
-            new Trial(TrialGroup.Restriction,"reject","Rejection of the System","Keep all Rogue purchases disabled for 30 days.",250,0,30),
+            new Trial(TrialGroup.Restriction,TrialRule.Survive,"drugs","Abstinence","No colonist may consume recreational drugs.",50,0,15),
+            new Trial(TrialGroup.Restriction,TrialRule.Survive,"shop","Self-Reliance","All Rogue purchases are disabled.",75,0,15),
+            new Trial(TrialGroup.Restriction,TrialRule.Survive,"power","Primitive","Use no powered devices. Switch them off before accepting.",100,0,15),
+            new Trial(TrialGroup.Restriction,TrialRule.Survive,"solo","Isolation","Remain the only colonist.",125,0,30),
+            new Trial(TrialGroup.Restriction,TrialRule.Survive,"psy","Severed Connection","The protagonist cannot cast psycasts.",150,0,30),
+            new Trial(TrialGroup.Restriction,TrialRule.Survive,"flesh","Mortal Flesh","Suspend all purchased Anomaly powers and beneficial traits.",150,0,30),
+            new Trial(TrialGroup.Restriction,TrialRule.Survive,"reject","Rejection of the System","Keep all Rogue purchases disabled for {1} days.",250,0,30),
 
-            new Trial(TrialGroup.Calamity,"night","Eternal Night","Survive an immediate eclipse.",75,0,10),
-            new Trial(TrialGroup.Calamity,"winter","Nuclear Winter","Survive an immediate volcanic winter.",125,0,30),
-            new Trial(TrialGroup.Calamity,"toxic","Contamination","Survive immediate toxic fallout.",150,0,15),
-            new Trial(TrialGroup.Calamity,"drone","Psychic Torment","Survive a severe psychic drone targeting the protagonist’s gender.",150,0,10),
-            new Trial(TrialGroup.Calamity,"flare","Technological Collapse","Survive an immediate solar flare.",175,0,15),
-            new Trial(TrialGroup.Calamity,"apocalypse","Apocalypse","Survive an eclipse, toxic fallout and a solar flare at once.",300,0,15),
+            new Trial(TrialGroup.Calamity,TrialRule.Survive,"night","Eternal Night","Survive an immediate eclipse.",75,0,10),
+            new Trial(TrialGroup.Calamity,TrialRule.Survive,"winter","Nuclear Winter","Survive an immediate volcanic winter.",125,0,30),
+            new Trial(TrialGroup.Calamity,TrialRule.Survive,"toxic","Contamination","Survive immediate toxic fallout.",150,0,15),
+            new Trial(TrialGroup.Calamity,TrialRule.Survive,"drone","Psychic Torment","Survive a severe psychic drone targeting the protagonist’s gender.",150,0,10),
+            new Trial(TrialGroup.Calamity,TrialRule.Survive,"flare","Technological Collapse","Survive an immediate solar flare.",175,0,15),
+            new Trial(TrialGroup.Calamity,TrialRule.Survive,"apocalypse","Apocalypse","Survive an eclipse, toxic fallout and a solar flare at once.",300,0,15),
 
-            new Trial(TrialGroup.Mythical,"last","The Last Man Standing","Remain solo for 60 days and defeat 5 raids, 10 days apart.",400,5),
-            new Trial(TrialGroup.Mythical,"wrath","Wrath of the System","Defeat 6 increasingly strong raids, 5 days apart.",500,6,30),
-            new Trial(TrialGroup.Mythical,"migration","The Great Migration","Abandon this settlement. Found a new one at least 100 tiles away and reach 100,000 wealth there.",400,100000),
-            new Trial(TrialGroup.Mythical,"mortal","True Mortal","Disable Rogue purchases, psycasts and purchased Anomaly powers for 60 days.",500)
+            new Trial(TrialGroup.Mythical,TrialRule.Raid,"last","The Last Man Standing","Remain solo for 60 days and defeat 5 raids, 10 days apart.",400,5),
+            new Trial(TrialGroup.Mythical,TrialRule.Raid,"wrath","Wrath of the System","Defeat 6 increasingly strong raids, 5 days apart.",500,6,30),
+            new Trial(TrialGroup.Mythical,TrialRule.Quantity,"migration","The Great Migration","Abandon this settlement. Found a new one at least 100 tiles away and reach {0:N0} wealth there.",400,100000),
+            new Trial(TrialGroup.Mythical,TrialRule.Survive,"mortal","True Mortal","Disable Rogue purchases, psycasts and purchased Anomaly powers for {1} days.",500)
         };
         internal static Trial Get(string id) => id==null ? null : All.FirstOrDefault(t=>t.id==id);
         internal static int Reward(int amount,int percent) => (int)Math.Round(amount*percent/100d,MidpointRounding.AwayFromZero);
@@ -100,7 +135,7 @@ namespace RimRogue
     // Stored in this world's game component, never copied into the next life's wallet.
     internal sealed class TrialBoard : IExposable
     {
-        internal int next, streak, scale=100;
+        internal int next, streak;
         internal List<string> offers=new List<string>();
         internal Dictionary<string,int> cooldowns=new Dictionary<string,int>();
         internal List<TrialState> active=new List<TrialState>();
@@ -109,7 +144,6 @@ namespace RimRogue
         {
             Scribe_Values.Look(ref next,"nextOffer");
             Scribe_Values.Look(ref streak,"streak");
-            Scribe_Values.Look(ref scale,"targetPercent",100);
             Scribe_Collections.Look(ref offers,"offers",LookMode.Value);
             Scribe_Collections.Look(ref cooldowns,"cooldowns",LookMode.Value,LookMode.Value);
             Scribe_Collections.Look(ref active,"acceptedTrials",LookMode.Deep);
@@ -124,7 +158,7 @@ namespace RimRogue
 
     internal sealed class TrialState : IExposable
     {
-        internal int start, mapId, origin, earned, wave, nextWave, holdSince=-1, scale=100;
+        internal int start, mapId, origin, earned, wave, nextWave, holdSince=-1, step, goal=-1, duration;
         internal string id;
         internal float progress, wealth, threat, raidPoints;
         internal bool hurt;
@@ -141,7 +175,17 @@ namespace RimRogue
             Scribe_Values.Look(ref mapId,"map");
             Scribe_Values.Look(ref origin,"origin");
             Scribe_Values.Look(ref earned,"reward");
-            Scribe_Values.Look(ref scale,"targetPercent",100);
+            Scribe_Values.Look(ref step,"wealthStep");
+            Scribe_Values.Look(ref goal,"lockedGoal",-1);
+            Scribe_Values.Look(ref duration,"lockedDays");
+            if(Scribe.mode==LoadSaveMode.LoadingVars && goal<0 && Trial.Get(id) is Trial old)
+            {
+                // Previously accepted offers only scaled six quantity targets.
+                int percent=100;
+                Scribe_Values.Look(ref percent,"targetPercent",100);
+                goal=old.rule==TrialRule.Quantity && id!="migration" ? Trial.Reward(old.target,percent) : old.target;
+                duration=old.days;
+            }
             Scribe_Values.Look(ref wave,"wave");
             Scribe_Values.Look(ref nextWave,"nextRaid");
             Scribe_Values.Look(ref holdSince,"holdSince",-1);

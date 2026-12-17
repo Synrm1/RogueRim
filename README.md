@@ -64,109 +64,129 @@ The **Quests** tab contains **Story quests** and **Rogue Trials**. Ordinary RimW
 
 Browse all **43 trials** by category.
 
-[Combat](#combat-trials) · [Production](#production-trials) · [Colony](#colony-trials) · [Restriction](#restriction-trials) · [Calamity](#calamity-trials) · [Mythical](#mythical-trials) · [Community](#community-trials)
+[Wealth scaling](#wealth-scaling) · [Combat](#combat-trials) · [Production](#production-trials) · [Colony](#colony-trials) · [Restriction](#restriction-trials) · [Calamity](#calamity-trials) · [Mythical](#mythical-trials) · [Community](#community-trials)
 
 - **Offers** — Open **Quests → Rogue Trials** at the start of each life for up to three offers. Unaccepted offers refresh every **5 days**. Accept trials at home. Active trials keep their progress, timers and restrictions across refreshes.
 - **Slots** — Start with **3 quest slots**. The first win for each distinct required ending adds one permanent slot, up to eight with all five endings. Empire and Deserters share the Royal Ascent slot. Optional mod endings grant no slots.
 - **Availability** — Your colony, research and enabled expansions determine which trials can appear. More developed colonies see tougher offers.
-- **Rewards** — Each table shows **base permanent MP** before streak and prestige bonuses. The game applies bonuses before rounding to the nearest whole MP, with halves rounded up. Your RP balance has no effect. Completed trials have a 30-day cooldown.
+- **Rewards** — Each table shows **base permanent MP** before wealth, streak and prestige bonuses. The game applies bonuses before rounding to the nearest whole MP, with halves rounded up. Your RP balance has no effect. Completed trials have a 30-day cooldown.
 - **Streaks** — Each consecutive win adds 5% to future rewards, up to 20%. At ten wins the bonus rises to 25%. The bonus locks in when you accept. Skipping offers keeps your streak. Failure, abandonment, lowering threat scale or death resets it. Progress survives saving and loading. Rebirth clears unfinished trials.
 
 The **time limit** starts at acceptance. Only new progress counts. When an objective calls for consecutive days, finish that stretch within the time limit. For example, A Place Called Home gives you 60 days to maintain high mood for 30 days in a row.
+
+### Wealth scaling
+
+All 43 trials use the combined wealth of your home maps. Offers update as you cross a threshold. **Accepting a trial locks in its objective, time limit, raid budget and wealth bonus.** Losing wealth or moving to another home after acceptance leaves those terms unchanged.
+
+| Colony wealth in silver | Permanent MP and quantity targets | Single raid points | First wave vs. storyteller | Survival and hold times |
+| ---: | ---: | ---: | ---: | ---: |
+| Below 50,000 | 100% | 100% | 100% | 100% |
+| 50,000 | 125% | 175% | 105% | 110% |
+| 100,000 | 150% | 300% | 110% | 120% |
+| 200,000 | 175% | 475% | 115% | 130% |
+| 400,000 | 200% | 700% | 120% | 140% |
+| 800,000 | 225% | 975% | 125% | 150% |
+| 1,600,000 and above | 250% | 1,300% | 130% | 160% |
+
+At **200,000 silver**, Blood Tribute sends a **713-point raid** and pays **7 permanent MP** before streak and prestige bonuses. Stockpiler requires **3,500 crops** and Eternal Night lasts **13 days**.
+
+The tables below show starting values. Check the **Scaling** column to see what changes for each trial.
+
+- **Single raid** and **Waves** increase raid points. The number and timing of waves stay the same.
+- **Quantity** raises the amount you must produce, research or accumulate.
+- **Survival** extends the full trial, including any imposed conditions.
+- **Hold** extends both the required consecutive days and the deadline by the same number of days. You keep the original amount of time to recover from a broken streak.
+- **Deadline** keeps the objective fixed and cuts the time limit by 5% of its original length per step, rounded to whole days. Each step removes at least one day.
 
 ### Combat trials
 
 **Raid trials send the first attack immediately.** Abandoning a trial leaves its attackers on the map. Extermination targets an existing settlement.
 
-For all multi-wave trials, including Mythical and Community trials, the first wave uses the storyteller’s current threat points with a minimum of 100. Each later wave adds 20% of the first wave’s strength.
+For all multi-wave trials, including Mythical and Community trials, the first wave uses the storyteller’s current threat points with a minimum of 100, then applies the wealth multiplier. Each later wave adds 20% of the first wave’s strength.
 
-| Trial | Tier | Objective | Time limit | Base permanent MP |
-| --- | --- | --- | ---: | ---: |
-| Blood Tribute | Common | Defeat a 150-point raid at home. | 10 days | 4 |
-| Scrapyard | Uncommon | Defeat a 350-point mechanoid raid at home. | 15 days | 8 |
-| Untouchable | Uncommon | Defeat a 200-point raid without the protagonist taking damage. | 15 days | 10 |
-| Extermination | Rare | Defeat a hostile settlement. | 20 days | 13 |
-| One Man Army | Rare | Defeat a 600-point raid at home. | 20 days | 15 |
-| Endless Horde | Legendary | Defeat 3 raids. Each victory immediately starts the next wave. | 30 days | 25 |
+| Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
+| --- | --- | --- | --- | ---: | ---: |
+| Blood Tribute | Common | Defeat a 150-point raid at home. | Single raid | 10 days | 4 |
+| Scrapyard | Uncommon | Defeat a 350-point mechanoid raid at home. | Single raid | 15 days | 8 |
+| Untouchable | Uncommon | Defeat a 200-point raid without the protagonist taking damage. | Single raid | 15 days | 10 |
+| Extermination | Rare | Defeat a hostile settlement. | Deadline | 20 days | 13 |
+| One Man Army | Rare | Defeat a 600-point raid at home. | Single raid | 20 days | 15 |
+| Endless Horde | Legendary | Defeat 3 raids. Each victory immediately starts the next wave. | Waves | 30 days | 25 |
 
 ### Production trials
 
-Targets for Stockpiler, Industrialist, Arms Dealer and Pharmaceutical Empire can rise by 10% or 20% as your colony develops. The table shows starting values. Check the offer for your exact target, which stays fixed once offered.
-
-| Trial | Tier | Objective | Time limit | Base permanent MP |
-| --- | --- | --- | ---: | ---: |
-| Stockpiler | Common | Harvest 2,000 units of crops. | 10 days | 3 |
-| Industrialist | Common | Manufacture 50 components. | 10 days | 5 |
-| Arms Dealer | Uncommon | Craft 10 weapons of excellent quality or better. | 15 days | 8 |
-| Pharmaceutical Empire | Uncommon | Produce 200 units of medicine. | 15 days | 10 |
-| Master Craftsman | Rare | Craft 3 items of masterwork quality or better. | 20 days | 13 |
-| Divine Inspiration | Legendary | Craft a legendary item. | 30 days | 20 |
+| Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
+| --- | --- | --- | --- | ---: | ---: |
+| Stockpiler | Common | Harvest 2,000 units of crops. | Quantity | 10 days | 3 |
+| Industrialist | Common | Manufacture 50 components. | Quantity | 10 days | 5 |
+| Arms Dealer | Uncommon | Craft 10 weapons of excellent quality or better. | Quantity | 15 days | 8 |
+| Pharmaceutical Empire | Uncommon | Produce 200 units of medicine. | Quantity | 15 days | 10 |
+| Master Craftsman | Rare | Craft 3 items of masterwork quality or better. | Deadline | 20 days | 13 |
+| Divine Inspiration | Legendary | Craft a legendary item. | Deadline | 30 days | 20 |
 
 ### Colony trials
 
-Prosperity and Scholarly Pursuits use the same 10% or 20% target increases as production trials. The table shows starting values.
-
-| Trial | Tier | Objective | Time limit | Base permanent MP |
-| --- | --- | --- | ---: | ---: |
-| Prosperity | Common | Increase home colony wealth by 25,000 silver. | 10 days | 4 |
-| Paradise | Uncommon | Keep average colonist mood above 80% for 10 consecutive days. | 15 days | 8 |
-| Sanctuary | Uncommon | Recruit 3 new colonists. | 15 days | 8 |
-| Scholarly Pursuits | Uncommon | Generate 10,000 research points. | 15 days | 10 |
-| Utopia | Rare | Avoid all colonist mental breaks for 30 days. | 30 days | 13 |
-| Perfect Society | Legendary | Keep at least 15 colonists and maintain average mood above 75% for 30 consecutive days. | 30 days | 20 |
+| Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
+| --- | --- | --- | --- | ---: | ---: |
+| Prosperity | Common | Increase home colony wealth by 25,000 silver. | Quantity | 10 days | 4 |
+| Paradise | Uncommon | Keep average colonist mood above 80% for 10 consecutive days. | Hold | 15 days | 8 |
+| Sanctuary | Uncommon | Recruit 3 new colonists. | Deadline | 15 days | 8 |
+| Scholarly Pursuits | Uncommon | Generate 10,000 research points. | Quantity | 15 days | 10 |
+| Utopia | Rare | Avoid all colonist mental breaks for 30 days. | Survival | 30 days | 13 |
+| Perfect Society | Legendary | Keep at least 15 colonists and maintain average mood above 75% for 30 consecutive days. | Hold | 30 days | 20 |
 
 ### Restriction trials
 
 Follow the restriction for the full time limit.
 
-| Trial | Tier | Objective | Time limit | Base permanent MP |
-| --- | --- | --- | ---: | ---: |
-| Abstinence | Common | No colonist may consume recreational drugs. | 15 days | 5 |
-| Self-Reliance | Uncommon | Go without Rogue purchases. | 15 days | 8 |
-| Primitive | Uncommon | Use no powered devices. Switch them off before accepting. | 15 days | 10 |
-| Isolation | Rare | Remain the only colonist. | 30 days | 13 |
-| Severed Connection | Rare | The protagonist cannot use psycasts (Royalty). | 30 days | 15 |
-| Mortal Flesh | Rare | Suspend purchased Anomaly powers and beneficial traits. | 30 days | 15 |
-| Rejection of the System | Legendary | Go without Rogue purchases. | 30 days | 25 |
+| Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
+| --- | --- | --- | --- | ---: | ---: |
+| Abstinence | Common | No colonist may consume recreational drugs. | Survival | 15 days | 5 |
+| Self-Reliance | Uncommon | Go without Rogue purchases. | Survival | 15 days | 8 |
+| Primitive | Uncommon | Use no powered devices. Switch them off before accepting. | Survival | 15 days | 10 |
+| Isolation | Rare | Remain the only colonist. | Survival | 30 days | 13 |
+| Severed Connection | Rare | The protagonist cannot use psycasts (Royalty). | Survival | 30 days | 15 |
+| Mortal Flesh | Rare | Suspend purchased Anomaly powers and beneficial traits. | Survival | 30 days | 15 |
+| Rejection of the System | Legendary | Go without Rogue purchases. | Survival | 30 days | 25 |
 
 ### Calamity trials
 
 The listed conditions begin immediately. Survive the full time limit with the conditions active. Ending them early fails the trial.
 
-| Trial | Tier | Objective | Time limit | Base permanent MP |
-| --- | --- | --- | ---: | ---: |
-| Eternal Night | Uncommon | Survive an eclipse. | 10 days | 8 |
-| Nuclear Winter | Rare | Survive a volcanic winter. | 30 days | 13 |
-| Contamination | Rare | Survive toxic fallout. | 15 days | 15 |
-| Psychic Torment | Rare | Survive a severe psychic drone targeting the protagonist’s gender. | 10 days | 15 |
-| Technological Collapse | Legendary | Survive a solar flare. | 15 days | 18 |
-| Apocalypse | Legendary | Survive an eclipse, toxic fallout and a solar flare at once. | 15 days | 30 |
+| Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
+| --- | --- | --- | --- | ---: | ---: |
+| Eternal Night | Uncommon | Survive an eclipse. | Survival | 10 days | 8 |
+| Nuclear Winter | Rare | Survive a volcanic winter. | Survival | 30 days | 13 |
+| Contamination | Rare | Survive toxic fallout. | Survival | 15 days | 15 |
+| Psychic Torment | Rare | Survive a severe psychic drone targeting the protagonist’s gender. | Survival | 10 days | 15 |
+| Technological Collapse | Legendary | Survive a solar flare. | Survival | 15 days | 18 |
+| Apocalypse | Legendary | Survive an eclipse, toxic fallout and a solar flare at once. | Survival | 15 days | 30 |
 
 ### Mythical trials
 
 Both raid trials require surviving the full time limit, even if you defeat the last wave early.
 
-| Trial | Tier | Objective | Time limit | Base permanent MP |
-| --- | --- | --- | ---: | ---: |
-| The Last Man Standing | Mythical | Remain solo for 60 days and defeat 5 raids, 10 days apart. | 60 days | 40 |
-| Wrath of the System | Mythical | Defeat 6 increasingly strong raids, 5 days apart. | 30 days | 50 |
-| The Great Migration | Mythical | Abandon your settlement, found a new one at least 100 tiles away and reach 100,000 wealth there. | 60 days | 40 |
-| True Mortal | Mythical | Go without Rogue purchases, psycasts and purchased Anomaly powers. | 60 days | 50 |
+| Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
+| --- | --- | --- | --- | ---: | ---: |
+| The Last Man Standing | Mythical | Remain solo for 60 days and defeat 5 raids, 10 days apart. | Waves | 60 days | 40 |
+| Wrath of the System | Mythical | Defeat 6 increasingly strong raids, 5 days apart. | Waves | 30 days | 50 |
+| The Great Migration | Mythical | Abandon your settlement, found a new one at least 100 tiles away and reach 100,000 wealth there. | Quantity | 60 days | 40 |
+| True Mortal | Mythical | Go without Rogue purchases, psycasts and purchased Anomaly powers. | Survival | 60 days | 50 |
 
 ### Community trials
 
 These trials enter the rotation once you have companions. Guests do not count. Solo colonies keep their usual trial pool.
 
-| Trial | Tier | Objective | Time limit | Base permanent MP |
-| --- | --- | --- | ---: | ---: |
-| The Shepherd | Legendary | Keep at least 5 of your original colonists and avoid all colonist deaths for 60 days. | 60 days | 20 |
-| The Delegator | Rare | Keep at least one companion and leave all work assignments to companions. The protagonist can still eat and sleep. | 30 days | 15 |
-| Strength in Numbers | Legendary | Defeat 3 raids, 5 days apart. Keep the protagonist out of combat. | 60 days | 25 |
-| School of Excellence | Legendary | Have 5 different colonists newly reach level 20, each in a different skill. | 120 days | 30 |
-| A Place Called Home | Legendary | Keep at least 10 colonists above 80% mood for 30 consecutive days. | 60 days | 25 |
-| No One Left Behind | Legendary | Rescue 5 different downed outsiders unrelated to your colonists, then recruit them. | 120 days | 20 |
-| The Next Generation | Legendary | Raise 3 children to adulthood in the colony (Biotech). | 300 days | 50 |
-| Civilization | Legendary | Keep at least 30 colonists for 60 consecutive days. | 90 days | 50 |
+| Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
+| --- | --- | --- | --- | ---: | ---: |
+| The Shepherd | Legendary | Keep at least 5 of your original colonists and avoid all colonist deaths for 60 days. | Survival | 60 days | 20 |
+| The Delegator | Rare | Keep at least one companion and leave all work assignments to companions. The protagonist can still eat and sleep. | Survival | 30 days | 15 |
+| Strength in Numbers | Legendary | Defeat 3 raids, 5 days apart. Keep the protagonist out of combat. | Waves | 60 days | 25 |
+| School of Excellence | Legendary | Have 5 different colonists newly reach level 20, each in a different skill. | Deadline | 120 days | 30 |
+| A Place Called Home | Legendary | Keep at least 10 colonists above 80% mood for 30 consecutive days. | Hold | 60 days | 25 |
+| No One Left Behind | Legendary | Rescue 5 different downed outsiders unrelated to your colonists, then recruit them. | Deadline | 120 days | 20 |
+| The Next Generation | Legendary | Raise 3 children to adulthood in the colony (Biotech). | Deadline | 300 days | 50 |
+| Civilization | Legendary | Keep at least 30 colonists for 60 consecutive days. | Hold | 90 days | 50 |
 
 ## Story milestones
 

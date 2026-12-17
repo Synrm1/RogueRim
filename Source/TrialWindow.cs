@@ -10,7 +10,7 @@ namespace RimRogue
     {
         private Vector2 trialScroll;
         private readonly System.Collections.Generic.Dictionary<Trial,string> trialBlocks=new System.Collections.Generic.Dictionary<Trial,string>();
-        private int availabilityTick=-1, previousActive=-1;
+        private int availabilityTick=-1, previousActive=-1, previousStep=-1;
         private RogueRun availabilityRun;
         private static readonly Color[] tierColors={
             new Color32(184,206,209,255),new Color32(121,226,173,255),new Color32(125,190,255,255),
@@ -20,8 +20,10 @@ namespace RimRogue
         {
             var active=owner.ActiveTrials.ToList();
             var choices=owner.TrialOffers.ToList();
-            if(availabilityRun!=owner || previousActive!=active.Count || availabilityTick!=Find.TickManager.TicksGame/60)
+            int step=owner.TrialStep;
+            if(previousStep!=step || availabilityRun!=owner || previousActive!=active.Count || availabilityTick!=Find.TickManager.TicksGame/60)
             {
+                previousStep=step;
                 availabilityRun=owner;
                 availabilityTick=Find.TickManager.TicksGame/60;
                 previousActive=active.Count;
@@ -54,7 +56,7 @@ namespace RimRogue
                 }
             }
             if(active.Count>0) SectionRows("IN PROGRESS",active);
-            SectionRows("AVAILABLE",choices);
+            SectionRows("AVAILABLE   ·   Colony wealth   +"+(TrialWealth.Percent(step)-100)+"% permanent MP",choices);
             if(choices.Count==0)
                 RogueUI.Label(new Rect(10,y,view.width-20,44),"No offers left. New trials arrive every 5 days. Active trials continue.",RogueUI.Muted);
             Widgets.EndScrollView();
@@ -71,13 +73,15 @@ namespace RimRogue
             var title=new Rect(15,card.y+4,width,25);
             RogueUI.Label(title,t.title+"   ·   "+t.group+"   /   "+t.tier,tint);
             int target=owner.TrialTarget(t);
-            string objective=t.Objective(target);
+            int step=state?.step ?? owner.TrialStep;
+            int days=state?.duration ?? t.Days(step);
+            string objective=t.Objective(target,days);
             RogueUI.Label(new Rect(15,card.y+29,width,card.height-63),objective,Color.white);
             string detail;
             if(active)
             {
                 int left=owner.TrialTime(state);
-                float elapsed=1f-left/(float)(t.days*GenDate.TicksPerDay);
+                float elapsed=1f-left/(float)(days*GenDate.TicksPerDay);
                 float fraction=target>0 ? state.progress/target : elapsed;
                 string progress=target>0 ? state.progress.ToString("0.#")+" / "+target.ToString("N0") : (elapsed*100).ToString("0")+"% survived";
                 detail=progress+"   ·   "+(left/(float)GenDate.TicksPerDay).ToString("0.0")+" days left";
@@ -88,31 +92,36 @@ namespace RimRogue
             }
             else
             {
-                detail=(t.survival?"Survive ":"Time limit   ")+t.days+" days";
-                if(t.Raid) detail+="   ·   Immediate raid"+(t.target==1 ? "   ·   "+t.FirstRaidPoints(0)+" points" : "");
+                detail=(t.survival?"Survive ":"Time limit   ")+days+" days";
+                if(t.Raid) detail+="   ·   Immediate raid"+(t.target==1 ? "   ·   "+t.FirstRaidPoints(0,step)+" points" : "   ·   "+TrialWealth.Wave(step)+"% threat");
             }
             RogueUI.Label(new Rect(15,card.yMax-34,width,24),detail,RogueUI.Cyan);
             TooltipHandler.TipRegion(new Rect(10,card.y,width,card.height),objective+"\n"+detail);
             int mp=owner.TrialReward(t);
             var payout=new Rect(card.xMax-168,card.center.y-37,156,28);
             RogueUI.Label(payout,"+"+mp+" permanent MP",RogueUI.Gold,GameFont.Small,TextAnchor.MiddleCenter);
-            TooltipHandler.TipRegion(payout,"Includes streak and prestige bonuses.");
+            string wealth="Colony wealth   +"+(TrialWealth.Percent(step)-100)+"% permanent MP";
+            TooltipHandler.TipRegion(payout,wealth+"\nIncludes streak and prestige bonuses.\n"+
+                "Total home wealth sets difficulty and permanent MP. Both lock in at acceptance.\n"+
+                "Each step from 50,000 to 1,600,000 silver adds 25% at each doubling.");
             string block=null;
             if(!active && !trialBlocks.TryGetValue(t,out block))trialBlocks[t]=block=owner.TrialBlock(t);
             if(RogueUI.Button(new Rect(payout.x,card.center.y-4,156,36),active?"Abandon trial":block??"Accept trial",block==null,!active && block==null))
             {
                 var run=owner;
                 string text=active ? "Abandon "+t.title+"? You will lose your streak and receive no reward." :
-                    t.title+"   ·   "+t.days+" days\n\n"+objective+"\n\nReward   +"+mp+" permanent MP. "+
+                    t.title+"   ·   "+days+" days\n\n"+objective+"\n\n"+wealth+"\nReward   +"+mp+" permanent MP. "+
                     "Lowering threat scale, abandoning the trial or dying resets your streak.";
                 if(!active && t.Raid)
                 {
-                    int points=t.FirstRaidPoints(StorytellerUtility.DefaultThreatPointsNow(run.Hero.Map));
+                    int points=t.FirstRaidPoints(StorytellerUtility.DefaultThreatPointsNow(run.Hero.Map),step);
                     text+="\n\nA "+points+"-point raid starts immediately."+(t.target>1 ? " Each wave adds 20% of the initial points." : "")+
                         " Abandoning the trial will not remove attackers.";
                 }
                 Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(text,()=>{
                     if(active) run.AbandonTrial(t);
+                    else if(run.TrialStep!=step || run.TrialReward(t)!=mp)
+                        Messages.Message("Trial terms changed. Review the new offer before accepting.",MessageTypeDefOf.RejectInput,false);
                     else run.AcceptTrial(t);
                     trialScroll=Vector2.zero;
                 }));

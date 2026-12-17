@@ -26,11 +26,22 @@ namespace RimRogue
         internal int StreakBonus => board.streak>=10 ? 25 : Math.Min(4,board.streak)*5;
         private int TrialPayout(int tenths,out int remainder) =>
             Trial.Reward(Scaled(tenths,wallet.trialFraction,out remainder),10);
+        // Include all home maps so moving the protagonist to an outpost cannot lower the challenge.
+        internal int TrialStep
+        {
+            get
+            {
+                float silver=0;
+                foreach(var map in Find.Maps)
+                    if(map.IsPlayerHome) silver+=map.wealthWatcher.WealthTotal;
+                return TrialWealth.Step(silver);
+            }
+        }
         internal int TrialReward(Trial t) => TrialPayout(Running(t.id)?.earned ??
-            Trial.Reward(t.mpTenths,100+StreakBonus),out _);
-        internal int TrialTarget(Trial t) => t.Target(Running(t.id)?.scale ?? board.scale);
+            t.Earnings(TrialStep,StreakBonus),out _);
+        internal int TrialTarget(Trial t) => Running(t.id)?.goal ?? t.Target(TrialStep);
         internal int TrialDays => Math.Max(0,(int)Math.Ceiling((board.next-Now)/(double)Day));
-        internal int TrialTime(TrialState state) => Math.Max(0,state.start+Trial.Get(state.id).days*Day-Now);
+        internal int TrialTime(TrialState state) => Math.Max(0,state.start+state.duration*Day-Now);
         internal Trial ShopRestriction => Running("mortal")!=null ? Trial.Get("mortal") :
             Running("reject")!=null ? Trial.Get("reject") : Running("shop")!=null ? Trial.Get("shop") : null;
         internal bool TrialShopLocked => ShopRestriction!=null;
@@ -104,7 +115,6 @@ namespace RimRogue
             // At a developed colony the full 40/30/20/8/2 tier weights apply.
             float development=Math.Min(1f,map.wealthWatcher.WealthTotal/300000f+People.Count/30f+
                 (Tech("MicroelectronicsBasics")?.15f:0)+(Tech("Fabrication")?.2f:0));
-            board.scale=development>=.9f ? 120 : development>=.7f ? 110 : 100;
             var pool=Trial.All.Where(t=>EligibleTrial(t,map)).ToList();
             while(pool.Count>0 && board.offers.Count<3)
             {
@@ -133,10 +143,11 @@ namespace RimRogue
         {
             if(TrialBlock(t)!=null) return;
             Map map=hero.Map;
-            var trials=new TrialState { id=t.id,start=Now,scale=board.scale,
-                earned=Trial.Reward(t.mpTenths,100+StreakBonus),mapId=map.uniqueID,origin=map.Tile.tileId,
+            int step=TrialStep;
+            var trials=new TrialState { id=t.id,start=Now,step=step,goal=t.Target(step),duration=t.Days(step),
+                earned=t.Earnings(step,StreakBonus),mapId=map.uniqueID,origin=map.Tile.tileId,
                 wealth=map.wealthWatcher.WealthTotal,threat=Find.Storyteller.difficulty.threatScale,
-                raidPoints=t.Raid ? t.FirstRaidPoints(StorytellerUtility.DefaultThreatPointsNow(map)) : 0 };
+                raidPoints=t.Raid ? t.FirstRaidPoints(StorytellerUtility.DefaultThreatPointsNow(map),step) : 0 };
             if(t.id=="migration") trials.oldHomes=Find.Maps.Where(m=>m.IsPlayerHome).Select(m=>m.Tile.tileId).ToList();
             if(t.id=="recruits") trials.recruits=People.Select(p=>p.thingIDNumber).ToList();
             if(t.group==TrialGroup.Community) StartCommunity(t,trials);
@@ -233,7 +244,7 @@ namespace RimRogue
                 if(trials.hurt){FinishTrial(trials,false,t.id=="defense" ? "the protagonist fought" : "the protagonist took damage");return;}
                 TrackRaids(map,t,trials);
             }
-            bool met=trials.progress>=TrialTarget(t);
+            bool met=trials.progress>=trials.goal;
             if(TrialTime(trials)==0)FinishTrial(trials,met,"time expired");
             else if(!t.survival && met)FinishTrial(trials,true,null);
         }
