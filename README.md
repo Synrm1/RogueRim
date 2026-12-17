@@ -13,7 +13,7 @@ Disclaimer: Yes this is AI coded by Astra 6.2 and 6.3
 
 ## Lives and points
 
-You begin at **0 RP / 500 MP**. RP pays for purchases during play. Your available MP caps your RP. **Permanent MP** carries across lives and counts toward prestige. **Temporary MP** from drawbacks lasts only while the trait is selected and contributes nothing to prestige. Reserving MP below your current balance discards excess RP. Refunds restore capacity. They cannot restore discarded RP.
+You begin with **500 MP**. Each life starts with **RP equal to available MP** after reservations. A 100 MP passion leaves 400 starting RP. Spend RP carefully. It never refills during a life, even on reload or when you earn MP. Unspent RP expires at reincarnation. **Permanent MP** carries across lives until prestige. Drawbacks grant **temporary MP** only while selected and contribute nothing to prestige.
 
 The first life opens with a guide to survival, rebirth and point limits. At the start and between lives, choose passions, traits and permanent genes. A minor passion reserves 100 MP and a major passion reserves 500 MP total. Trait prices use rarity, degree and strength. Drawbacks grant temporary MP that must be available to give back when refunded. The initial trait limit follows the game's generation range. The first victory in each required story ending adds one permanent trait slot. With all expansions enabled, you can earn five extra slots. Repeat victories keep paying permanent MP and advancing their own rewards. Trait slots cannot be purchased. Mods that replace trait generation independently may use different limits.
 
@@ -49,14 +49,8 @@ Solo and group runs both earn **100 MP** for finishing with 60 consecutive days 
 
 ## Quests and purchases
 
-Companions can earn minor quest rewards through friendship, marriage, tending patients, defending the colony and crafting masterworks. Extinguishing 25 fires also pays RP. Enabled expansions add objectives for holding a royal title, filling an ideology role, controlling mechs, raising a child, defeating entities and reaching orbit.
+The **Quests** tab contains **Story quests** and **Rogue Trials**. Ordinary RimWorld quests still offer their normal rewards and grant no Rim Rogue points.
 
-- The Quests page has separate Minor, Major, Story and Rogue Trials tabs. Minor quests are grouped into Survival, Combat, Production, Crafting, Colony and World. Major quests include visible non-story objectives, even those with no acceptance deadline or threat points. Only successful completion pays. Hover over a major quest for the calculation.
-- **Passive quests** give no RogueRim RP, MP or world encounter credit. These include Mechanoid Signal, The Gravship tracker, Strange Signal (monolith arrival), reliquary pilgrim visits, ordinary wanderer arrivals, the starting mechanitor mech and delayed reward deliveries. Vanilla rewards and follow-up missions are unchanged. The exclusion uses quest IDs, so translations and unrelated quests with similar titles are unaffected.
-- Threat RP equals a quarter of the rounded threat points, rounded again to whole RP. Add the best reward package at 1 RP per 10 silver (rounded up), 3 RP per goodwill and 10 RP per honor. You can pick a different package without lowering your payout. If none of those rewards are offered, the longest recognized task duration pays 2 RP per day, rounded to the nearest RP. The acceptance window does not count.
-- Bonus MP is 10% of the combined RP, rounded to the nearest whole MP. Nearest rounding breaks ties upward. MP increases capacity before the RP is credited. A new quest's original offer survives acceptance and reloading. For quests already accepted before updating, only the reward information still in the save can be used.
-- Unfinished minor quest counters and remaining cooldowns carry across lives, including forced reincarnation and story endings. For example, 80 of 100 meals leaves 20 to cook in the next life. **Another orbit** adds survival time across lives. **Putting down roots** still requires five years in one life. Colony population reflects your current colony, and once-per-life goals reset with each world.
-- Colony work counts across free colonists. Visits count distinct foreign settlements per set. World encounters count successful site quests. Progress carries over as a number, while each world tracks its own pawns, factions and settlements.
 - Filter items and genes by category, source mod or expansion, and affordability. Gene shops also filter by complexity. Skin tones have color previews.
 - Items cost 1 RP per 10 silver, rounded up for the cart. Repeated additions of the same item, material and quality share a row. Gene banks, xenogerms and psycast trainers are excluded by default. Uncheck them individually in mod settings to make them available. Skill neurotrainers remain available.
 - **Buy & install one** purchases a single compatible artificial part or implant for the protagonist, separately from the cart. The price is the single-item RP cost plus 20%, rounded up. Choose a location if prompted and confirm the purchase. Normal cart purchases still deliver the item without installing it.
@@ -72,24 +66,24 @@ Open **Quests → Rogue Trials** after 15 days in a life. Pick one of three offe
 
 - The 43 trials range from Common to Mythical. Offers depend on your colony, research and enabled expansions. More developed colonies see tougher offers and some production, combat, research and wealth targets rise by up to 20%. The target stays fixed once offered.
 - Only progress made after acceptance counts. Check the card before confirming. Some trials immediately start raids or disasters. Others temporarily restrict purchases or powers.
-- Wins add 5% to the next RP reward per consecutive win, up to 20%. At ten wins the bonus reaches 25%. Completed trials have a 30-day cooldown.
-- **MP equals 10% of the RP you actually receive**, rounded to the nearest point with halves rounded up. A 75 RP offer after one win pays 79 RP and 8 MP if you have room. If you can only hold 15 more RP, you get 15 RP and 2 MP. Hover over the reward to check your current limit.
+- Wins add 5% to the next permanent MP reward per consecutive win, up to 20%. At ten wins the bonus reaches 25%. Completed trials have a 30-day cooldown.
+- Trials pay permanent MP regardless of your current RP balance. Streak and prestige bonuses apply before rounding to the nearest whole MP, with halves rounded up.
 - Skipping a set keeps your streak. Failure, abandonment, lowering threat scale or death resets it. Progress survives saving and loading. Each new life starts its own 15-day wait.
 
 ### Community trials
 
-These optional offers appear in the same rotation once you have companions. Guests do not count. Solo colonies keep their existing trial pool. The usual streak bonus, RP cap and 10% MP payout apply.
+These optional offers appear in the same rotation once you have companions. Guests do not count. Solo colonies keep their existing trial pool. The usual streak and prestige bonuses apply.
 
-| Trial | Objective | Base RP |
+| Trial | Objective | Base permanent MP |
 | --- | --- | ---: |
-| The Shepherd | Keep five original colonists for 60 days without a casualty. | 200 |
-| The Delegator | Leave work assignments to others for 30 days. Eating and sleeping are fine. | 150 |
-| Strength in Numbers | Defeat three new home raids without the protagonist fighting in them. | 250 |
-| School of Excellence | Five different colonists newly master five different skills at level 20. | 300 |
-| A Place Called Home | Keep at least ten colonists above 80% mood for 30 consecutive days. | 250 |
-| No One Left Behind | Rescue five unrelated outsiders and recruit them. | 200 |
-| The Next Generation | Raise three children to adulthood with Biotech. | 500 |
-| Civilization | Maintain a population of at least 30 for 60 consecutive days. | 500 |
+| The Shepherd | Keep five original colonists for 60 days without a casualty. | 20 |
+| The Delegator | Leave work assignments to others for 30 days. Eating and sleeping are fine. | 15 |
+| Strength in Numbers | Defeat three new home raids without the protagonist fighting in them. | 25 |
+| School of Excellence | Five different colonists newly master five different skills at level 20. | 30 |
+| A Place Called Home | Keep at least ten colonists above 80% mood for 30 consecutive days. | 25 |
+| No One Left Behind | Rescue five unrelated outsiders and recruit them. | 20 |
+| The Next Generation | Raise three children to adulthood with Biotech. | 50 |
+| Civilization | Maintain a population of at least 30 for 60 consecutive days. | 50 |
 
 ## Story milestones
 
@@ -120,10 +114,10 @@ Other mod endings are optional for prestige and grant no trait slots. Rim Rogue 
 Complete each required story ending available with your enabled expansions once. **Quests → Story quests** shows which endings still count toward this cycle. Between lives, open **Legacy → Prestige** to review the exact exchange and confirm. You can wait and earn more MP before prestiging.
 
 - Prestige refunds every MP purchase, including passions, traits and purchased endogenes. Prestige removes drawback traits and their temporary MP, and cancels unfinished contracts. Completed contracts contribute their permanent MP to the sacrifice. Scenario and biome choices reset. This gives you the full underlying MP balance.
-- Keep **500 MP** and **up to 500 RP**. All remaining MP is sacrificed. Every full 100 MP sacrificed adds **0.1%** permanently to RP and MP earnings. The part below 100 is discarded each time. Excess RP is lost and contributes nothing.
+- Keep **500 MP**. Every full 100 MP sacrificed permanently adds **0.1%** to MP earnings. RP refills to your available MP when you start your next life.
 - For example, 8,259 MP after refunds leaves 7,759 MP to sacrifice, adding **7.7%**. A later 1,199 MP sacrifice adds 1.1%, bringing the total to **8.8%**.
 - Milestones, extra trait slots, vault contents, Shards and Shard purchases persist. You keep the protagonist's own progress. Every required ending must be completed again after prestige. Extra completions from previous cycles do not count.
-- Fractional earnings accumulate separately for RP and MP. Major quest bonuses apply to both base rewards. Rogue Trial MP stays at 10% of the boosted RP actually received, rounded to the nearest whole point. Refunds and temporary MP adjustments earn no bonus.
+- Prestige only boosts permanent MP earnings. Refunds and temporary MP adjustments earn no bonus.
 
 ### Miracle Points
 
@@ -186,6 +180,6 @@ Survive 60 days in one life to automatically lift the penalties and earn permane
 
 ## Testing and building
 
-Enable development mode for **Rim Rogue → Dev**. Use a spare save. You can fill RP, add MP, reset cooldowns, simulate story endings or end the life. These commands change the run.
+Enable development mode for **Rim Rogue → Dev**. Use a spare save. You can fill RP, add MP, simulate story endings or end the life. These commands change the run.
 
 To rebuild on Windows, run `./Source/Build.ps1` in PowerShell 7. Pass `-RimWorldPath` and `-HarmonyPath` for a custom game directory and a path to the 1.7 Harmony mod's `0Harmony.dll`.

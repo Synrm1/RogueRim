@@ -80,7 +80,7 @@ namespace RimRogue
                 trials.hurt=true;
         }
 
-        private void CommunityRescue(Pawn outsider)
+        internal void CommunityRescue(Pawn outsider)
         {
             if(trials.id!="refuge" || trials.rescued.Contains(outsider.thingIDNumber)) return;
             var group=Colonists();

@@ -13,19 +13,19 @@ namespace RimRogue
         internal readonly string id, title, objective;
         internal readonly TrialGroup group;
         internal readonly TrialTier tier;
-        internal readonly int rp, days, target;
+        internal readonly int mpTenths, days, target;
         internal readonly bool survival;
         internal string Objective(int goal) => string.Format(objective,goal);
         internal int Target(int scale) => objective.Contains("{0:N0}") ? Reward(target,scale) : target;
         internal static readonly int[] Weights={40,30,20,8,2};
         private static readonly int[] Terms={10,15,20,30,60};
 
-        private Trial(TrialGroup group,string id,string title,string objective,int rp,int target=0,int days=0)
+        private Trial(TrialGroup group,string id,string title,string objective,int mpTenths,int target=0,int days=0)
         {
             this.group=group; this.id=id; this.title=title; this.objective=objective;
-            this.rp=rp; this.target=target;
-            tier=group==TrialGroup.Mythical ? TrialTier.Mythical : rp<=50 ? TrialTier.Common :
-                rp<=100 ? TrialTier.Uncommon : rp<=150 ? TrialTier.Rare : TrialTier.Legendary;
+            this.mpTenths=mpTenths; this.target=target;
+            tier=group==TrialGroup.Mythical ? TrialTier.Mythical : mpTenths<=50 ? TrialTier.Common :
+                mpTenths<=100 ? TrialTier.Uncommon : mpTenths<=150 ? TrialTier.Rare : TrialTier.Legendary;
             this.days=days==0 ? Terms[(int)tier] : days;
             survival=target==0 || id=="last" || id=="wrath";
         }
@@ -66,7 +66,7 @@ namespace RimRogue
             new Trial(TrialGroup.Restriction,"solo","Isolation","Remain the only colonist.",125,0,30),
             new Trial(TrialGroup.Restriction,"psy","Severed Connection","The protagonist cannot cast psycasts.",150,0,30),
             new Trial(TrialGroup.Restriction,"flesh","Mortal Flesh","Suspend all purchased Anomaly powers and beneficial traits.",150,0,30),
-            new Trial(TrialGroup.Restriction,"reject","Rejection of the System","Disable Rogue purchases and all RP earnings until completion.",250,0,30),
+            new Trial(TrialGroup.Restriction,"reject","Rejection of the System","Keep all Rogue purchases disabled for 30 days.",250,0,30),
 
             new Trial(TrialGroup.Calamity,"night","Eternal Night","Survive an immediate eclipse.",75,0,10),
             new Trial(TrialGroup.Calamity,"winter","Nuclear Winter","Survive an immediate volcanic winter.",125,0,30),

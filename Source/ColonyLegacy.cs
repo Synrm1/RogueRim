@@ -80,17 +80,10 @@ namespace RimRogue
                     if(!p.DevelopmentalStage.Adult()) young.Add(id);
                     else if(young.Remove(id) && raisedHere.Add(id))
                     {
-                        Advance("raised");
                         TrialCount("generation",1);
                     }
                 }
             }
-            if(ModsConfig.RoyaltyActive && Remaining("court")==0 && group.Any(p=>p.royalty?.AllTitlesForReading.Count>0)) Advance("court");
-            if(ModsConfig.IdeologyActive && Remaining("role")==0 && group.Any(p=>p.Ideo?.GetRole(p)!=null)) Advance("role");
-            if(ModsConfig.BiotechActive && Remaining("overseer")==0 && group.Any(p=>p.mechanitor?.ControlledPawns.Count>=3)) Advance("overseer");
-            if(ModsConfig.OdysseyActive && Remaining("orbit")==0 && group.Any(p=>p.MapHeld?.Tile.Layer.Def==PlanetLayerDefOf.Orbit)) Advance("orbit");
-            if(Remaining("vows")==0 && Couples(group)>0) Advance("vows");
-            if(Remaining("friend")==0 && group.Any(CloseFriend)) Advance("friend");
         }
 
         private string ColonyLegacy()

@@ -70,7 +70,7 @@ namespace RimRogue
             private void Confirm(int cost,Action action)
             {
                 if (run.RP<=run.MP-cost) { action(); return; }
-                var dialog=Dialog_MessageBox.CreateConfirmation("Your balance will fall from "+run.RP+" RP to "+(run.MP-cost)+" RP.",action);
+                var dialog=Dialog_MessageBox.CreateConfirmation("Your starting balance will fall from "+run.RP+" RP to "+(run.MP-cost)+" RP.",action);
                 dialog.layer=WindowLayer.Super;
                 Find.WindowStack.Add(dialog);
             }

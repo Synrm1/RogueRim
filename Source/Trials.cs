@@ -15,7 +15,11 @@ namespace RimRogue
         internal IEnumerable<Trial> TrialOffers => trials.offers.Select(Trial.Get).Where(t=>t!=null);
         internal int TrialStreak => trials.streak;
         internal int StreakBonus => trials.streak>=10 ? 25 : Math.Min(4,trials.streak)*5;
-        internal int TrialReward(Trial t) => PreviewRP(ActiveTrial==t ? trials.earned : Trial.Reward(t.rp,100+StreakBonus));
+        // Keep the original trial rates and rounding order in tenths of one MP.
+        private int TrialPayout(int tenths,out int remainder) =>
+            Trial.Reward(Scaled(tenths,wallet.trialFraction,out remainder),10);
+        internal int TrialReward(Trial t) => TrialPayout(ActiveTrial==t ? trials.earned :
+            Trial.Reward(t.mpTenths,100+StreakBonus),out _);
         internal int TrialTarget(Trial t) => t.Target(trials.scale);
         internal int TrialDays => Math.Max(0,(int)Math.Ceiling(((trials.next==0 ? started+15*Day : trials.next)-Now)/(double)Day));
         internal int TrialTime => ActiveTrial==null ? 0 : Math.Max(0,trials.start+ActiveTrial.days*Day-Now);
@@ -119,7 +123,7 @@ namespace RimRogue
             Map map=hero.Map;
             var old=trials;
             trials=new TrialState { id=t.id,start=Now,next=old.next,streak=old.streak,cooldowns=old.cooldowns,scale=old.scale,
-                earned=Trial.Reward(t.rp,100+StreakBonus),mapId=map.uniqueID,origin=map.Tile.tileId,
+                earned=Trial.Reward(t.mpTenths,100+StreakBonus),mapId=map.uniqueID,origin=map.Tile.tileId,
                 wealth=map.wealthWatcher.WealthTotal,threat=Find.Storyteller.difficulty.threatScale,
                 raidPoints=StorytellerUtility.DefaultThreatPointsNow(map) };
             if(t.id=="migration") trials.oldHomes=Find.Maps.Where(m=>m.IsPlayerHome).Select(m=>m.Tile.tileId).ToList();
@@ -158,12 +162,7 @@ namespace RimRogue
                 return;
             }
             trials.cooldowns[t.id]=Now+30*Day;
-            // Only RP that fits the current wallet generates MP. This also prevents
-            // the bonus itself from raising the cap used to calculate the reward.
-            // Prestige already scales the credited RP. Applying it again to the
-            // derived MP would exceed the trial's 10% conversion.
-            int received=CreditRP(t.title,last.earned);
-            int bonus=Trial.Reward(received,10);
+            int bonus=TrialPayout(last.earned,out wallet.trialFraction);
             wallet.mp+=bonus;earnedMP+=bonus;
             Messages.Message("Trial complete  ·  +"+bonus+" permanent MP  ·  Streak "+trials.streak,MessageTypeDefOf.PositiveEvent,false);
         }

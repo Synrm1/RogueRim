@@ -45,12 +45,19 @@ namespace RimRogue
             if (wallet == null && !game.Scenario.AllParts.Any(part => part is RebirthPart)) return;
             hero = game.InitData.startingAndOptionalPawns[0];
             InitializeEconomy();
-            pendingGoals?.Restore(this);
-            pendingGoals=null;
+            openingPending = life == 1;
+            if (!openingPending) wallet.rp = MP;
             // Both voluntary and normal rebirths start a new game. Loading a save does not.
             wallet.miraclePoints=wallet.maximumMiraclePoints;
-            openingPending = life == 1;
             if (biomeNotice!=null) Messages.Message(biomeNotice,MessageTypeDefOf.NeutralEvent,false);
+        }
+
+        private void EnterColony()
+        {
+            if (!openingPending) return;
+            ApplyUpgrades(hero,wallet);
+            wallet.rp = MP;
+            openingPending = false;
         }
 
         internal bool CanForceReincarnate => Live==this && !openingPending && !hero.Dead && !shipEnding;
@@ -134,7 +141,6 @@ namespace RimRogue
             var nextLife = life + 1;
             var inherited = memory;
             var nextWallet = wallet;
-            var minorGoals = new MinorQuestCarryover(this);
             var scenario = DefDatabase<ScenarioDef>.GetNamedSilentFail(wallet.scenario ?? "RimRogue");
             if (scenario == null) { scenario = DefDatabase<ScenarioDef>.GetNamed("RimRogue"); wallet.deposit = 0; }
 
@@ -179,7 +185,6 @@ namespace RimRogue
                 run.life = nextLife;
                 run.biomeNotice = landingNotice;
                 run.wallet = nextWallet;
-                run.pendingGoals = minorGoals;
                 run.RestoreLegacy(successor);
                 run.ApplyImprints(successor);
             }, "Play", "GeneratingWorld", true, ex =>

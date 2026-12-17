@@ -10,7 +10,7 @@ namespace RimRogue
         internal int prestiges;
         internal int miraclePoints, maximumMiraclePoints;
         internal long prestigeMP;
-        internal int rpFraction, mpFraction;
+        internal int trialFraction, mpFraction;
         // A win counts only if it happened after the previous prestige. Lifetime
         // counts still drive milestones, even for temporarily disabled expansions.
         internal Dictionary<string,int> prestigeBaseline=new Dictionary<string,int>();
@@ -20,7 +20,7 @@ namespace RimRogue
             Scribe_Values.Look(ref miraclePoints,"miraclePoints");
             Scribe_Values.Look(ref maximumMiraclePoints,"maximumMiraclePoints");
             Scribe_Values.Look(ref prestigeMP,"prestigeMP");
-            Scribe_Values.Look(ref rpFraction,"prestigeRPFraction");
+            Scribe_Values.Look(ref trialFraction,"trialMPFraction");
             Scribe_Values.Look(ref mpFraction,"prestigeMPFraction");
             Scribe_Collections.Look(ref prestigeBaseline,"prestigeBaseline",LookMode.Value,LookMode.Value);
             if(Scribe.mode==LoadSaveMode.PostLoadInit && prestigeBaseline==null)
@@ -75,9 +75,9 @@ namespace RimRogue
             wallet.deposit=0;
             wallet.scenario=wallet.biome=null;
             wallet.mp=500;
-            wallet.rp=Math.Min(wallet.rp,500);
+            wallet.rp=0;
             wallet.history.Add("Prestige "+PrestigeCount+"  ·  "+amount.ToString("N0")+" Max Points sacrificed  ·  +"+MiracleReward(miracles)+"\n"+
-                Percent(credit)+" earned  ·  "+PrestigeBonus+" total RP and MP bonus");
+                Percent(credit)+" earned  ·  "+PrestigeBonus+" total MP earnings bonus");
         }
 
         // Carry sub-point earnings so even small recurring rewards benefit from prestige.
@@ -88,7 +88,6 @@ namespace RimRogue
             remainder=(int)(extra%100000);
             return (int)Math.Min(int.MaxValue,amount+extra/100000);
         }
-        internal int PreviewRP(int amount) => Scaled(amount,wallet.rpFraction,out _);
         internal int PreviewMP(int amount) => Scaled(amount,wallet.mpFraction,out _);
         private int EarnMP(int amount)
         {
@@ -98,9 +97,5 @@ namespace RimRogue
             return gain;
         }
 
-        internal string MajorLabel(MajorReward reward) =>
-            "+"+PreviewRP(reward.RP)+" RP  ·  +"+PreviewMP(reward.MP)+" permanent MP";
-        internal string MajorHint(MajorReward reward) => reward.Hint+
-            (wallet.prestigeMP==0 ? "" : "\nPrestige adds "+PrestigeBonus+" to both base rewards. Fractional points carry forward.");
     }
 }
