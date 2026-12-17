@@ -10,24 +10,34 @@ namespace RimRogue
     public sealed partial class RogueRun
     {
         private const int Day=GenDate.TicksPerDay;
-        private TrialState trials=new TrialState();
-        internal Trial ActiveTrial => Trial.Get(trials.id);
-        internal IEnumerable<Trial> TrialOffers => trials.offers.Select(Trial.Get).Where(t=>t!=null);
-        internal int TrialStreak => trials.streak;
-        internal int StreakBonus => trials.streak>=10 ? 25 : Math.Min(4,trials.streak)*5;
-        // Keep the original trial rates and rounding order in tenths of one MP.
+        private TrialBoard board=new TrialBoard();
+        private const int OfferPeriod=5*Day;
+        internal int QuestSlots => 3+wallet.EndingSlots;
+        internal int ActiveCount => board.active.Count;
+        internal IEnumerable<Trial> ActiveTrials => board.active.Select(a=>Trial.Get(a.id));
+        internal IEnumerable<Trial> TrialOffers => board.offers.Select(Trial.Get).Where(t=>t!=null);
+        internal TrialState Running(string id)
+        {
+            foreach(var state in board.active) if(state.id==id) return state;
+            return null;
+        }
+
+        internal int TrialStreak => board.streak;
+        internal int StreakBonus => board.streak>=10 ? 25 : Math.Min(4,board.streak)*5;
         private int TrialPayout(int tenths,out int remainder) =>
             Trial.Reward(Scaled(tenths,wallet.trialFraction,out remainder),10);
-        internal int TrialReward(Trial t) => TrialPayout(ActiveTrial==t ? trials.earned :
+        internal int TrialReward(Trial t) => TrialPayout(Running(t.id)?.earned ??
             Trial.Reward(t.mpTenths,100+StreakBonus),out _);
-        internal int TrialTarget(Trial t) => t.Target(trials.scale);
-        internal int TrialDays => Math.Max(0,(int)Math.Ceiling(((trials.next==0 ? started+15*Day : trials.next)-Now)/(double)Day));
-        internal int TrialTime => ActiveTrial==null ? 0 : Math.Max(0,trials.start+ActiveTrial.days*Day-Now);
-        internal float TrialProgress => trials.progress;
-        internal bool TrialShopLocked => trials.id=="reject" || trials.id=="shop" || trials.id=="mortal";
-        internal bool TrialPsyLocked => trials.id=="psy" || trials.id=="mortal";
-        private bool SuspendsPowers => trials.id=="flesh" || trials.id=="mortal";
-        private Map TrialMap => Find.Maps.FirstOrDefault(m=>m.uniqueID==trials.mapId);
+        internal int TrialTarget(Trial t) => t.Target(Running(t.id)?.scale ?? board.scale);
+        internal int TrialDays => Math.Max(0,(int)Math.Ceiling((board.next-Now)/(double)Day));
+        internal int TrialTime(TrialState state) => Math.Max(0,state.start+Trial.Get(state.id).days*Day-Now);
+        internal Trial ShopRestriction => Running("mortal")!=null ? Trial.Get("mortal") :
+            Running("reject")!=null ? Trial.Get("reject") : Running("shop")!=null ? Trial.Get("shop") : null;
+        internal bool TrialShopLocked => ShopRestriction!=null;
+        internal bool HasCalamity => ActiveTrials.Any(t=>t.group==TrialGroup.Calamity);
+        internal bool TrialPsyLocked => Running("psy")!=null || Running("mortal")!=null;
+        private bool SuspendsPowers => Running("flesh")!=null || Running("mortal")!=null;
+        private static Map TrialMap(TrialState state) => Find.Maps.FirstOrDefault(m=>m.uniqueID==state.mapId);
         private static List<Pawn> People => PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_FreeColonists;
         private static bool Tech(string key) => DefDatabase<ResearchProjectDef>.GetNamedSilentFail(key)?.IsFinished==true;
         private static bool UsingPower() => Find.Maps.Any(m=>m.IsPlayerHome && m.powerNetManager.AllNetsListForReading
@@ -51,7 +61,8 @@ namespace RimRogue
         // viewing map or unlock an objective solely because a DLC definition exists.
         private bool EligibleTrial(Trial t,Map map)
         {
-            if (map==null || !map.IsPlayerHome || (trials.cooldowns.TryGetValue(t.id,out int until) && Now<until)) return false;
+            if (map==null || !map.IsPlayerHome || Running(t.id)!=null || (board.cooldowns.TryGetValue(t.id,out int until) && Now<until)) return false;
+            if(t.Raid && !RaidsEnabled) return false;
             if(t.group==TrialGroup.Community) return CommunityEligible(t);
             bool Solo() => People.Count==1 && People.Contains(hero);
             bool HasPowers() => ModsConfig.AnomalyActive && wallet.shardUpgrades.Count>0;
@@ -76,7 +87,7 @@ namespace RimRogue
                     .Sum(p=>Math.Max(0,p.Cost-p.ProgressReal))>=TrialTarget(t);
                 case "scrap": return RaidsEnabled && Find.FactionManager.OfMechanoids!=null;
                 case "base": return Find.WorldObjects.Settlements.Any(s=>s.Faction?.HostileTo(Faction.OfPlayer)==true);
-                case "untouched": case "blood": case "army": return RaidsEnabled;
+                case "untouched": case "blood": case "army":
                 case "wrath": case "horde": return CanRaid(map);
                 case "migration": return map.Tile.Layer==Find.WorldGrid.Surface && Find.WorldGrid.Surface.TilesCount>100;
                 case "drone": if (hero.gender==Gender.None || hero.GetStatValue(StatDefOf.PsychicSensitivity)<=0) return false; break;
@@ -86,30 +97,31 @@ namespace RimRogue
             return true;
         }
 
-        private void RollTrials(Map map)
+        private void RollTrials(Map map,int next)
         {
-            trials.offers.Clear();
-            trials.next=Now+15*Day;
+            board.offers.Clear();
+            board.next=next;
             // At a developed colony the full 40/30/20/8/2 tier weights apply.
             float development=Math.Min(1f,map.wealthWatcher.WealthTotal/300000f+People.Count/30f+
                 (Tech("MicroelectronicsBasics")?.15f:0)+(Tech("Fabrication")?.2f:0));
-            trials.scale=development>=.9f ? 120 : development>=.7f ? 110 : 100;
+            board.scale=development>=.9f ? 120 : development>=.7f ? 110 : 100;
             var pool=Trial.All.Where(t=>EligibleTrial(t,map)).ToList();
-            while(pool.Count>0 && trials.offers.Count<3)
+            while(pool.Count>0 && board.offers.Count<3)
             {
                 var groups=pool.GroupBy(t=>t.tier).ToList();
                 var group=groups.RandomElementByWeight(g=>Trial.Weights[(int)g.Key]*
                     ((int)g.Key<2 ? 1f : (float)Math.Pow(.2f+.8f*development,(int)g.Key-1)));
                 var pick=group.RandomElement();
-                trials.offers.Add(pick.id);pool.Remove(pick);
+                board.offers.Add(pick.id);pool.Remove(pick);
             }
-            if(trials.offers.Count>0)
-                Messages.Message("New Rogue Trials available. Choose one in Quests → Rogue Trials.",MessageTypeDefOf.PositiveEvent,false);
+            if(board.offers.Count>0)
+                Messages.Message("New Rogue Trials available. Find them in Quests → Rogue Trials.",MessageTypeDefOf.PositiveEvent,false);
         }
 
         internal string TrialBlock(Trial t)
         {
-            if(t==null || ActiveTrial!=null || !trials.offers.Contains(t.id) || Now>=trials.next) return "Offer expired";
+            if(t==null || !board.offers.Contains(t.id) || Now>=board.next) return "Offer expired";
+            if(ActiveCount>=QuestSlots) return "Slots full";
             if(!Here || !hero.Map.IsPlayerHome) return "Return home";
             if(!EligibleTrial(t,hero.Map)) return "Unavailable";
             if(t.id=="power" && UsingPower()) return "Switch off power";
@@ -121,76 +133,82 @@ namespace RimRogue
         {
             if(TrialBlock(t)!=null) return;
             Map map=hero.Map;
-            var old=trials;
-            trials=new TrialState { id=t.id,start=Now,next=old.next,streak=old.streak,cooldowns=old.cooldowns,scale=old.scale,
+            var trials=new TrialState { id=t.id,start=Now,scale=board.scale,
                 earned=Trial.Reward(t.mpTenths,100+StreakBonus),mapId=map.uniqueID,origin=map.Tile.tileId,
                 wealth=map.wealthWatcher.WealthTotal,threat=Find.Storyteller.difficulty.threatScale,
-                raidPoints=StorytellerUtility.DefaultThreatPointsNow(map) };
+                raidPoints=t.Raid ? t.FirstRaidPoints(StorytellerUtility.DefaultThreatPointsNow(map)) : 0 };
             if(t.id=="migration") trials.oldHomes=Find.Maps.Where(m=>m.IsPlayerHome).Select(m=>m.Tile.tileId).ToList();
             if(t.id=="recruits") trials.recruits=People.Select(p=>p.thingIDNumber).ToList();
-            if(t.group==TrialGroup.Community) StartCommunity(t);
-            if((t.group==TrialGroup.Calamity && !StartConditions(t,map)) ||
-                ((t.id=="horde" || t.id=="wrath") && !LaunchTrialRaid(map)))
+            if(t.group==TrialGroup.Community) StartCommunity(t,trials);
+            if((t.group==TrialGroup.Calamity && !StartConditions(t,map,trials)) ||
+                (t.Raid && !LaunchTrialRaid(map,trials)))
             {
-                EndConditions();
-                trials=old;
+                EndConditions(trials);
                 Messages.Message("The trial could not start. Your choices and streak are unchanged.",MessageTypeDefOf.RejectInput,false);
                 return;
             }
-            if(SuspendsPowers) SuspendAnomaly();
+            bool wasSuppressed=SuspendsPowers;
+            board.active.Add(trials);
+            board.offers.Remove(t.id);
+            if(!wasSuppressed && SuspendsPowers) SuspendAnomaly();
             Messages.Message("Rogue Trial accepted  ·  "+t.title,MessageTypeDefOf.NeutralEvent,false);
-            CheckTrial();
+            CheckTrial(trials);
         }
 
         internal void AbandonTrial(Trial t)
         {
-            if (t!=null && ActiveTrial==t) FinishTrial(false,"abandoned");
+            if(t!=null && Running(t.id) is TrialState state) FinishTrial(state,false,"abandoned");
         }
-        private void FinishTrial(bool success,string why)
+
+        private void FinishTrial(TrialState last,bool success,string why)
         {
-            Trial t=ActiveTrial;
-            if(t==null)return;
-            var last=trials;
-            bool restore=SuspendsPowers;
-            trials=new TrialState { streak=success ? last.streak+1 : 0, cooldowns=last.cooldowns,
-                next=Math.Max(Now,last.next) };
+            bool suppressed=SuspendsPowers;
+            if(!board.active.Remove(last)) return;
+            Trial t=Trial.Get(last.id);
+            board.streak=success ? board.streak+1 : 0;
             EndConditions(last);
-            if(restore && !hero.Dead && memory==null) ApplyUpgrades(hero,wallet,true);
+            if(suppressed && !SuspendsPowers && !hero.Dead && memory==null) ApplyUpgrades(hero,wallet,true);
             if(!success)
             {
                 Messages.Message(t.title+" failed  ·  "+why+". Trial streak reset.",MessageTypeDefOf.NegativeEvent,false);
                 return;
             }
-            trials.cooldowns[t.id]=Now+30*Day;
+            board.cooldowns[t.id]=Now+30*Day;
             int bonus=TrialPayout(last.earned,out wallet.trialFraction);
             wallet.mp+=bonus;earnedMP+=bonus;
-            Messages.Message("Trial complete  ·  +"+bonus+" permanent MP  ·  Streak "+trials.streak,MessageTypeDefOf.PositiveEvent,false);
+            Messages.Message(t.title+" complete  ·  +"+bonus+" permanent MP  ·  Streak "+board.streak,MessageTypeDefOf.PositiveEvent,false);
+        }
+
+        private void EnsureTrials()
+        {
+            if(board.next>Now && board.next<=Now+OfferPeriod) return;
+            var map=hero.MapHeld;
+            if(map==null || !map.IsPlayerHome)map=Find.Maps.FirstOrDefault(m=>m.IsPlayerHome);
+            if(map==null)return;
+            int cycle=Math.Max(0,Now-started)/OfferPeriod;
+            RollTrials(map,started+(cycle+1)*OfferPeriod);
         }
 
         private void TickTrials()
         {
-            if(trials.next==0) trials.next=started+15*Day;
-            if(ActiveTrial!=null){CheckTrial();return;}
-            if(Now<trials.next)return;
-            trials.offers.Clear();
-            var map=hero.MapHeld;
-            if(map==null || !map.IsPlayerHome)map=Find.Maps.FirstOrDefault(m=>m.IsPlayerHome);
-            if(map!=null) RollTrials(map);
+            if(ActiveCount>0)
+                foreach(var state in board.active.ToArray()) CheckTrial(state);
+            EnsureTrials();
         }
 
-        private void CheckTrial()
+        private void CheckTrial(TrialState trials)
         {
-            var t=ActiveTrial;
-            if(t==null)return;
+            var t=Trial.Get(trials.id);
+            if(t==null || !board.active.Contains(trials))return;
             if(Find.Storyteller.difficulty.threatScale+.0001f<trials.threat ||
-                ((t.group==TrialGroup.Combat || t.id=="wrath" || t.id=="last" || t.id=="defense") && !RaidsEnabled && t.id!="base"))
-            { FinishTrial(false,"difficulty reduced");return; }
-            var map=TrialMap;
-            if(t.group==TrialGroup.Calamity && !ConditionsIntact(map))
-            { FinishTrial(false,"condition ended early");return; }
+                (t.Raid && !RaidsEnabled))
+            { FinishTrial(trials,false,"difficulty reduced");return; }
+            var map=TrialMap(trials);
+            if(t.group==TrialGroup.Calamity && !ConditionsIntact(map,trials))
+            { FinishTrial(trials,false,"condition ended early");return; }
             if(t.id=="solo" || t.id=="last")
-                if(People.Count!=1 || !People.Contains(hero)){FinishTrial(false,"another colonist joined");return;}
-            if(t.id=="power" && UsingPower()){FinishTrial(false,"electricity used");return;}
+                if(People.Count!=1 || !People.Contains(hero)){FinishTrial(trials,false,"another colonist joined");return;}
+            if(t.id=="power" && UsingPower()){FinishTrial(trials,false,"electricity used");return;}
             if(t.id=="wealth" && map!=null) trials.progress=Math.Max(0,map.wealthWatcher.WealthTotal-trials.wealth);
             if(t.id=="migration")
             {
@@ -208,15 +226,16 @@ namespace RimRogue
                 else if(trials.holdSince<0)trials.holdSince=Now;
                 trials.progress=trials.holdSince<0?0:(Now-trials.holdSince)/(float)Day;
             }
-            if(t.group==TrialGroup.Community && !CheckCommunity(t)) return;
-            if(t.id=="horde" || t.id=="wrath" || t.id=="last" || t.id=="untouched" || t.id=="defense")
+            if(t.group==TrialGroup.Community && !CheckCommunity(t,trials)) return;
+            if(t.Raid)
             {
-                if(map==null || !map.IsPlayerHome){FinishTrial(false,"home lost");return;}
-                TrackRaids(map);
+                if(map==null || !map.IsPlayerHome){FinishTrial(trials,false,"home lost");return;}
+                if(trials.hurt){FinishTrial(trials,false,t.id=="defense" ? "the protagonist fought" : "the protagonist took damage");return;}
+                TrackRaids(map,t,trials);
             }
             bool met=trials.progress>=TrialTarget(t);
-            if(TrialTime==0)FinishTrial(met,"time expired");
-            else if(!t.survival && met)FinishTrial(true,null);
+            if(TrialTime(trials)==0)FinishTrial(trials,met,"time expired");
+            else if(!t.survival && met)FinishTrial(trials,true,null);
         }
     }
 }

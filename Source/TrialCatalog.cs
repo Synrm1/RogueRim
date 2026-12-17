@@ -15,6 +15,19 @@ namespace RimRogue
         internal readonly TrialTier tier;
         internal readonly int mpTenths, days, target;
         internal readonly bool survival;
+        internal bool Raid => (group==TrialGroup.Combat && id!="base") || id=="last" || id=="wrath" || id=="defense";
+        internal int WaveDays => id=="last" ? 10 : id=="horde" ? 0 : 5;
+        internal int FirstRaidPoints(float threat)
+        {
+            switch(id)
+            {
+                case "blood": return 150;
+                case "untouched": return 200;
+                case "scrap": return 350;
+                case "army": return 600;
+                default: return Math.Max(100,(int)Math.Round(threat));
+            }
+        }
         internal string Objective(int goal) => string.Format(objective,goal);
         internal int Target(int scale) => objective.Contains("{0:N0}") ? Reward(target,scale) : target;
         internal static readonly int[] Weights={40,30,20,8,2};
@@ -32,19 +45,19 @@ namespace RimRogue
         internal static readonly Trial[] All={
             new Trial(TrialGroup.Community,"shepherd","The Shepherd","Keep at least 5 of your current colonists for 60 days without any colonist deaths.",200,0,60),
             new Trial(TrialGroup.Community,"delegate","The Delegator","Leave all work assignments to companions for 30 days. Stay in a group.",150,0,30),
-            new Trial(TrialGroup.Community,"defense","Strength in Numbers","Defeat 3 new raids at home without the protagonist fighting in them.",250,3,60),
+            new Trial(TrialGroup.Community,"defense","Strength in Numbers","Defeat 3 raids, 5 days apart. Keep the protagonist out of combat.",250,3,60),
             new Trial(TrialGroup.Community,"school","School of Excellence","Have 5 colonists newly reach level 20 in 5 different skills.",300,5,120),
             new Trial(TrialGroup.Community,"home","A Place Called Home","Keep at least 10 colonists above 80% mood for 30 consecutive days.",250,30,60),
             new Trial(TrialGroup.Community,"refuge","No One Left Behind","Rescue and recruit 5 different downed outsiders unrelated to the colony.",200,5,120),
             new Trial(TrialGroup.Community,"generation","The Next Generation","Raise 3 children to adulthood in the colony.",500,3,300),
             new Trial(TrialGroup.Community,"civilization","Civilization","Keep at least 30 colonists for 60 consecutive days.",500,60,90),
 
-            new Trial(TrialGroup.Combat,"blood","Blood Tribute","Personally kill {0:N0} hostile pawns.",40,10),
-            new Trial(TrialGroup.Combat,"scrap","Scrapyard","Destroy {0:N0} hostile mechanoids.",75,15),
-            new Trial(TrialGroup.Combat,"untouched","Untouchable","Defeat a new raid at home without the protagonist taking damage during it.",100,1),
+            new Trial(TrialGroup.Combat,"blood","Blood Tribute","Defeat the raiders sent to your home.",40,1),
+            new Trial(TrialGroup.Combat,"scrap","Scrapyard","Defeat a mechanoid raid at home.",75,1),
+            new Trial(TrialGroup.Combat,"untouched","Untouchable","Defeat the raid without the protagonist taking damage.",100,1),
             new Trial(TrialGroup.Combat,"base","Extermination","Defeat a hostile settlement.",125,1),
-            new Trial(TrialGroup.Combat,"army","One Man Army","Personally kill {0:N0} hostile pawns.",150,30),
-            new Trial(TrialGroup.Combat,"horde","Endless Horde","Survive 3 System raids. The first arrives immediately. Each victory triggers the next.",250,3),
+            new Trial(TrialGroup.Combat,"army","One Man Army","Defeat a large raid at home.",150,1),
+            new Trial(TrialGroup.Combat,"horde","Endless Horde","Defeat 3 raids. Each victory immediately triggers the next wave.",250,3),
 
             new Trial(TrialGroup.Production,"harvest","Stockpiler","Harvest {0:N0} units of crops.",30,2000),
             new Trial(TrialGroup.Production,"components","Industrialist","Manufacture {0:N0} components.",50,50),
@@ -75,8 +88,8 @@ namespace RimRogue
             new Trial(TrialGroup.Calamity,"flare","Technological Collapse","Survive an immediate solar flare.",175,0,15),
             new Trial(TrialGroup.Calamity,"apocalypse","Apocalypse","Survive an eclipse, toxic fallout and a solar flare at once.",300,0,15),
 
-            new Trial(TrialGroup.Mythical,"last","The Last Man Standing","Remain the sole colonist for 60 days and survive at least 5 raids.",400,5),
-            new Trial(TrialGroup.Mythical,"wrath","Wrath of the System","Survive 6 increasingly strong System raids, starting now and recurring every 5 days.",500,6,30),
+            new Trial(TrialGroup.Mythical,"last","The Last Man Standing","Remain solo for 60 days and defeat 5 raids, 10 days apart.",400,5),
+            new Trial(TrialGroup.Mythical,"wrath","Wrath of the System","Defeat 6 increasingly strong raids, 5 days apart.",500,6,30),
             new Trial(TrialGroup.Mythical,"migration","The Great Migration","Abandon this settlement. Found a new one at least 100 tiles away and reach 100,000 wealth there.",400,100000),
             new Trial(TrialGroup.Mythical,"mortal","True Mortal","Disable Rogue purchases, psycasts and purchased Anomaly powers for 60 days.",500)
         };
@@ -85,26 +98,46 @@ namespace RimRogue
     }
 
     // Stored in this world's game component, never copied into the next life's wallet.
+    internal sealed class TrialBoard : IExposable
+    {
+        internal int next, streak, scale=100;
+        internal List<string> offers=new List<string>();
+        internal Dictionary<string,int> cooldowns=new Dictionary<string,int>();
+        internal List<TrialState> active=new List<TrialState>();
+        public TrialBoard() {}
+        public void ExposeData()
+        {
+            Scribe_Values.Look(ref next,"nextOffer");
+            Scribe_Values.Look(ref streak,"streak");
+            Scribe_Values.Look(ref scale,"targetPercent",100);
+            Scribe_Collections.Look(ref offers,"offers",LookMode.Value);
+            Scribe_Collections.Look(ref cooldowns,"cooldowns",LookMode.Value,LookMode.Value);
+            Scribe_Collections.Look(ref active,"acceptedTrials",LookMode.Deep);
+            if(Scribe.mode!=LoadSaveMode.PostLoadInit) return;
+            active??=new List<TrialState>();
+            active.RemoveAll(a=>a==null || Trial.Get(a.id)==null);
+            offers??=new List<string>();
+            offers.RemoveAll(id=>Trial.Get(id)==null || active.Any(a=>a.id==id));
+            cooldowns??=new Dictionary<string,int>();
+        }
+    }
+
     internal sealed class TrialState : IExposable
     {
-        internal int next, start, streak, mapId, origin, earned, wave, nextWave, holdSince=-1, scale=100;
+        internal int start, mapId, origin, earned, wave, nextWave, holdSince=-1, scale=100;
         internal string id;
         internal float progress, wealth, threat, raidPoints;
         internal bool hurt;
-        internal List<string> offers=new List<string>();
         internal List<string> priorMastery=new List<string>();
         internal List<string> newMastery=new List<string>();
         internal List<int> rescued=new List<int>();
         internal List<int> conditions=new List<int>(), recruits=new List<int>(), oldHomes=new List<int>();
         internal List<Pawn> raiders=new List<Pawn>();
-        internal Dictionary<string,int> cooldowns=new Dictionary<string,int>();
         public TrialState(){}
         public void ExposeData()
         {
             Scribe_Values.Look(ref id,"active");
             Scribe_Values.Look(ref start,"accepted");
-            Scribe_Values.Look(ref next,"nextOffer");
-            Scribe_Values.Look(ref streak,"streak");
             Scribe_Values.Look(ref mapId,"map");
             Scribe_Values.Look(ref origin,"origin");
             Scribe_Values.Look(ref earned,"reward");
@@ -117,7 +150,6 @@ namespace RimRogue
             Scribe_Values.Look(ref threat,"threatScale");
             Scribe_Values.Look(ref raidPoints,"raidPoints");
             Scribe_Values.Look(ref hurt,"hurt");
-            Scribe_Collections.Look(ref offers,"offers",LookMode.Value);
             Scribe_Collections.Look(ref priorMastery,"priorMastery",LookMode.Value);
             Scribe_Collections.Look(ref newMastery,"newMastery",LookMode.Value);
             Scribe_Collections.Look(ref rescued,"rescued",LookMode.Value);
@@ -125,14 +157,11 @@ namespace RimRogue
             Scribe_Collections.Look(ref recruits,"recruits",LookMode.Value);
             Scribe_Collections.Look(ref oldHomes,"previousSites",LookMode.Value);
             Scribe_Collections.Look(ref raiders,"raiders",LookMode.Reference);
-            Scribe_Collections.Look(ref cooldowns,"cooldowns",LookMode.Value,LookMode.Value);
             if(Scribe.mode==LoadSaveMode.PostLoadInit)
             {
-                offers=offers??new List<string>(); offers.RemoveAll(k=>Trial.Get(k)==null);
                 priorMastery=priorMastery??new List<string>();
                 newMastery=newMastery??new List<string>();
                 rescued=rescued??new List<int>();
-                cooldowns=cooldowns??new Dictionary<string,int>();
                 conditions=conditions??new List<int>(); recruits=recruits??new List<int>();
                 oldHomes=oldHomes??new List<int>(); raiders=raiders??new List<Pawn>();
             }

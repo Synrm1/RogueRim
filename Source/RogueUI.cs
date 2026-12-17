@@ -63,7 +63,7 @@ namespace RimRogue
             var wallet = new Rect(r.xMax - walletWidth - 14, r.y + 20, walletWidth, 40);
             Widgets.DrawBoxSolid(wallet, Panel);
             Label(wallet, balance, Gold, balanceFont, TextAnchor.MiddleCenter);
-            TooltipHandler.TipRegion(wallet, "RP refills to available MP at the start of each life. Earning MP during a life does not refill RP.");
+            TooltipHandler.TipRegion(wallet, "RP starts full and recovers 1% of available MP per day, up to your limit. Fractional RP carries forward.\nDaily recovery   "+(run.MP/100m).ToString("0.##")+" RP");
         }
 
         internal static bool Button(Rect r, string label, bool active = true, bool selected = false, string hint = null)

@@ -25,7 +25,7 @@ namespace RimRogue
                 !a.def.CanCoexistWith(d) || !d.CanCoexistWith(a.def)));
         }
 
-        private bool StartConditions(Trial t,Map map)
+        private bool StartConditions(Trial t,Map map,TrialState trials)
         {
             foreach(var def in Conditions(t))
             {
@@ -40,15 +40,14 @@ namespace RimRogue
                 if(!map.gameConditionManager.ActiveConditions.Contains(condition))return false;
                 trials.conditions.Add(condition.uniqueID);
             }
-            return ConditionsIntact(map);
+            return ConditionsIntact(map,trials);
         }
 
-        private bool ConditionsIntact(Map map) => map!=null && map.IsPlayerHome &&
+        private static bool ConditionsIntact(Map map,TrialState trials) => map!=null && map.IsPlayerHome &&
             trials.conditions.All(id=>map.gameConditionManager.ActiveConditions.Any(c=>c.uniqueID==id && !c.Expired));
 
-        private void EndConditions(TrialState state=null)
+        private static void EndConditions(TrialState state)
         {
-            state=state??trials;
             if(state.conditions.Count==0)return;
             var map=Find.Maps.FirstOrDefault(m=>m.uniqueID==state.mapId);
             if(map==null)return;
@@ -56,50 +55,71 @@ namespace RimRogue
                 c.End();
         }
 
-        private bool spawningTrialRaid;
-        private bool LaunchTrialRaid(Map map)
+        // The raid hook runs synchronously inside TryExecute. Keep the pawns
+        // attached to their own wave, even if two trials attack the same map.
+        private TrialState spawningTrialRaid;
+        private bool LaunchTrialRaid(Map map,TrialState state)
         {
             if(!CanRaid(map))return false;
+            // A faction or edge spawn can fail to resolve. Only retry a rejected
+            // incident when it generated no attackers.
+            for(int attempt=0;attempt<3;attempt++)
+            {
+                int previous=state.raiders.Count;
+                if(TryWave(map,state))
+                {
+                    if(state.raiders.Count==previous) return false;
+                    state.wave++;
+                    state.nextWave=Now+Trial.Get(state.id).WaveDays*Day;
+                    return true;
+                }
+                if(state.raiders.Count!=previous) break;
+            }
+            return false;
+        }
+        private bool TryWave(Map map,TrialState state)
+        {
             var def=IncidentDefOf.RaidEnemy;
             var parms=StorytellerUtility.DefaultParmsNow(def.category,map);
             parms.forced=true;
-            parms.points=Math.Max(100f,trials.raidPoints)*(1f+.2f*trials.wave);
-            spawningTrialRaid=true;
+            parms.points=state.raidPoints*(1f+.2f*state.wave);
+            parms.raidStrategy=RaidStrategyDefOf.ImmediateAttack;
+            parms.raidArrivalMode=PawnsArrivalModeDefOf.EdgeWalkIn;
+            if(state.id=="scrap")
+            {
+                parms.faction=Find.FactionManager.OfMechanoids;
+                if(parms.faction==null)return false;
+            }
+            spawningTrialRaid=state;
             try
             {
-                if(!def.Worker.TryExecute(parms))return false;
-                trials.wave++;
-                trials.nextWave=trials.start+trials.wave*5*Day;
-                return true;
+                return def.Worker.TryExecute(parms);
             }
-            finally {spawningTrialRaid=false;}
+            finally {spawningTrialRaid=null;}
         }
 
         internal void TrialRaid(IncidentParms parms,List<Pawn> pawns)
         {
-            if(pawns.NullOrEmpty() || parms.target!=TrialMap)return;
-            if(!spawningTrialRaid && trials.id!="last" && trials.id!="untouched" && trials.id!="defense")return;
-            if(trials.raiders.Count==0) trials.hurt=false;
-            trials.raiders.AddRange(pawns);
+            var state=spawningTrialRaid;
+            if(state!=null && !pawns.NullOrEmpty() && parms.target==TrialMap(state))
+                state.raiders.AddRange(pawns);
         }
         internal void TrialDamage(Pawn pawn)
         {
-            if(pawn==hero && trials.id=="untouched" && trials.raiders.Count>0) trials.hurt=true;
+            if(pawn==hero && Running("untouched") is TrialState state && state.raiders.Count>0)
+                state.hurt=true;
         }
-        private void TrackRaids(Map map)
+        private void TrackRaids(Map map,Trial t,TrialState state)
         {
-            if(trials.raiders.Count>0 && !trials.raiders.Any(p=>p!=null && !p.Dead && !p.Downed &&
-                p.HostileTo(Faction.OfPlayer) && (p.MapHeld==map || p.Spawned)) &&
-                !GenHostility.AnyHostileActiveThreatToPlayer(map))
+            if(state.raiders.Count>0 && !state.raiders.Any(p=>p!=null && !p.Dead && !p.Downed &&
+                p.HostileTo(Faction.OfPlayer) && p.MapHeld==map))
             {
-                if(trials.id=="wrath") trials.progress=trials.wave;
-                else if(!trials.hurt) trials.progress++;
-                trials.raiders.Clear();
+                state.progress=state.wave;
+                state.raiders.Clear();
             }
-            if(TrialTime==0)return;
-            if(trials.id=="horde" && trials.raiders.Count==0 && trials.wave<3 && trials.progress>=trials.wave)
-                LaunchTrialRaid(map);
-            if(trials.id=="wrath" && trials.wave<6 && Now>=trials.nextWave) LaunchTrialRaid(map);
+            if(TrialTime(state)==0 || state.wave>=t.target || Now<state.nextWave)return;
+            if(t.id=="horde" && state.raiders.Count>0)return;
+            if(!LaunchTrialRaid(map,state))state.nextWave=Now+GenDate.TicksPerHour;
         }
 
         private void SuspendAnomaly()

@@ -22,13 +22,13 @@ namespace RimRogue
             }
         }
 
-        private void StartCommunity(Trial t)
+        private void StartCommunity(Trial t,TrialState trials)
         {
             if(t.id=="shepherd") trials.recruits=Colonists().Select(p=>p.thingIDNumber).ToList();
-            if(t.id=="school") foreach(var p in Colonists()) RecordMastery(p);
+            if(t.id=="school") foreach(var p in Colonists()) RecordMastery(p,trials);
         }
 
-        private void RecordMastery(Pawn p)
+        private void RecordMastery(Pawn p,TrialState trials)
         {
             trials.recruits.Add(p.thingIDNumber);
             if(p.skills==null) return;
@@ -37,7 +37,7 @@ namespace RimRogue
         }
 
         // Reassign a multi-skilled expert when someone else can only fill their slot.
-        private int NewMasters(List<Pawn> group)
+        private int NewMasters(List<Pawn> group,TrialState trials)
         {
             var experts=new Dictionary<SkillDef,Pawn>();
             bool Match(Pawn p,HashSet<SkillDef> seen)
@@ -54,7 +54,7 @@ namespace RimRogue
             }
             foreach(var p in group)
             {
-                if(!trials.recruits.Contains(p.thingIDNumber)) RecordMastery(p);
+                if(!trials.recruits.Contains(p.thingIDNumber)) RecordMastery(p,trials);
                 // Natural skill decay after reaching 20 does not revoke the achievement.
                 if(p.skills!=null)
                     foreach(var s in p.skills.skills)
@@ -76,20 +76,21 @@ namespace RimRogue
 
         internal void CheckCombat(Pawn p)
         {
-            if(trials.id=="defense" && p==hero && trials.raiders.Count>0 && p.MapHeld==TrialMap)
+            if(p==hero && Running("defense") is TrialState trials && trials.raiders.Count>0 && p.MapHeld==TrialMap(trials))
                 trials.hurt=true;
         }
 
         internal void CommunityRescue(Pawn outsider)
         {
-            if(trials.id!="refuge" || trials.rescued.Contains(outsider.thingIDNumber)) return;
+            var trials=Running("refuge");
+            if(trials==null || trials.rescued.Contains(outsider.thingIDNumber)) return;
             var group=Colonists();
             if(outsider.relations!=null && (outsider.relations.FamilyByBlood.Any(group.Contains) ||
                 outsider.relations.DirectRelations.Any(r=>r.def==PawnRelationDefOf.Spouse && group.Contains(r.otherPawn)))) return;
             trials.rescued.Add(outsider.thingIDNumber);
         }
 
-        private bool CheckCommunity(Trial t)
+        private bool CheckCommunity(Trial t,TrialState trials)
         {
             var group=Colonists();
             switch(t.id)
@@ -97,16 +98,16 @@ namespace RimRogue
                 case "delegate":
                     if(group.Count<2 || hero.CurJob?.workGiverDef!=null)
                     {
-                        FinishTrial(false,group.Count<2 ? "no companions remain" : "the protagonist started work");
+                        FinishTrial(trials,false,group.Count<2 ? "no companions remain" : "the protagonist started work");
                         return false;
                     }
                     break;
                 case "shepherd":
                     trials.recruits.RemoveAll(id=>!group.Any(p=>p.thingIDNumber==id));
-                    if(trials.recruits.Count<5){FinishTrial(false,"fewer than five original colonists remain");return false;}
+                    if(trials.recruits.Count<5){FinishTrial(trials,false,"fewer than five original colonists remain");return false;}
                     break;
                 case "school":
-                    trials.progress=NewMasters(group);
+                    trials.progress=NewMasters(group,trials);
                     break;
                 case "refuge":
                     foreach(var p in group)

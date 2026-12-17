@@ -18,7 +18,7 @@ namespace RimRogue
         }
         static void SettlementBefore(Settlement __0,out bool __state)
         {
-            __state=RogueRun.Live?.ActiveTrial?.id=="base" && __0.Faction?.HostileTo(Faction.OfPlayer)==true &&
+            __state=RogueRun.Live?.Running("base")!=null && __0.Faction?.HostileTo(Faction.OfPlayer)==true &&
                 __0.Map?.mapPawns.FreeColonistsSpawned.Count>0;
         }
         static void SettlementGone(Settlement __0,bool __state)
@@ -66,20 +66,22 @@ namespace RimRogue
             d?.ingestible?.drugCategory==DrugCategory.Hard;
         internal void TrialCount(string key,float amount)
         {
-            if(trials.id==key && amount>0 && TrialTime>0) trials.progress+=amount;
+            if(amount>0 && Running(key) is TrialState state && TrialTime(state)>0) state.progress+=amount;
         }
         internal void TrialViolation(string key,string reason)
         {
-            if(trials.id==key && TrialTime>0) FinishTrial(false,reason);
+            if(Running(key) is TrialState state && TrialTime(state)>0) FinishTrial(state,false,reason);
         }
         internal void TrialRecruit(Pawn pawn)
         {
-            if(trials.id=="refuge" && trials.rescued.Remove(pawn.thingIDNumber) && !trials.recruits.Contains(pawn.thingIDNumber))
+            var trials=Running("refuge");
+            if(trials!=null && trials.rescued.Remove(pawn.thingIDNumber) && !trials.recruits.Contains(pawn.thingIDNumber))
             {
                 trials.recruits.Add(pawn.thingIDNumber);
                 TrialCount("refuge",1);
             }
-            if(trials.id=="recruits" && !trials.recruits.Contains(pawn.thingIDNumber))
+            trials=Running("recruits");
+            if(trials!=null && !trials.recruits.Contains(pawn.thingIDNumber))
             {
                 trials.recruits.Add(pawn.thingIDNumber);
                 TrialCount("recruits",1);
@@ -87,7 +89,7 @@ namespace RimRogue
         }
         internal void TrialProduct(Thing item)
         {
-            if(ActiveTrial?.group!=TrialGroup.Production)return;
+            if(ActiveCount==0)return;
             if(item.def==ThingDefOf.ComponentIndustrial)TrialCount("components",item.stackCount);
             if(item.def.IsMedicine)TrialCount("medicine",item.stackCount);
             if(!item.TryGetQuality(out var q)) return;

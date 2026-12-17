@@ -103,11 +103,10 @@ namespace RimRogue
             if(__instance.verbProps?.violent==true && __instance.CasterPawn!=null)
                 RogueRun.Live?.CheckCombat(__instance.CasterPawn);
         }
-        static void Dying(Pawn __instance, DamageInfo? __0, Hediff __1,out (bool hostile,bool companion) __state)
+        static void Dying(Pawn __instance, DamageInfo? __0, Hediff __1,out bool __state)
         {
             var r = RogueRun.Live;
-            __state=(!__instance.Dead && !__instance.IsPrisoner && !__instance.IsSlave && __instance.HostileTo(Faction.OfPlayer),
-                !__instance.Dead && r?.Companion(__instance)==true);
+            __state=!__instance.Dead && r?.Companion(__instance)==true;
             if (r?.Hero == __instance)
             {
                 r.RememberFriends();
@@ -115,16 +114,11 @@ namespace RimRogue
                 r.outcome = __1?.LabelCap.ToString() ?? __0?.Def?.label ?? "Death";
             }
         }
-        static void Killed(Pawn __instance, DamageInfo? __0,(bool hostile,bool companion) __state)
+        static void Killed(Pawn __instance, bool __state)
         {
             var r = RogueRun.Live;
             if (r == null) return;
-            if(__state.companion && __instance.Dead) r.CompanionDied(__instance);
-            if(__state.hostile && __instance.Dead && __0?.Instigator is Pawn killer && killer.Faction==Faction.OfPlayer)
-            {
-                if(killer==r.Hero){r.TrialCount("blood",1);r.TrialCount("army",1);}
-                if(__instance.RaceProps.IsMechanoid) r.TrialCount("scrap",1);
-            }
+            if(__state && __instance.Dead) r.CompanionDied(__instance);
             if (__instance == r.Hero)
             {
                 if (__instance.Dead) r.RecordDeath(__instance);

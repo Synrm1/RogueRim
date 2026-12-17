@@ -10,7 +10,7 @@ namespace RimRogue
     {
         private Vector2 trialScroll;
         private readonly System.Collections.Generic.Dictionary<Trial,string> trialBlocks=new System.Collections.Generic.Dictionary<Trial,string>();
-        private int availabilityTick=-1;
+        private int availabilityTick=-1, previousActive=-1;
         private RogueRun availabilityRun;
         private static readonly Color[] tierColors={
             new Color32(184,206,209,255),new Color32(121,226,173,255),new Color32(125,190,255,255),
@@ -18,79 +18,99 @@ namespace RimRogue
         };
         private void DrawTrials(Rect area)
         {
-            var active=owner.ActiveTrial;
-            // The confirmation rechecks eligibility immediately, even while paused.
-            if(availabilityRun!=owner || availabilityTick!=Find.TickManager.TicksGame/60)
+            var active=owner.ActiveTrials.ToList();
+            var choices=owner.TrialOffers.ToList();
+            if(availabilityRun!=owner || previousActive!=active.Count || availabilityTick!=Find.TickManager.TicksGame/60)
             {
                 availabilityRun=owner;
                 availabilityTick=Find.TickManager.TicksGame/60;
+                previousActive=active.Count;
                 trialBlocks.Clear();
             }
-            var choices=owner.TrialOffers.ToList();
+
+            var slots=new Rect(0,area.y,area.width*.34f,34);
+            RogueUI.Label(slots,"Quest slots   "+active.Count+" / "+owner.QuestSlots,RogueUI.Cyan);
+            TooltipHandler.TipRegion(slots,"3 starting slots  ·  +"+(owner.QuestSlots-3)+" from endings\nEach required story ending adds one permanent quest slot on its first win. Royal Ascent branches share a slot.");
             string when=owner.TrialDays+" day"+(owner.TrialDays==1?"":"s");
-            string heading=active!=null ? "Trial in progress" : choices.Count>0 ? "Choose one   ·   Refresh in "+when :
-                "Next trials in "+when;
-            RogueUI.Label(new Rect(0,area.y,area.width-216,36),heading,RogueUI.Cyan);
-            var streak=new Rect(area.width-216,area.y,212,36);
+            RogueUI.Label(new Rect(slots.xMax,area.y,area.width*.32f,34),"Refresh in "+when,RogueUI.Muted,GameFont.Small,TextAnchor.MiddleCenter);
+            var streak=new Rect(area.width*.66f,area.y,area.width*.34f,34);
             RogueUI.Label(streak,"Streak "+owner.TrialStreak+"   ·   +"+owner.StreakBonus+"% MP",RogueUI.Gold,GameFont.Small,TextAnchor.MiddleRight);
-            TooltipHandler.TipRegion(streak,"Consecutive wins increase the next payout by 5% each up to 20%, then 25% after ten wins. Failure, abandonment or death resets the streak.");
-            var body=new Rect(0,area.y+42,area.width,area.height-42);
-            if(active==null && choices.Count==0)
-            {
-                Widgets.DrawBoxSolid(body,RogueUI.Panel);
-                RogueUI.Label(body.ContractedBy(20),"Survive 15 days to receive your first three trials. Choose one or wait for the next offer. Skipping a set keeps your streak.\n\nComplete trials to earn permanent MP. Your next life starts with RP equal to your available MP.",RogueUI.Muted,GameFont.Small,TextAnchor.MiddleCenter);
-                return;
-            }
-            bool stacked=active==null && body.width<780;
-            int count=active==null ? choices.Count : 1;
-            float height=Math.Max(298,body.height);
-            var view=new Rect(0,0,body.width-18,stacked ? count*(height+8) : height);
+            TooltipHandler.TipRegion(streak,"Consecutive wins increase the next trial's permanent MP by 5% each up to 20%, then 25% after ten wins. The bonus locks in on acceptance. Failure, abandonment or death resets the streak.");
+
+            var body=new Rect(0,area.y+38,area.width,area.height-38);
+            float height=body.width<740 ? 124 : 99;
+            float total=(active.Count+choices.Count)*height+(active.Count>0?30:0)+30+(choices.Count==0?48:0);
+            var view=new Rect(0,0,body.width-18,Math.Max(body.height,total));
             Widgets.BeginScrollView(body,ref trialScroll,view);
-            float w=stacked ? view.width : (view.width-10*(count-1))/count;
-            for(int i=0;i<count;i++)
-                DrawTrialCard(new Rect(stacked?0:i*(w+10),stacked?i*(height+8):0,w,height),active??choices[i],active!=null);
+            float y=0;
+            void SectionRows(string label,System.Collections.Generic.List<Trial> rows)
+            {
+                RogueUI.Label(new Rect(0,y,view.width,26),label,RogueUI.Muted);
+                y+=30;
+                foreach(var trial in rows)
+                {
+                    DrawTrialCard(new Rect(0,y,view.width,height-6),trial);
+                    y+=height;
+                }
+            }
+            if(active.Count>0) SectionRows("IN PROGRESS",active);
+            SectionRows("AVAILABLE",choices);
+            if(choices.Count==0)
+                RogueUI.Label(new Rect(10,y,view.width-20,44),"No offers left. New trials arrive every 5 days. Active trials continue.",RogueUI.Muted);
             Widgets.EndScrollView();
         }
 
-        private void DrawTrialCard(Rect card,Trial t,bool active)
+        private void DrawTrialCard(Rect card,Trial t)
         {
+            var state=owner.Running(t.id);
+            bool active=state!=null;
             var tint=tierColors[(int)t.tier];
             Widgets.DrawBoxSolid(card,RogueUI.Panel);
-            Widgets.DrawBoxSolid(new Rect(card.x,card.y,card.width,4),tint);
-            var r=card.ContractedBy(14);
-            Rect Row(float y,float h)=>new Rect(r.x,r.y+y,r.width,h);
-            RogueUI.Label(Row(1,22),t.tier.ToString().ToUpperInvariant()+"   /   "+t.group,tint);
-            RogueUI.Label(Row(25,46),t.title,Color.white,r.width<320?GameFont.Small:GameFont.Medium);
-            string term=active ? (owner.TrialTime/(float)GenDate.TicksPerDay).ToString("0.0")+" days left" :
-                (t.survival?"Survive ":"Time limit   ")+t.days+" days";
-            RogueUI.Label(Row(73,22),term,RogueUI.Cyan);
+            Widgets.DrawBoxSolid(new Rect(0,card.y,4,card.height),tint);
+            float width=card.width-194;
+            var title=new Rect(15,card.y+4,width,25);
+            RogueUI.Label(title,t.title+"   ·   "+t.group+"   /   "+t.tier,tint);
             int target=owner.TrialTarget(t);
             string objective=t.Objective(target);
-            RogueUI.Label(Row(98,active?49:r.height-184),objective,RogueUI.Muted);
+            RogueUI.Label(new Rect(15,card.y+29,width,card.height-63),objective,Color.white);
+            string detail;
             if(active)
             {
-                float elapsed=1f-owner.TrialTime/(float)(t.days*GenDate.TicksPerDay);
-                float fraction=target>0 ? owner.TrialProgress/target : elapsed;
-                string progress=target>0 ? owner.TrialProgress.ToString("0.#")+" / "+target.ToString("N0") :
-                    (elapsed*100).ToString("0")+"% survived";
-                RogueUI.Label(Row(146,24),progress,Color.white);
-                var bar=Row(174,6);
+                int left=owner.TrialTime(state);
+                float elapsed=1f-left/(float)(t.days*GenDate.TicksPerDay);
+                float fraction=target>0 ? state.progress/target : elapsed;
+                string progress=target>0 ? state.progress.ToString("0.#")+" / "+target.ToString("N0") : (elapsed*100).ToString("0")+"% survived";
+                detail=progress+"   ·   "+(left/(float)GenDate.TicksPerDay).ToString("0.0")+" days left";
+                var bar=new Rect(15,card.yMax-7,width,3);
                 Widgets.DrawBoxSolid(bar,RogueUI.Surface);
                 bar.width*=Mathf.Clamp01(fraction);
                 Widgets.DrawBoxSolid(bar,tint);
             }
+            else
+            {
+                detail=(t.survival?"Survive ":"Time limit   ")+t.days+" days";
+                if(t.Raid) detail+="   ·   Immediate raid"+(t.target==1 ? "   ·   "+t.FirstRaidPoints(0)+" points" : "");
+            }
+            RogueUI.Label(new Rect(15,card.yMax-34,width,24),detail,RogueUI.Cyan);
+            TooltipHandler.TipRegion(new Rect(10,card.y,width,card.height),objective+"\n"+detail);
             int mp=owner.TrialReward(t);
-            var payout=Row(r.height-83,34);
-            RogueUI.Label(payout,"+"+mp+" permanent MP",RogueUI.Gold);
-            TooltipHandler.TipRegion(payout,"Includes streak and prestige bonuses. Your current RP stays unchanged.");
+            var payout=new Rect(card.xMax-168,card.center.y-37,156,28);
+            RogueUI.Label(payout,"+"+mp+" permanent MP",RogueUI.Gold,GameFont.Small,TextAnchor.MiddleCenter);
+            TooltipHandler.TipRegion(payout,"Includes streak and prestige bonuses.");
             string block=null;
             if(!active && !trialBlocks.TryGetValue(t,out block))trialBlocks[t]=block=owner.TrialBlock(t);
-            if(RogueUI.Button(Row(r.height-38,38),active?"Abandon trial":block??"Accept trial",block==null,!active && block==null))
+            if(RogueUI.Button(new Rect(payout.x,card.center.y-4,156,36),active?"Abandon trial":block??"Accept trial",block==null,!active && block==null))
             {
                 var run=owner;
                 string text=active ? "Abandon "+t.title+"? You will lose your streak and receive no reward." :
                     t.title+"   ·   "+t.days+" days\n\n"+objective+"\n\nReward   +"+mp+" permanent MP. "+
-                    "The trial starts immediately. Other offers expire. Lowering threat scale, abandoning the trial or dying resets your streak.";
+                    "Lowering threat scale, abandoning the trial or dying resets your streak.";
+                if(!active && t.Raid)
+                {
+                    int points=t.FirstRaidPoints(StorytellerUtility.DefaultThreatPointsNow(run.Hero.Map));
+                    text+="\n\nA "+points+"-point raid starts immediately."+(t.target>1 ? " Each wave adds 20% of the initial points." : "")+
+                        " Abandoning the trial will not remove attackers.";
+                }
                 Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(text,()=>{
                     if(active) run.AbandonTrial(t);
                     else run.AcceptTrial(t);

@@ -30,8 +30,13 @@ namespace RimRogue
             return item.thingCategories?.Any(c=>c?.defName=="NeurotrainersPsycast")==true ||
                 item.GetCompProperties<CompProperties_UseEffect_GainAbility>()?.ability?.IsPsycast==true;
         }
+        // Starjack generates these from other mods' genes and keeps the original package ID.
+        internal static bool Astrogene(GeneDef gene) =>
+            gene.defName.EndsWith("_Astrogene",StringComparison.OrdinalIgnoreCase) ||
+            gene.geneClass?.Name=="Gene_Astrogene" || gene.defName=="VREStarjack_Gene_Randomizer";
         internal static bool Blocked(Def d)
         {
+            if(d is GeneDef gene && Astrogene(gene)) return true;
             var settings=RogueMod.Settings;
             string key=Key(d);
             return settings?.hidden.Contains(key)==true ||
@@ -94,7 +99,7 @@ namespace RimRogue
                 if(page==0) source=DefDatabase<ThingDef>.AllDefs.Where(ShopCart.Eligible);
                 else if(page==1) source=DefDatabase<TraitDef>.AllDefs;
                 else if(page==2) source=DefDatabase<ScenarioDef>.AllDefs.Where(d=>d.defName!="RimRogue");
-                else source=DefDatabase<GeneDef>.AllDefs;
+                else source=DefDatabase<GeneDef>.AllDefs.Where(g=>!Filters.Astrogene(g));
                 entries=source.Where(d=>Name(d).IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0).OrderBy(Name).ToList();
             }
             Rect view=new Rect(r.x,r.y+82,r.width,r.height-82);

@@ -39,6 +39,19 @@ namespace RimRogue
         private List<Thing> parcels = new List<Thing>();
         private bool openingPending;
         private int genePurchases;
+        private int lastRPDay, rpHundredths;
+
+        // Count elapsed days in this world. No credit for time at full capacity.
+        private void RecoverRP()
+        {
+            int day=(Now-started)/Day;
+            if(day<=lastRPDay) return;
+            int cap=MP;
+            long credit=rpHundredths+(long)(day-lastRPDay)*cap;
+            lastRPDay=day;
+            wallet.rp=(int)Math.Min(cap,wallet.rp+credit/100);
+            rpHundredths=wallet.rp==cap ? 0 : (int)(credit%100);
+        }
 
         public Pawn Hero => hero;
         public bool Active => hero != null || memory != null;
@@ -65,6 +78,7 @@ namespace RimRogue
             {
                 InitProgress();
                 ReleaseRemovedPowers();
+                if(lastRPDay<0) lastRPDay=Math.Max(0,(Now-started)/Day);
             }
             if (Active && wallet == null) InitializeEconomy();
         }
@@ -72,8 +86,10 @@ namespace RimRogue
         private void ExposeEconomy()
         {
             SaveLife();
-            Scribe_Deep.Look(ref trials,"rogueTrials");
-            if(trials==null) trials=new TrialState();
+            Scribe_Values.Look(ref lastRPDay,"lastRPDay",-1,true);
+            Scribe_Values.Look(ref rpHundredths,"rpHundredths");
+            Scribe_Deep.Look(ref board,"rogueTrials");
+            if(board==null) board=new TrialBoard();
             Scribe_Values.Look(ref openingPending, "openingImprint");
             Scribe_Values.Look(ref genePurchases, "genePurchases");
             Scribe_Deep.Look(ref wallet, "imprintWallet");
@@ -95,6 +111,7 @@ namespace RimRogue
         {
             if (hero == null || hero.Dead || memory != null || wallet == null) return;
             int tick = Find.TickManager.TicksGame;
+            RecoverRP();
             if (tick % 60 == 0 && parcels.Count > 0 && hero.Spawned) Deliver();
             if (tick % 250 != 0)
             {
@@ -112,7 +129,7 @@ namespace RimRogue
         internal bool Buy(ShopCart cart)
         {
             if (TrialShopLocked || !Here || cart.Cost < 1 || cart.Cost > RP || cart.Count == 0) return false;
-            if(trials.id=="wealth") trials.wealth+=(float)cart.Silver;
+            if(Running("wealth") is TrialState wealth) wealth.wealth+=(float)cart.Silver;
             wallet.rp -= cart.Cost;
             cart.TransferTo(parcels);
             Deliver();

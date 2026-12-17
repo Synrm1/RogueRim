@@ -47,8 +47,8 @@ namespace RimRogue
                     var run=owner;
                     var map=Find.CurrentMap;
                     var prompt="Spend "+price+" on "+name+"?\n\n"+detail;
-                    if(power==Miracle.RewriteReality && run.ActiveTrial?.group==TrialGroup.Calamity)
-                        prompt+="\n\nEnding a required calamity early will fail your trial.";
+                    if(power==Miracle.RewriteReality && run.HasCalamity)
+                        prompt+="\n\nEnding a required calamity early will fail the affected trials.";
                     var dialog=Dialog_MessageBox.CreateConfirmation(prompt,()=>{
                         if(run.InvokeMiracle(power,map))
                             Messages.Message(name+"  ·  "+price+" spent.",MessageTypeDefOf.PositiveEvent,false);

@@ -53,7 +53,7 @@ namespace RimRogue
             if (compact) Widgets.BeginScrollView(viewport, ref bodyScroll, area);
             else GUI.BeginGroup(viewport);
             if (owner.TrialShopLocked && (page==Section.Items || page==Section.Events || page==Section.Xenogenes || page==Section.Psycasts))
-                RogueUI.Label(area,"Purchases suspended by "+owner.ActiveTrial.title+". See Quests → Rogue Trials.",RogueUI.Gold);
+                RogueUI.Label(area,"Purchases suspended by "+owner.ShopRestriction.title+". See Quests → Rogue Trials.",RogueUI.Gold);
             else switch (page)
             {
                 case Section.Overview: DrawOverview(area); break;
@@ -121,7 +121,7 @@ namespace RimRogue
             string prompt="End life "+run.Life+" and open the between-lives menu?\n\n"+
                 "You can change traits, passions and other choices before you begin life "+(run.Life+1)+".\n\n"+
                 "Your usual progression carries over. Your colony and items outside the vault stay behind."+
-                (run.ActiveTrial==null ? "" : "\n\nYour active trial will fail without a reward.");
+                (run.ActiveCount==0 ? "" : "\n\nAll active trials will fail without rewards.");
             var dialog=Dialog_MessageBox.CreateConfirmation(prompt,()=>{
                 if(!run.CanForceReincarnate)return;
                 Find.MainTabsRoot.EscapeCurrentTab(false);

@@ -107,7 +107,7 @@ namespace RimRogue
             if (page=="Endogenes" && ModsConfig.BiotechActive)
             {
                 foreach(var g in DefDatabase<GeneDef>.AllDefs)
-                    if (AllowedGene(g) || wallet.upgrades.ContainsKey("g/"+g.defName))
+                    if (!Filters.Astrogene(g) && (AllowedGene(g) || wallet.upgrades.ContainsKey("g/"+g.defName)))
                         yield return new Option(g,"g",Math.Max(0,g.biostatCpx)*200 + Math.Max(0,g.biostatArc)*500,ShopFilters.GeneName(g),g.DescriptionFull);
             }
             if (page!="Traits" && (page!="Anomaly" || !VoidShop)) yield break;
@@ -183,7 +183,7 @@ namespace RimRogue
                 {
                     case "g":
                         var gene=DefDatabase<GeneDef>.GetNamedSilentFail(k[1]);
-                        if (gene!=null && p.genes!=null && !p.genes.HasEndogene(gene)) p.genes.AddGene(gene,false);
+                        if (gene!=null && !Filters.Astrogene(gene) && p.genes!=null && !p.genes.HasEndogene(gene)) p.genes.AddGene(gene,false);
                         break;
                     case "t":
                         var trait=DefDatabase<TraitDef>.GetNamedSilentFail(k[1]);

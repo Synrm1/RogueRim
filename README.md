@@ -13,9 +13,9 @@ Disclaimer: Yes this is AI coded by Astra 6.2 and 6.3
 
 ## Lives and points
 
-You begin with **500 MP**. Each life starts with **RP equal to available MP** after reservations. A 100 MP passion leaves 400 starting RP. Spend RP carefully. It never refills during a life, even on reload or when you earn MP. Unspent RP expires at reincarnation. **Permanent MP** carries across lives until prestige. Drawbacks grant **temporary MP** only while selected and contribute nothing to prestige.
+You begin with **500 MP**. Each life starts with **RP equal to available MP** after reservations. A 100 MP passion leaves 400 starting RP. After each full day, you recover **1% of available MP as RP**, up to your current limit. Fractional points accumulate until you can receive a whole RP. At 150 MP you recover 3 RP every two days. Time at full RP gives no extra credit. Unspent RP expires at reincarnation. **Permanent MP** carries across lives until prestige. Drawbacks grant **temporary MP** only while selected and contribute nothing to prestige.
 
-The first life opens with a guide to survival, rebirth and point limits. At the start and between lives, choose passions, traits and permanent genes. A minor passion reserves 100 MP and a major passion reserves 500 MP total. Trait prices use rarity, degree and strength. Drawbacks grant temporary MP that must be available to give back when refunded. The initial trait limit follows the game's generation range. The first victory in each required story ending adds one permanent trait slot. With all expansions enabled, you can earn five extra slots. Repeat victories keep paying permanent MP and advancing their own rewards. Trait slots cannot be purchased. Mods that replace trait generation independently may use different limits.
+The first life opens with a guide to survival, rebirth and point limits. At the start and between lives, choose passions, traits and permanent genes. A minor passion reserves 100 MP and a major passion reserves 500 MP total. Trait prices use rarity, degree and strength. Drawbacks grant temporary MP that must be available to give back when refunded. The initial trait limit follows the game's generation range. The first victory in each required story ending adds one permanent trait slot and one permanent quest slot. With all expansions enabled, you can earn five extra slots. Repeat victories keep paying permanent MP and advancing their own rewards. Trait slots cannot be purchased. Mods that replace trait generation independently may use different limits.
 
 With Biotech, endogenes cost **200 MP per complexity plus 500 MP per archite**. Xenogenes start at **200 RP per complexity** with a 100 RP minimum. Each purchase multiplies the complexity price by 1.2 for this life. Round up, then add **250 RP per archite**. Archogenes unlock through Archonexus, or through the ship ending when Ideology is disabled.
 
@@ -51,7 +51,7 @@ Solo and group runs both earn **100 MP** for finishing with 60 consecutive days 
 
 The **Quests** tab contains **Story quests** and **Rogue Trials**. Ordinary RimWorld quests still offer their normal rewards and grant no Rim Rogue points.
 
-- Filter items and genes by category, source mod or expansion, and affordability. Gene shops also filter by complexity. Skin tones have color previews.
+- Filter items and genes by category, source mod or expansion, and affordability. Gene shops also filter by complexity. Both exclude Starjack astrogenes and the randomizer that creates them. Other Starjack genes remain available. Skin tones have color previews.
 - Items cost 1 RP per 10 silver, rounded up for the cart. Repeated additions of the same item, material and quality share a row. Gene banks, xenogerms and psycast trainers are excluded by default. Uncheck them individually in mod settings to make them available. Skill neurotrainers remain available.
 - **Buy & install one** purchases a single compatible artificial part or implant for the protagonist, separately from the cart. The price is the single-item RP cost plus 20%, rounded up. Choose a location if prompted and confirm the purchase. Normal cart purchases still deliver the item without installing it.
 - Weather and random quests cost 50 RP, caravans 100, orbital traders 200 and psychic pulses 250. **Events → Random events** offers a positive event for 200 RP or a negative event for 100 RP. Only a successful event costs RP.
@@ -62,13 +62,17 @@ The **Quests** tab contains **Story quests** and **Rogue Trials**. Ordinary RimW
 
 ## Rogue Trials
 
-Open **Quests → Rogue Trials** after 15 days in a life. Pick one of three offers at home or let them expire. Offers refresh every 15 days while idle. Taking a trial closes the other two offers. If a trial lasts beyond the refresh date, the next choices arrive when the trial ends.
+Open **Quests → Rogue Trials** for three offers at the start of each life. New offers replace unaccepted ones every **5 days**. You start with **3 quest slots**. Accept any combination of available trials at home up to your slot limit. Active trials keep their progress, timers and restrictions through offer refreshes.
 
-- The 43 trials range from Common to Mythical. Offers depend on your colony, research and enabled expansions. More developed colonies see tougher offers and some production, combat, research and wealth targets rise by up to 20%. The target stays fixed once offered.
-- Only progress made after acceptance counts. Check the card before confirming. Some trials immediately start raids or disasters. Others temporarily restrict purchases or powers.
-- Wins add 5% to the next permanent MP reward per consecutive win, up to 20%. At ten wins the bonus reaches 25%. Completed trials have a 30-day cooldown.
+Each distinct required ending adds one permanent slot on its first completion. Empire and Deserters share one Royal Ascent slot. Optional mod endings give no slots. With all five required endings complete, you can run eight trials at once.
+
+- The 43 trials range from Common to Mythical. Offers depend on your colony, research and enabled expansions. More developed colonies see tougher offers and some production, research and wealth targets rise by up to 20%. The target stays fixed once offered.
+- Only progress after acceptance counts. Check the confirmation before accepting. Each raid trial sends its own attackers immediately. Abandoning the trial leaves them on the map.
+- Blood Tribute sends a 150-point raid, Untouchable sends 200 points, Scrapyard sends a 350-point mechanoid raid and One Man Army sends 600 points. Extermination still targets a hostile settlement.
+- Multi-wave trials start at the storyteller's current threat level with a minimum of 100 points. Each wave adds 20% of the initial strength. Endless Horde sends the next wave on victory. Strength in Numbers and Wrath of the System send waves every five days. The Last Man Standing sends five waves ten days apart.
+- Wins add 5% to the next permanent MP reward per consecutive win, up to 20%. At ten wins the bonus reaches 25%. The streak bonus locks in at acceptance. Completed trials have a 30-day cooldown.
 - Trials pay permanent MP regardless of your current RP balance. Streak and prestige bonuses apply before rounding to the nearest whole MP, with halves rounded up.
-- Skipping a set keeps your streak. Failure, abandonment, lowering threat scale or death resets it. Progress survives saving and loading. Each new life starts its own 15-day wait.
+- Skipping a set keeps your streak. Failure, abandonment, lowering threat scale or death resets it. Progress survives saving and loading. Rebirth clears unfinished trials.
 
 ### Community trials
 
@@ -105,9 +109,9 @@ The **Legacy** tab appears between lives after your first unlock. Each milestone
 | Vanilla Factions Expanded – Deserters (destroy the flagship) | 3,000 | +1 permanent psylink level |
 | Other detected mod victories | 1,000 | None |
 
-Either Expanded branch completes Royal Ascent for the current prestige cycle. They share one first-win trait slot. Each level above the vanilla cap of 6 becomes one random permanent psycast without repeats while powers remain. At level 5, Empire gives one level and two permanent psycasts. With Vanilla Psycasts Expanded, both branches grant levels only, including beyond level 6.
+Either Expanded branch completes Royal Ascent for the current prestige cycle. They share one first-win trait slot and one first-win quest slot. Each level above the vanilla cap of 6 becomes one random permanent psycast without repeats while powers remain. At level 5, Empire gives one level and two permanent psycasts. With Vanilla Psycasts Expanded, both branches grant levels only, including beyond level 6.
 
-Other mod endings are optional for prestige and grant no trait slots. Rim Rogue discovers standard endgame quest nodes and generated endgame parts. Mods that directly start a custom victory countdown or show winning credits can appear on first victory. Mods with entirely private victory screens need individual support. Ordinary quest completions and opening the credits from a menu do not qualify.
+Other mod endings are optional for prestige and grant no trait or quest slots. Rim Rogue discovers standard endgame quest nodes and generated endgame parts. Mods that directly start a custom victory countdown or show winning credits can appear on first victory. Mods with entirely private victory screens need individual support. Ordinary quest completions and opening the credits from a menu do not qualify.
 
 ### Prestige
 
@@ -116,7 +120,7 @@ Complete each required story ending available with your enabled expansions once.
 - Prestige refunds every MP purchase, including passions, traits and purchased endogenes. Prestige removes drawback traits and their temporary MP, and cancels unfinished contracts. Completed contracts contribute their permanent MP to the sacrifice. Scenario and biome choices reset. This gives you the full underlying MP balance.
 - Keep **500 MP**. Every full 100 MP sacrificed permanently adds **0.1%** to MP earnings. RP refills to your available MP when you start your next life.
 - For example, 8,259 MP after refunds leaves 7,759 MP to sacrifice, adding **7.7%**. A later 1,199 MP sacrifice adds 1.1%, bringing the total to **8.8%**.
-- Milestones, extra trait slots, vault contents, Shards and Shard purchases persist. You keep the protagonist's own progress. Every required ending must be completed again after prestige. Extra completions from previous cycles do not count.
+- Milestones, extra trait and quest slots, vault contents, Shards and Shard purchases persist. You keep the protagonist's own progress. Every required ending must be completed again after prestige. Extra completions from previous cycles do not count.
 - Prestige only boosts permanent MP earnings. Refunds and temporary MP adjustments earn no bonus.
 
 ### Miracle Points

@@ -49,6 +49,7 @@ namespace RimRogue
             if (!openingPending) wallet.rp = MP;
             // Both voluntary and normal rebirths start a new game. Loading a save does not.
             wallet.miraclePoints=wallet.maximumMiraclePoints;
+            EnsureTrials();
             if (biomeNotice!=null) Messages.Message(biomeNotice,MessageTypeDefOf.NeutralEvent,false);
         }
 
@@ -77,8 +78,8 @@ namespace RimRogue
             // being processed. Let the corpse finish spawning before resurrection.
             if(secondChanceArmed && dead.Dead)return;
             if(started>=0 && Now-started>=Contract.Days*GenDate.TicksPerDay) CheckContracts();
-            if(ActiveTrial!=null) FinishTrial(false,"life ended");
-            trials=new TrialState();
+            foreach(var active in board.active.ToArray()) FinishTrial(active,false,"life ended");
+            board=new TrialBoard();
             memory = new LifeMemory(dead);
             memory.Prepare(wallet);
             Archive();
@@ -88,6 +89,7 @@ namespace RimRogue
         public override void GameComponentUpdate()
         {
             if (Current.ProgramState != ProgramState.Playing || changingWorld || AwaitShipCredits()) return;
+            if (memory==null && hero!=null && wallet!=null && board.next==0) EnsureTrials();
             // Also catches deaths that produce no corpse, including off-map deaths.
             if (memory == null && hero != null && hero.Dead && !TrySecondChance()) RecordDeath(hero);
             if ((!openingPending && memory == null) || (boundary != null && Find.WindowStack.IsOpen(boundary))) return;

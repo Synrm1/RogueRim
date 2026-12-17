@@ -192,7 +192,7 @@ namespace RimRogue
             if(casts.Length>0) milestone+="  ·  "+casts;
             if(empire) ending="Royal ascent (Empire)";
             if(deserters) ending="Royal ascent (Deserters)";
-            if(first) milestone+="  ·  +1 trait slot";
+            if(first) milestone+="  ·  +1 trait slot and +1 quest slot";
             Messages.Message(ending + " · +" + amount + " permanent MP"+milestone+".",MessageTypeDefOf.PositiveEvent,false);
             if (!story.endsLife) return;
             EndStoryLife(ending);

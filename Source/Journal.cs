@@ -94,7 +94,7 @@ namespace RimRogue
                 var row=new Rect(0,y,full.width,78+(royal ? extra : 0));
                 Widgets.DrawBoxSolid(row,RogueUI.Panel);
                 RogueUI.Label(new Rect(12,y+4,row.width-218,24),story.name+(owner.WonThisCycle(story) ? "  ·  Complete" : "  ·  Needed")+
-                    (owner.HasEnding(story) ? "  ·  Trait slot earned" : "  ·  +1 trait slot on first win"),RogueUI.Cyan);
+                    (owner.HasEnding(story) ? "  ·  Trait and quest slots earned" : "  ·  First win gives +1 trait slot and +1 quest slot"),RogueUI.Cyan);
                 if(royal)
                 {
                     RogueUI.Label(new Rect(12,y+27,row.width-218,23),empire ?
@@ -106,7 +106,7 @@ namespace RimRogue
                         Price(y+50,ModEndings.DeserterReward);
                     }
                     RogueUI.Label(new Rect(12,y+50+extra,row.width-24,23),deserters ?
-                        "Either branch begins a new life and counts for prestige. Both share one trait slot." :
+                        "Either branch begins a new life and counts for prestige. Both share the same slot rewards." :
                         "Begins a new life  ·  Permanent psylink level "+owner.LinkLevel,RogueUI.Muted);
                     y+=82+extra;
                     continue;
@@ -123,7 +123,7 @@ namespace RimRogue
                 Widgets.DrawBoxSolid(new Rect(0,y,full.width,56),RogueUI.Panel);
                 RogueUI.Label(new Rect(12,y+4,full.width-218,24),entry.Value.Truncate(full.width-230),RogueUI.Cyan);
                 Price(y+4,ModEndings.Reward);
-                RogueUI.Label(new Rect(12,y+27,full.width-24,23),"Optional  ·  No trait slot  ·  Begins a new life"+
+                RogueUI.Label(new Rect(12,y+27,full.width-24,23),"Optional  ·  No trait or quest slots  ·  Begins a new life"+
                     (owner.WonOptional(entry.Key) ? "  ·  Completed" : ""),RogueUI.Muted);
                 y+=60;
             }
