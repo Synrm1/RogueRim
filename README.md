@@ -362,7 +362,7 @@ Complete each required story ending available with your enabled expansions once.
 
 Every prestige permanently increases your maximum by **1 Miracle Point**, plus **1 more for each full 10,000 Max Points sacrificed** in that prestige. The 500 Max Points you keep do not count. Sacrificing 9,999 earns 1 Miracle Point, 10,000 earns 2, and 20,000 earns 3. Leftover amounts do not carry into the next prestige.
 
-The **Miracle** tab appears after your first prestige. Open **Rim Rogue → Miracle** to see your available and maximum Miracle Points. They refill when you start a new life, including forced reincarnation. Loading a save keeps your current balance. Confirm a miracle to use it. If there are no valid targets, you keep your points.
+The **Miracle** tab appears after your first prestige. Open **Rim Rogue → Miracle** to see your available and maximum Miracle Points. They refill when you start a new life, including forced reincarnation. Loading a save keeps your current balance. Confirm a miracle to use it. If there are no valid targets, you keep your points. Of the 17 miracles, 13 work with the base game. The other four appear when their expansions are enabled. Golden Age and Paradise show the time remaining and cannot be stacked.
 
 | Miracle | Cost | Effect |
 | --- | --- | --- |
@@ -374,6 +374,15 @@ The **Miracle** tab appears after your first prestige. Open **Rim Rogue → Mira
 | Collective Enlightenment | 2 Miracle Points | Gives every free colonist except the protagonist two levels in each enabled skill, up to 20. Passions stay unchanged. |
 | Awakening | 2 Miracle Points | Requires Royalty. Gives each companion on the map you are viewing a first psylink or one more level up to their cap. The protagonist is excluded. |
 | Genesis | 3 Miracle Points | Changes exposed natural soil on the current map to rich soil. Floors, water, sand and rock stay intact. |
+| Bountiful Harvest | 1 Miracle Point | Fully grows planted crops on the current map. Colonists still need to harvest them. |
+| Divine Inspiration | 2 Miracle Points | Gives each eligible colonist a random inspiration using RimWorld’s selection rules. Existing inspirations stay in place. |
+| Golden Age | 3 Miracle Points | Grants +50% global work speed and +20 mood across the colony for 15 days. New recruits share the remaining time. |
+| Absolute Loyalty | 2 Miracle Points | Recruits eligible prisoners across the colony, including caravans. Unwavering prisoners and wild people who require taming are excluded. |
+| Paradise | 3 Miracle Points | Holds the outdoor temperature on the current map at 21°C for 60 days. Indoor heating and cooling still work. |
+| Universal Peace | 3 Miracle Points | Raises negative goodwill to at least neutral with each faction that can reach it. Permanent enemies, factions blocked by a goodwill cap and friendly relations are unchanged. |
+| Machine Ascension | 2 Miracle Points | Requires Biotech. Repairs and recharges colony mechs on the current map and resurrects those with a corpse still present there. |
+| Divine Revelation | 2 Miracle Points | Requires Ideology and an active belief system. Converts all colonists to the protagonist’s ideology. |
+| Celestial Voyage | 1 Miracle Point | Requires Odyssey. Fills connected gravship fuel tanks on the current map and clears the launch cooldown. |
 
 ### Choosing a starting biome
 

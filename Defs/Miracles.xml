@@ -1,0 +1,39 @@
+<Defs>
+  <HediffDef>
+    <defName>RimRogue_GoldenAge</defName>
+    <hediffClass>HediffWithComps</hediffClass>
+    <label>golden age</label>
+    <description>A surge of shared purpose brings the colony joy and quickens every task.</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <initialSeverity>1</initialSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>900000</disappearsAfterTicks>
+      </li>
+    </comps>
+    <stages><li><statFactors><WorkSpeedGlobal>1.5</WorkSpeedGlobal></statFactors></li></stages>
+  </HediffDef>
+
+  <ThoughtDef>
+    <defName>RimRogue_GoldenAge</defName>
+    <workerClass>ThoughtWorker_Hediff</workerClass>
+    <hediff>RimRogue_GoldenAge</hediff>
+    <stages>
+      <li>
+        <label>golden age</label>
+        <description>Whatever we build together today, someone will remember.</description>
+        <baseMoodEffect>20</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <GameConditionDef>
+    <defName>RimRogue_Paradise</defName>
+    <conditionClass>GameCondition</conditionClass>
+    <label>paradise</label>
+    <description>The air outside stays at 21°C for 60 days.</description>
+    <endMessage>The last breath of paradise fades. The seasons return.</endMessage>
+    <letterDef>PositiveEvent</letterDef>
+  </GameConditionDef>
+</Defs>

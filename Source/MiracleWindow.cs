@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -25,13 +26,14 @@ namespace RimRogue
 
             var areaList=new Rect(0,58,area.width,area.height-58);
             float step=area.width<720 ? 91 : 68;
-            float contentHeight=step*(Enum.GetValues(typeof(Miracle)).Length-(ModsConfig.RoyaltyActive ? 0 : 1));
+            float contentHeight=step*Enum.GetValues(typeof(Miracle)).Cast<Miracle>().Count(m=>RogueRun.MissingExpansion(m)==null);
             bool scroll=areaList.height<contentHeight;
             var view=new Rect(0,0,area.width-(scroll?18:0),Math.Max(areaList.height,contentHeight));
             Widgets.BeginScrollView(areaList,ref miracleScroll,view);
             int index=0;
             void Row(Miracle power,string name,string detail)
             {
+                if(RogueRun.MissingExpansion(power)!=null)return;
                 var row=new Rect(0,index*step,view.width,step-4);
                 Widgets.DrawBoxSolid(row,index++%2==0 ? RogueUI.Panel : RogueUI.Surface);
                 int cost=RogueRun.MiracleCost(power);
@@ -63,9 +65,17 @@ namespace RimRogue
             Row(Miracle.EternalYouth,"Eternal Youth","Return adult colonists older than 21 to biological age 21.");
             Row(Miracle.RewriteReality,"Rewrite Reality","End negative conditions affecting this map. Active sources can cause them again.");
             Row(Miracle.CollectiveEnlightenment,"Collective Enlightenment","All colonists except the protagonist gain 2 levels in each enabled skill, up to 20.");
-            if(ModsConfig.RoyaltyActive)
-                Row(Miracle.Awakening,"Awakening","Every companion on this map gains 1 psylink level, up to their cap. The protagonist is excluded.");
+            Row(Miracle.Awakening,"Awakening","Every companion on this map gains 1 psylink level, up to their cap. The protagonist is excluded.");
             Row(Miracle.Genesis,"Genesis","Turn all exposed natural soil on this map into rich soil.");
+            Row(Miracle.BountifulHarvest,"Bountiful Harvest","Fully grow all planted crops on this map.");
+            Row(Miracle.DivineInspiration,"Divine Inspiration","Give each eligible colonist a random inspiration suited to their skills.");
+            Row(Miracle.GoldenAge,"Golden Age","All colonists gain +50% global work speed and +20 mood for 15 days.");
+            Row(Miracle.AbsoluteLoyalty,"Absolute Loyalty","Recruit all eligible prisoners across the colony.");
+            Row(Miracle.Paradise,"Paradise","Keep the outdoor temperature on this map at 21°C for 60 days.");
+            Row(Miracle.UniversalPeace,"Universal Peace","Restore relations to at least neutral with every faction open to peace.");
+            Row(Miracle.MachineAscension,"Machine Ascension","Repair, recharge and resurrect colony mechs on this map. Dead mechs need a corpse.");
+            Row(Miracle.DivineRevelation,"Divine Revelation","Convert every colonist to the protagonist’s ideology.");
+            Row(Miracle.CelestialVoyage,"Celestial Voyage","Refuel the gravship on this map and reset its launch cooldown.");
             Widgets.EndScrollView();
         }
     }

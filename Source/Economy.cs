@@ -120,6 +120,7 @@ namespace RimRogue
                 return;
             }
             if(raidPawns.Count>0) PruneRaidPawns();
+            if(goldenAgeUntil>tick) ApplyGoldenAge();
             TrackColony();
             TickTrials();
             CheckContracts();

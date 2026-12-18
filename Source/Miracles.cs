@@ -8,7 +8,12 @@ using Verse.AI.Group;
 
 namespace RimRogue
 {
-    internal enum Miracle { DivineIntervention, SecondChance, PerfectRestoration, EternalYouth, RewriteReality, Genesis, CollectiveEnlightenment, Awakening }
+    internal enum Miracle
+    {
+        DivineIntervention, SecondChance, PerfectRestoration, EternalYouth, RewriteReality, Genesis,
+        CollectiveEnlightenment, Awakening, BountifulHarvest, DivineInspiration, GoldenAge,
+        AbsoluteLoyalty, Paradise, UniversalPeace, MachineAscension, DivineRevelation, CelestialVoyage
+    }
 
     public sealed partial class RogueRun
     {
@@ -22,17 +27,42 @@ namespace RimRogue
         private void SaveMiracles()
         {
             // These belong to this life, unlike the permanent maximum in the wallet.
+            Scribe_Values.Look(ref goldenAgeUntil,"goldenAgeUntil");
             Scribe_Values.Look(ref secondChanceArmed,"secondChanceArmed");
             Scribe_Collections.Look(ref raidPawns,"miracleRaidPawns",LookMode.Reference);
             if(Scribe.mode==LoadSaveMode.PostLoadInit && raidPawns==null)raidPawns=new List<Pawn>();
         }
 
-        internal static int MiracleCost(Miracle power) => power==Miracle.Genesis ? 3 :
-            power==Miracle.CollectiveEnlightenment || power==Miracle.Awakening ? 2 : 1;
+        internal static int MiracleCost(Miracle power) => power switch
+        {
+            Miracle.Genesis or Miracle.GoldenAge or Miracle.Paradise or Miracle.UniversalPeace => 3,
+            Miracle.CollectiveEnlightenment or Miracle.Awakening or Miracle.DivineInspiration or
+            Miracle.AbsoluteLoyalty or Miracle.MachineAscension or Miracle.DivineRevelation => 2,
+            _ => 1
+        };
+
+        internal static string MissingExpansion(Miracle power) => power switch
+        {
+            Miracle.Awakening when !ModsConfig.RoyaltyActive => "Royalty",
+            Miracle.MachineAscension when !ModsConfig.BiotechActive => "Biotech",
+            Miracle.DivineRevelation when !ModsConfig.IdeologyActive => "Ideology",
+            Miracle.CelestialVoyage when !ModsConfig.OdysseyActive => "Odyssey",
+            _ => null
+        };
+
+        private static bool LocalMiracle(Miracle power) => power is Miracle.DivineIntervention or
+            Miracle.RewriteReality or Miracle.Genesis or Miracle.Awakening or Miracle.BountifulHarvest or
+            Miracle.Paradise or Miracle.MachineAscension or Miracle.CelestialVoyage;
+
         internal string MiracleBlock(Miracle power)
         {
             if(Live!=this || hero.Dead || openingPending)return "Unavailable";
-            if(power==Miracle.Awakening && !ModsConfig.RoyaltyActive)return "Requires Royalty";
+            if(MissingExpansion(power) is string dlc)return "Requires "+dlc;
+            if(LocalMiracle(power) && Find.CurrentMap==null)return "Select a map";
+            if(power==Miracle.DivineRevelation && (Find.IdeoManager.classicMode || hero.Ideo==null))return "No ideology";
+            if(power==Miracle.GoldenAge && Now<goldenAgeUntil)return DaysRemaining(goldenAgeUntil-Now);
+            if(power==Miracle.Paradise && Find.CurrentMap.gameConditionManager.GetActiveCondition(MiracleDefs.RimRogue_Paradise) is GameCondition climate)
+                return DaysRemaining(climate.TicksLeft);
             if(power==Miracle.SecondChance && secondChanceArmed)return "Armed";
             if(TrialShopLocked)return "Trial restriction";
             return MiraclePoints<MiracleCost(power) ? "Insufficient points" : null;
@@ -41,8 +71,7 @@ namespace RimRogue
         internal bool InvokeMiracle(Miracle power,Map map)
         {
             if(MiracleBlock(power)!=null)return false;
-            if((power==Miracle.DivineIntervention || power==Miracle.RewriteReality || power==Miracle.Genesis || power==Miracle.Awakening) &&
-                (map==null || map!=Find.CurrentMap))return false;
+            if(LocalMiracle(power) && (map==null || map!=Find.CurrentMap))return false;
             bool changed;
             switch(power)
             {
@@ -54,6 +83,15 @@ namespace RimRogue
                 case Miracle.Genesis: changed=EnrichSoil(map);break;
                 case Miracle.CollectiveEnlightenment: changed=EnlightenCompanions();break;
                 case Miracle.Awakening: changed=AwakenCompanions(map);break;
+                case Miracle.BountifulHarvest: changed=GrowCrops(map);break;
+                case Miracle.DivineInspiration: changed=InspireColony();break;
+                case Miracle.GoldenAge: changed=BeginGoldenAge();break;
+                case Miracle.AbsoluteLoyalty: changed=RecruitPrisoners();break;
+                case Miracle.Paradise: changed=StartParadise(map);break;
+                case Miracle.UniversalPeace: changed=MakePeace();break;
+                case Miracle.MachineAscension: changed=RestoreMechs(map);break;
+                case Miracle.DivineRevelation: changed=ConvertColony();break;
+                case Miracle.CelestialVoyage: changed=ReadyGravship(map);break;
                 default:return false;
             }
             if(!changed)

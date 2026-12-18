@@ -23,6 +23,7 @@ namespace RimRogue
                 }
                 catch(Exception e) { Log.Error("[Rim Rogue] Cannot observe " + type.Name + "." + method + " — " + e); }
             }
+            Watch(typeof(MapTemperature),"get_OutdoorTemp",nameof(ParadiseTemperature));
             ObserveTrials(Watch);
             Watch(typeof(PawnGenerator),"GenerateInitialHediffs",null,nameof(StartingHealth));
             Watch(typeof(Pawn_RecordsTracker),"AddTo",nameof(Added));

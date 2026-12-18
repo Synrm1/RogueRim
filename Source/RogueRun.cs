@@ -82,6 +82,7 @@ namespace RimRogue
             var previousBoard=board;
             bool restorePowers=SuspendsPowers && !dead.Dead;
             board=new TrialBoard();
+            goldenAgeUntil=0;
             formerRaiders.Clear();
             boughtPsycasts.Clear();
             foreach(var active in previousBoard.active) EndConditions(active);
