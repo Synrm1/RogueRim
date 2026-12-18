@@ -65,6 +65,29 @@ namespace RimRogue
             finally { Rand.PopState(); }
         }
 
+        private static bool CanMake(Map map,string product)
+        {
+            var recipe=DefDatabase<RecipeDef>.GetNamedSilentFail("Make_"+product);
+            return recipe!=null && recipe.AvailableNow &&
+                recipe.AllRecipeUsers.Any(d=>map.listerBuildings.ColonistsHaveBuilding(d)) &&
+                People.Any(p=>p.skills!=null && !p.skills.GetSkill(SkillDefOf.Crafting).TotallyDisabled &&
+                    recipe.PawnSatisfiesSkillRequirements(p));
+        }
+
+        private static bool SkilledArtisan(Pawn p,bool legendary)
+        {
+            if(p.skills==null) return false;
+            var crafting=p.skills.GetSkill(SkillDefOf.Crafting);
+            var art=p.skills.GetSkill(SkillDefOf.Artistic);
+            int level=Math.Max(crafting.TotallyDisabled ? -1 : crafting.Level,art.TotallyDisabled ? -1 : art.Level);
+            if(level<0) return false;
+            if(p.InspirationDef==InspirationDefOf.Inspired_Creativity) return true;
+            if(!legendary) return level>=12;
+            // Ordinary quality rolls stop at masterwork without a production bonus.
+            return ModsConfig.IdeologyActive && p.Ideo?.GetRole(p)?.def.roleEffects?
+                .OfType<RoleEffect_ProductionQualityOffset>().Any(e=>e.offset>0)==true;
+        }
+
         // Eligibility is checked again on acceptance. Never roll against the player's
         // viewing map or unlock an objective solely because a DLC definition exists.
         private bool EligibleTrial(Trial t,Map map)
@@ -89,9 +112,14 @@ namespace RimRogue
                 case "mortal": return HasPowers() && HasPsy();
                 case "shop": case "reject": return MP>0;
                 case "power": return Tech("Electricity") && map.powerNetManager.AllNetsListForReading.Any(n=>n.powerComps.Count>0);
-                case "components": return Tech("Fabrication");
-                case "medicine": return Tech("MedicineProduction");
-                case "science": return DefDatabase<ResearchProjectDef>.AllDefs.Where(p=>!p.IsFinished && p.knowledgeCost==0)
+                case "harvest": return People.Any(p=>p.skills?.GetSkill(SkillDefOf.Plants).TotallyDisabled==false);
+                case "components": return CanMake(map,"ComponentIndustrial");
+                case "medicine": return CanMake(map,"MedicineIndustrial");
+                case "arms": return People.Any(p=>p.skills?.GetSkill(SkillDefOf.Crafting).TotallyDisabled==false);
+                case "master": case "legend": return People.Any(p=>SkilledArtisan(p,t.id=="legend"));
+                case "science": return People.Any(p=>p.skills?.GetSkill(SkillDefOf.Intellectual).TotallyDisabled==false &&
+                    !p.WorkTypeIsDisabled(WorkTypeDefOf.Research)) &&
+                    DefDatabase<ResearchProjectDef>.AllDefs.Where(p=>!p.IsFinished && p.knowledgeCost==0)
                     .Sum(p=>Math.Max(0,p.Cost-p.ProgressReal))>=TrialTarget(t);
                 case "scrap": return RaidsEnabled && Find.FactionManager.OfMechanoids!=null;
                 case "base": return Find.WorldObjects.Settlements.Any(s=>s.Faction?.HostileTo(Faction.OfPlayer)==true);
@@ -113,6 +141,17 @@ namespace RimRogue
             float development=Math.Min(1f,map.wealthWatcher.WealthTotal/300000f+People.Count/30f+
                 (Tech("MicroelectronicsBasics")?.15f:0)+(Tech("Fabrication")?.2f:0));
             var pool=Trial.All.Where(t=>EligibleTrial(t,map)).ToList();
+            // Leave room for a practical, non-combat objective on an early board.
+            if(TrialStep==0)
+            {
+                var starters=pool.Where(t=>t.id=="science" || t.id=="harvest" || t.id=="arms" || t.id=="wealth").ToList();
+                if(starters.Count>0)
+                {
+                    var starter=starters.RandomElement();
+                    board.offers.Add(starter.id);
+                    pool.Remove(starter);
+                }
+            }
             while(pool.Count>0 && board.offers.Count<3)
             {
                 var groups=pool.GroupBy(t=>t.tier).ToList();
@@ -142,6 +181,7 @@ namespace RimRogue
             Map map=hero.Map;
             int step=TrialStep;
             var trials=new TrialState { id=t.id,start=Now,step=step,goal=t.Target(step),duration=t.Days(step),
+                weaponQuality=Trial.WeaponQuality(step),
                 mapId=map.uniqueID,origin=map.Tile.tileId,
                 wealth=map.wealthWatcher.WealthTotal,threat=Find.Storyteller.difficulty.threatScale,
                 raidPoints=t.Raid ? t.FirstRaidPoints(StorytellerUtility.DefaultThreatPointsNow(map),step) : 0 };

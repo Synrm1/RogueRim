@@ -72,7 +72,7 @@ namespace RimRogue
             int target=owner.TrialTarget(t);
             int step=state?.step ?? owner.TrialStep;
             int days=state?.duration ?? t.Days(step);
-            string objective=t.Objective(target,days);
+            string objective=t.Objective(target,days,state?.weaponQuality ?? Trial.WeaponQuality(step));
             RogueUI.Label(new Rect(15,card.y+29,width,card.height-63),objective,Color.white);
             string detail;
             if(active)

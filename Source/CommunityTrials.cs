@@ -13,10 +13,11 @@ namespace RimRogue
             if(group.Count<2) return false;
             switch(t.id)
             {
-                case "shepherd": case "school": return group.Count>=5;
+                case "shepherd": return group.Count>=5;
+                case "school": return group.Count>=TrialTarget(t);
                 case "defense": return RaidsEnabled;
                 case "home": return group.Count(p=>p.needs?.mood!=null)>=10;
-                case "generation": return ModsConfig.BiotechActive && group.Count(p=>p!=hero && !p.DevelopmentalStage.Adult())>=3;
+                case "generation": return ModsConfig.BiotechActive && group.Count(p=>p!=hero && !p.DevelopmentalStage.Adult())>=TrialTarget(t);
                 case "civilization": return group.Count>=30;
                 default: return true;
             }

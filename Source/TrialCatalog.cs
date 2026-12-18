@@ -13,6 +13,7 @@ namespace RimRogue
     internal static class TrialWealth
     {
         private static readonly int[] Thresholds={50000,100000,200000,400000,800000,1600000};
+        internal static int Bands => Thresholds.Length+1;
         internal static int Step(float silver)
         {
             int step=0;
@@ -35,6 +36,7 @@ namespace RimRogue
         internal readonly TrialRule rule;
         internal readonly int mpTenths, days, target;
         internal readonly bool survival;
+        private readonly int[] workload;
         internal bool Raid => rule==TrialRule.Raid;
         internal int WaveDays => id=="last" ? 10 : id=="horde" ? 0 : 5;
         internal int FirstRaidPoints(float threat,int step)
@@ -50,6 +52,7 @@ namespace RimRogue
         }
         internal int Target(int step)
         {
+            if(workload!=null && rule!=TrialRule.Survive) return workload[step];
             if(rule==TrialRule.Quantity) return Reward(target,TrialWealth.Percent(step));
             if(rule==TrialRule.Hold) return Reward(target,TrialWealth.Endurance(step));
             return target;
@@ -58,12 +61,19 @@ namespace RimRogue
         {
             // Keep the same recovery window if a consecutive-day objective resets.
             if(rule==TrialRule.Hold) return days+Target(step)-target;
-            if(rule==TrialRule.Survive) return Reward(days,TrialWealth.Endurance(step));
+            if(rule==TrialRule.Survive) return workload?[step] ?? Reward(days,TrialWealth.Endurance(step));
             if(rule==TrialRule.Deadline) return Math.Max(1,Math.Min(days-step,Reward(days,TrialWealth.Deadline(step))));
             return days;
         }
         internal int Earnings(int step) => Reward(mpTenths,TrialWealth.Percent(step));
-        internal string Objective(int goal,int duration) => string.Format(objective,goal,duration);
+        internal static QualityCategory WeaponQuality(int step) => step==0 ? QualityCategory.Awful :
+            step<=2 ? QualityCategory.Normal : step<=4 ? QualityCategory.Good : QualityCategory.Excellent;
+        internal string Objective(int goal,int duration,QualityCategory weaponQuality)
+        {
+            string quality=weaponQuality==QualityCategory.Awful ? "any quality" :
+                weaponQuality.ToString().ToLowerInvariant()+" quality or better";
+            return string.Format(objective,goal,duration,quality,goal==1?"":"s",goal==1?"child":"children");
+        }
         internal static readonly int[] Weights={40,30,20,8,2};
         private static readonly int[] Terms={10,15,20,30,60};
 
@@ -76,15 +86,23 @@ namespace RimRogue
             this.days=days==0 ? Terms[(int)tier] : days;
             survival=target==0 || id=="last" || id=="wrath";
         }
+        // One entry per wealth band. Hold trials count consecutive days, survival
+        // trials set a duration, and other tasks count completed work.
+        private Trial(TrialGroup group,TrialRule rule,string id,string title,string objective,int mpTenths,int[] workload,int days)
+            : this(group,rule,id,title,objective,mpTenths,rule==TrialRule.Survive ? 0 : workload[0],days)
+        {
+            if(workload.Length!=TrialWealth.Bands) throw new ArgumentException("Missing wealth band for "+id);
+            this.workload=workload;
+        }
         internal static readonly Trial[] All={
             new Trial(TrialGroup.Community,TrialRule.Survive,"shepherd","The Shepherd","Keep at least 5 of your current colonists for {1} days without any colonist deaths.",200,0,60),
             new Trial(TrialGroup.Community,TrialRule.Survive,"delegate","The Delegator","Leave all work assignments to companions for {1} days. Stay in a group.",150,0,30),
             new Trial(TrialGroup.Community,TrialRule.Raid,"defense","Strength in Numbers","Defeat 3 raids, 5 days apart. Keep the protagonist out of combat.",250,3,60),
-            new Trial(TrialGroup.Community,TrialRule.Deadline,"school","School of Excellence","Have 5 colonists newly reach level 20 in 5 different skills.",300,5,120),
-            new Trial(TrialGroup.Community,TrialRule.Hold,"home","A Place Called Home","Keep at least 10 colonists above 80% mood for {0} consecutive days.",250,30,60),
-            new Trial(TrialGroup.Community,TrialRule.Deadline,"refuge","No One Left Behind","Rescue and recruit 5 different downed outsiders unrelated to the colony.",200,5,120),
-            new Trial(TrialGroup.Community,TrialRule.Deadline,"generation","The Next Generation","Raise 3 children to adulthood in the colony.",500,3,300),
-            new Trial(TrialGroup.Community,TrialRule.Hold,"civilization","Civilization","Keep at least 30 colonists for {0} consecutive days.",500,60,90),
+            new Trial(TrialGroup.Community,TrialRule.Quantity,"school","School of Excellence","Have {0} colonists newly reach level 20, each in a different skill.",300,new[]{2,2,3,3,4,4,5},120),
+            new Trial(TrialGroup.Community,TrialRule.Hold,"home","A Place Called Home","Keep at least 10 colonists above 80% mood for {0} consecutive days.",250,new[]{5,8,12,15,20,25,30},35),
+            new Trial(TrialGroup.Community,TrialRule.Quantity,"refuge","No One Left Behind","Rescue and recruit {0} downed outsider{3} unrelated to the colony.",200,new[]{1,1,2,2,3,4,5},120),
+            new Trial(TrialGroup.Community,TrialRule.Quantity,"generation","The Next Generation","Raise {0} {4} to adulthood in the colony.",500,new[]{1,1,1,2,2,3,3},300),
+            new Trial(TrialGroup.Community,TrialRule.Hold,"civilization","Civilization","Keep at least 30 colonists for {0} consecutive days.",500,new[]{15,20,25,30,40,50,60},45),
 
             new Trial(TrialGroup.Combat,TrialRule.Raid,"blood","Blood Tribute","Defeat the raiders sent to your home.",40,1),
             new Trial(TrialGroup.Combat,TrialRule.Raid,"scrap","Scrapyard","Defeat a mechanoid raid at home.",75,1),
@@ -93,19 +111,19 @@ namespace RimRogue
             new Trial(TrialGroup.Combat,TrialRule.Raid,"army","One Man Army","Defeat a large raid at home.",150,1),
             new Trial(TrialGroup.Combat,TrialRule.Raid,"horde","Endless Horde","Defeat 3 raids. Each victory immediately triggers the next wave.",250,3),
 
-            new Trial(TrialGroup.Production,TrialRule.Quantity,"harvest","Stockpiler","Harvest {0:N0} units of crops.",30,2000),
-            new Trial(TrialGroup.Production,TrialRule.Quantity,"components","Industrialist","Manufacture {0:N0} components.",50,50),
-            new Trial(TrialGroup.Production,TrialRule.Quantity,"arms","Arms Dealer","Craft {0:N0} weapons of excellent quality or better.",75,10),
-            new Trial(TrialGroup.Production,TrialRule.Quantity,"medicine","Pharmaceutical Empire","Produce {0:N0} units of medicine.",100,200),
-            new Trial(TrialGroup.Production,TrialRule.Deadline,"master","Master Craftsman","Craft 3 masterwork or better items.",125,3),
-            new Trial(TrialGroup.Production,TrialRule.Deadline,"legend","Divine Inspiration","Craft a legendary item.",200,1),
+            new Trial(TrialGroup.Production,TrialRule.Quantity,"harvest","Stockpiler","Harvest {0:N0} units of edible crops.",30,new[]{100,250,500,1000,2000,3500,5000},15),
+            new Trial(TrialGroup.Production,TrialRule.Quantity,"components","Industrialist","Manufacture {0:N0} components.",50,new[]{3,5,10,20,35,50,75},15),
+            new Trial(TrialGroup.Production,TrialRule.Quantity,"arms","Arms Dealer","Craft {0} weapons of {2}.",75,new[]{2,3,4,5,6,8,10},15),
+            new Trial(TrialGroup.Production,TrialRule.Quantity,"medicine","Pharmaceutical Empire","Produce {0:N0} units of medicine.",100,new[]{5,10,20,40,80,120,200},20),
+            new Trial(TrialGroup.Production,TrialRule.Quantity,"master","Master Craftsman","Craft {0} masterwork or better item{3}.",125,new[]{1,1,2,2,3,4,5},30),
+            new Trial(TrialGroup.Production,TrialRule.Deadline,"legend","Divine Inspiration","Craft a legendary item.",200,1,45),
 
-            new Trial(TrialGroup.Colony,TrialRule.Quantity,"wealth","Prosperity","Increase home colony wealth by {0:N0} silver.",40,25000),
-            new Trial(TrialGroup.Colony,TrialRule.Hold,"mood","Paradise","Keep average colonist mood above 80% for {0} consecutive days.",75,10),
-            new Trial(TrialGroup.Colony,TrialRule.Deadline,"recruits","Sanctuary","Recruit 3 new colonists.",75,3),
-            new Trial(TrialGroup.Colony,TrialRule.Quantity,"science","Scholarly Pursuits","Generate {0:N0} research points.",100,10000),
-            new Trial(TrialGroup.Colony,TrialRule.Survive,"breaks","Utopia","Avoid all colonist mental breaks for {1} days.",125,0,30),
-            new Trial(TrialGroup.Colony,TrialRule.Hold,"society","Perfect Society","Keep at least 15 colonists and average mood above 75% for {0} days.",200,30,30),
+            new Trial(TrialGroup.Colony,TrialRule.Quantity,"wealth","Prosperity","Increase home colony wealth by {0:N0} silver.",40,new[]{1000,3000,6000,12000,25000,40000,60000},15),
+            new Trial(TrialGroup.Colony,TrialRule.Hold,"mood","Paradise","Keep average colonist mood above 80% for {0} consecutive days.",75,new[]{2,3,4,5,7,10,12},15),
+            new Trial(TrialGroup.Colony,TrialRule.Quantity,"recruits","Sanctuary","Recruit {0} new colonist{3}.",75,new[]{1,1,2,2,3,4,5},30),
+            new Trial(TrialGroup.Colony,TrialRule.Quantity,"science","Scholarly Pursuits","Generate {0:N0} research points.",100,new[]{250,750,1500,3000,5000,7500,10000},15),
+            new Trial(TrialGroup.Colony,TrialRule.Survive,"breaks","Utopia","Avoid all colonist mental breaks for {1} days.",125,new[]{10,15,20,25,30,35,40},10),
+            new Trial(TrialGroup.Colony,TrialRule.Hold,"society","Perfect Society","Keep at least 15 colonists and average mood above 75% for {0} days.",200,new[]{5,8,12,15,20,25,30},20),
 
             new Trial(TrialGroup.Restriction,TrialRule.Survive,"drugs","Abstinence","No colonist may consume recreational drugs.",50,0,15),
             new Trial(TrialGroup.Restriction,TrialRule.Survive,"shop","Self-Reliance","All Rogue purchases are disabled.",75,0,15),
@@ -160,6 +178,7 @@ namespace RimRogue
         internal string id;
         internal float progress, wealth, threat, raidPoints;
         internal bool hurt;
+        internal QualityCategory weaponQuality=QualityCategory.Excellent;
         internal List<string> priorMastery=new List<string>();
         internal List<string> newMastery=new List<string>();
         internal List<int> rescued=new List<int>();
@@ -175,6 +194,7 @@ namespace RimRogue
             Scribe_Values.Look(ref step,"wealthStep");
             Scribe_Values.Look(ref goal,"lockedGoal",-1);
             Scribe_Values.Look(ref duration,"lockedDays");
+            if(id=="arms") Scribe_Values.Look(ref weaponQuality,"weaponQuality",QualityCategory.Excellent);
             if(Scribe.mode==LoadSaveMode.LoadingVars && goal<0 && Trial.Get(id) is Trial old)
             {
                 // Previously accepted offers only scaled six quantity targets.

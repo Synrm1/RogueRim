@@ -68,7 +68,7 @@ The **Quests** tab contains **Story quests** and **Rogue Trials**. Ordinary RimW
 
 Browse all **43 trials** by category.
 
-[Wealth scaling](#wealth-scaling) · [Combat](#combat-trials) · [Production](#production-trials) · [Colony](#colony-trials) · [Restriction](#restriction-trials) · [Calamity](#calamity-trials) · [Mythical](#mythical-trials) · [Community](#community-trials)
+[Wealth scaling](#wealth-scaling) · [Task targets](#task-targets-by-wealth) · [Combat](#combat-trials) · [Production](#production-trials) · [Colony](#colony-trials) · [Restriction](#restriction-trials) · [Calamity](#calamity-trials) · [Mythical](#mythical-trials) · [Community](#community-trials)
 
 - **Offers** — Open **Quests → Rogue Trials** at the start of each life for up to three offers. Unaccepted offers refresh every **5 days**. Accept trials at home. Active trials keep their progress, timers and restrictions across refreshes.
 - **Slots** — Start with **3 quest slots**. The first win for each distinct required ending adds one permanent slot, up to eight with all five endings. Empire and Deserters share the Royal Ascent slot. Optional mod endings grant no slots.
@@ -83,7 +83,7 @@ The **time limit** starts at acceptance. Only new progress counts. When an objec
 
 All 43 trials use the combined wealth of your home maps. Offers update as you cross a threshold. **Accepting a trial locks in its objective, time limit, raid budget and wealth bonus.** Losing wealth or moving to another home after acceptance leaves those terms unchanged.
 
-| Colony wealth in silver | Permanent MP and quantity targets | Single raid points | First wave vs. storyteller | Survival and hold times |
+| Colony wealth in silver | Permanent MP and migration target | Single raid points | First wave vs. storyteller | Standard survival time |
 | ---: | ---: | ---: | ---: | ---: |
 | Below 50,000 | 100% | 100% | 100% | 100% |
 | 50,000 | 125% | 175% | 105% | 110% |
@@ -93,15 +93,41 @@ All 43 trials use the combined wealth of your home maps. Offers update as you cr
 | 800,000 | 225% | 975% | 125% | 150% |
 | 1,600,000 and above | 250% | 1,300% | 130% | 160% |
 
-At **200,000 silver**, Blood Tribute sends a **713-point raid** and pays **7 permanent MP** before any prestige bonus. Stockpiler requires **3,500 crops** and Eternal Night lasts **13 days**.
+At **200,000 silver**, Blood Tribute sends a **713-point raid** and pays **7 permanent MP** before any prestige bonus. Stockpiler requires **1,000 crops** and Eternal Night lasts **13 days**.
 
 The tables below show starting values. Check the **Scaling** column to see what changes for each trial.
 
 - **Single raid** and **Waves** increase raid points. The number and timing of waves stay the same.
-- **Quantity** raises the amount you must produce, research or accumulate.
-- **Survival** extends the full trial, including any imposed conditions.
+- **Quantity** uses the task targets below. The Great Migration scales its wealth target by the permanent MP multiplier.
+- **Survival** extends the full trial, including any imposed conditions. Utopia has its own schedule below.
 - **Hold** extends both the required consecutive days and the deadline by the same number of days. If the count resets, you still have the same amount of extra time to try again.
 - **Deadline** keeps the objective fixed and cuts the time limit by 5% of its original length per step, rounded to whole days. Each step removes at least one day.
+
+### Task targets by wealth
+
+Below **50,000 silver**, each refresh includes at least one of Stockpiler, Arms Dealer, Prosperity or Scholarly Pursuits whenever any are eligible. For a solo start, you can harvest **100 food**, craft **2 weapons of any quality**, grow home wealth by **1,000 silver** or earn **250 research points**. Each of these gives you **15 days**.
+
+The columns show the minimum colony wealth in silver for each step. For trials measured in days, the numbers show how long to maintain the objective. For other trials, they show the required quantity. Read the exact goal and deadline on the offer before accepting.
+
+| Trial | Under 50k | 50k | 100k | 200k | 400k | 800k | 1.6m |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Stockpiler | 100 | 250 | 500 | 1,000 | 2,000 | 3,500 | 5,000 |
+| Industrialist | 3 | 5 | 10 | 20 | 35 | 50 | 75 |
+| Arms Dealer | 2 | 3 | 4 | 5 | 6 | 8 | 10 |
+| Minimum weapon quality | Any | Normal | Normal | Good | Good | Excellent | Excellent |
+| Pharmaceutical Empire | 5 | 10 | 20 | 40 | 80 | 120 | 200 |
+| Master Craftsman | 1 | 1 | 2 | 2 | 3 | 4 | 5 |
+| Prosperity | 1,000 | 3,000 | 6,000 | 12,000 | 25,000 | 40,000 | 60,000 |
+| Paradise (days) | 2 | 3 | 4 | 5 | 7 | 10 | 12 |
+| Sanctuary | 1 | 1 | 2 | 2 | 3 | 4 | 5 |
+| Scholarly Pursuits | 250 | 750 | 1,500 | 3,000 | 5,000 | 7,500 | 10,000 |
+| Utopia (days) | 10 | 15 | 20 | 25 | 30 | 35 | 40 |
+| Perfect Society (days) | 5 | 8 | 12 | 15 | 20 | 25 | 30 |
+| School of Excellence | 2 | 2 | 3 | 3 | 4 | 4 | 5 |
+| A Place Called Home (days) | 5 | 8 | 12 | 15 | 20 | 25 | 30 |
+| No One Left Behind | 1 | 1 | 2 | 2 | 3 | 4 | 5 |
+| The Next Generation | 1 | 1 | 1 | 2 | 2 | 3 | 3 |
+| Civilization (days) | 15 | 20 | 25 | 30 | 40 | 50 | 60 |
 
 ### Combat trials
 
@@ -120,25 +146,27 @@ For all multi-wave trials, including Mythical and Community trials, the first wa
 
 ### Production trials
 
+Industrialist and Pharmaceutical Empire require an available recipe, a suitable workbench and a colonist who meets the skill requirements. Master Craftsman requires level 12 in Crafting or Artistic, or a creativity inspiration. Divine Inspiration requires a creativity inspiration or an ideology role that improves production quality.
+
 | Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
 | --- | --- | --- | --- | ---: | ---: |
-| Stockpiler | Common | Harvest 2,000 units of crops. | Quantity | 10 days | 3 |
-| Industrialist | Common | Manufacture 50 components. | Quantity | 10 days | 5 |
-| Arms Dealer | Uncommon | Craft 10 weapons of excellent quality or better. | Quantity | 15 days | 8 |
-| Pharmaceutical Empire | Uncommon | Produce 200 units of medicine. | Quantity | 15 days | 10 |
-| Master Craftsman | Rare | Craft 3 items of masterwork quality or better. | Deadline | 20 days | 13 |
-| Divine Inspiration | Legendary | Craft a legendary item. | Deadline | 30 days | 20 |
+| Stockpiler | Common | Harvest 100 units of edible crops. | Quantity | 15 days | 3 |
+| Industrialist | Common | Manufacture 3 components. | Quantity | 15 days | 5 |
+| Arms Dealer | Uncommon | Craft 2 weapons of any quality. | Quantity | 15 days | 8 |
+| Pharmaceutical Empire | Uncommon | Produce 5 units of medicine. | Quantity | 20 days | 10 |
+| Master Craftsman | Rare | Craft 1 item of masterwork quality or better. | Quantity | 30 days | 13 |
+| Divine Inspiration | Legendary | Craft a legendary item. | Deadline | 45 days | 20 |
 
 ### Colony trials
 
 | Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
 | --- | --- | --- | --- | ---: | ---: |
-| Prosperity | Common | Increase home colony wealth by 25,000 silver. | Quantity | 10 days | 4 |
-| Paradise | Uncommon | Keep average colonist mood above 80% for 10 consecutive days. | Hold | 15 days | 8 |
-| Sanctuary | Uncommon | Recruit 3 new colonists. | Deadline | 15 days | 8 |
-| Scholarly Pursuits | Uncommon | Generate 10,000 research points. | Quantity | 15 days | 10 |
-| Utopia | Rare | Avoid all colonist mental breaks for 30 days. | Survival | 30 days | 13 |
-| Perfect Society | Legendary | Keep at least 15 colonists and maintain average mood above 75% for 30 consecutive days. | Hold | 30 days | 20 |
+| Prosperity | Common | Increase home colony wealth by 1,000 silver. | Quantity | 15 days | 4 |
+| Paradise | Uncommon | Keep average colonist mood above 80% for 2 consecutive days. | Hold | 15 days | 8 |
+| Sanctuary | Uncommon | Recruit 1 new colonist. | Quantity | 30 days | 8 |
+| Scholarly Pursuits | Uncommon | Generate 250 research points. | Quantity | 15 days | 10 |
+| Utopia | Rare | Avoid all colonist mental breaks for 10 days. | Survival | 10 days | 13 |
+| Perfect Society | Legendary | Keep at least 15 colonists and maintain average mood above 75% for 5 consecutive days. | Hold | 20 days | 20 |
 
 ### Restriction trials
 
@@ -187,11 +215,11 @@ These trials enter the rotation once you have companions. Guests do not count. S
 | The Shepherd | Legendary | Keep at least 5 of your original colonists and avoid all colonist deaths for 60 days. | Survival | 60 days | 20 |
 | The Delegator | Rare | Keep at least one companion and leave all work assignments to companions. The protagonist can still eat and sleep. | Survival | 30 days | 15 |
 | Strength in Numbers | Legendary | Defeat 3 raids, 5 days apart. Keep the protagonist out of combat. | Waves | 60 days | 25 |
-| School of Excellence | Legendary | Have 5 different colonists newly reach level 20, each in a different skill. | Deadline | 120 days | 30 |
-| A Place Called Home | Legendary | Keep at least 10 colonists above 80% mood for 30 consecutive days. | Hold | 60 days | 25 |
-| No One Left Behind | Legendary | Rescue 5 different downed outsiders unrelated to your colonists, then recruit them. | Deadline | 120 days | 20 |
-| The Next Generation | Legendary | Raise 3 children to adulthood in the colony (Biotech). | Deadline | 300 days | 50 |
-| Civilization | Legendary | Keep at least 30 colonists for 60 consecutive days. | Hold | 90 days | 50 |
+| School of Excellence | Legendary | Have 2 different colonists newly reach level 20, each in a different skill. | Quantity | 120 days | 30 |
+| A Place Called Home | Legendary | Keep at least 10 colonists above 80% mood for 5 consecutive days. | Hold | 35 days | 25 |
+| No One Left Behind | Legendary | Rescue 1 downed outsider unrelated to your colonists, then recruit them. | Quantity | 120 days | 20 |
+| The Next Generation | Legendary | Raise 1 child to adulthood in the colony (Biotech). | Quantity | 300 days | 50 |
+| Civilization | Legendary | Keep at least 30 colonists for 15 consecutive days. | Hold | 45 days | 50 |
 
 ## Story milestones
 

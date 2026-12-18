@@ -92,8 +92,11 @@ namespace RimRogue
             if(ActiveCount==0)return;
             if(item.def==ThingDefOf.ComponentIndustrial)TrialCount("components",item.stackCount);
             if(item.def.IsMedicine)TrialCount("medicine",item.stackCount);
-            if(!item.TryGetQuality(out var q)) return;
-            if(item.def.IsWeapon && q>=QualityCategory.Excellent)TrialCount("arms",1);
+            bool graded=item.TryGetQuality(out var q);
+            if(item.def.IsWeapon && Running("arms") is TrialState arms &&
+                (arms.weaponQuality==QualityCategory.Awful || (graded && q>=arms.weaponQuality)))
+                TrialCount("arms",item.stackCount);
+            if(!graded) return;
             if(q>=QualityCategory.Masterwork)TrialCount("master",1);
             if(q==QualityCategory.Legendary)TrialCount("legend",1);
         }
