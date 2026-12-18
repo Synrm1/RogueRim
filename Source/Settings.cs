@@ -25,9 +25,9 @@ namespace RimRogue
         private static bool DefaultExcluded(Def d)
         {
             if (!(d is ThingDef item)) return false;
-            if (item.defName=="GeneBank" || item.defName=="Xenogerm") return true;
-            if (item.thingCategories?.Any(c=>c?.defName=="NeurotrainersSkill")==true) return false;
-            return item.thingCategories?.Any(c=>c?.defName=="NeurotrainersPsycast")==true ||
+            if (item.defName=="GeneBank" || item.defName=="Xenogerm" || item.defName=="PsychicAmplifier") return true;
+            return item.thingCategories?.Any(c=>c?.defName=="NeurotrainersSkill" || c?.defName=="NeurotrainersPsycast")==true ||
+                item.GetCompProperties<CompProperties_UseEffect_LearnSkill>()!=null ||
                 item.GetCompProperties<CompProperties_UseEffect_GainAbility>()?.ability?.IsPsycast==true;
         }
         // Starjack generates these from other mods' genes and keeps the original package ID.

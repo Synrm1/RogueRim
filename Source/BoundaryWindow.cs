@@ -23,7 +23,8 @@ namespace RimRogue
                 absorbInputAroundWindow = true;
                 closeOnAccept = false;
                 closeOnCancel = false;
-                layer = WindowLayer.Super;
+                // Vanilla loaders and their mismatch warnings stack on the dialog layer.
+                layer = run.memory==null ? WindowLayer.Super : WindowLayer.Dialog;
             }
 
             public override void DoWindowContents(Rect r)

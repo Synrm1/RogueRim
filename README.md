@@ -56,7 +56,7 @@ Solo and group runs both earn **100 MP** for finishing with 60 consecutive days 
 The **Quests** tab contains **Story quests** and **Rogue Trials**. Ordinary RimWorld quests still offer their normal rewards and grant no Rim Rogue points.
 
 - Filter items and genes by category, source mod or expansion, and affordability. Gene shops also filter by complexity. Both exclude Starjack astrogenes and the randomizer that creates them. Other Starjack genes remain available. Skin tones have color previews.
-- Items cost 1 RP per 10 silver, rounded up for the cart. Repeated additions of the same item, material and quality share a row. Gene banks, xenogerms and psycast trainers are excluded by default. Uncheck them individually in mod settings to make them available. Skill neurotrainers remain available.
+- Items cost 1 RP per 10 silver, rounded up for the cart. Repeated additions of the same item, material and quality share a row. Gene banks, xenogerms, psycast trainers, skilltrainers and the psylink neuroformer are excluded by default. Uncheck individual items in mod settings to make them available.
 - **Buy & install one** purchases a single compatible artificial part or implant for the protagonist, separately from the cart. The price is the single-item RP cost plus 20%, rounded up. Choose a location if prompted and confirm the purchase. Normal cart purchases still deliver the item without installing it.
 - Weather and random quests cost 50 RP, caravans 100, orbital traders 200 and psychic pulses 250. **Events → Random events** offers a positive event for 200 RP or a negative event for 100 RP. Only a successful event costs RP.
 - Story quests pay their full permanent MP reward on each new completion, including after a shop has unlocked. Void awakening awards 500 MP and 1 Shard each time and opens the Anomaly shop without ending the life. Ship Launch, Royal Ascent and Mechhive each award 1,000 MP. Archonexus awards 2,000 MP. These four endings start rebirth.
@@ -250,9 +250,11 @@ After launching a ship, choose **Biome** between lives. Every biome is free. **R
 
 ### Choosing an ideology for the next life
 
-With Ideology enabled, select **Load ideology** at the bottom of the between-lives menu. RimWorld opens its standard saved ideology browser. Your selection becomes the starting ideology of the protagonist and player faction in the next world. It applies for one life only.
+With Ideology enabled, **the protagonist keeps their current ideology by default** after death or forced reincarnation. The new player faction adopts that ideology, even if the previous colony followed a different one. Fluid ideologies retain their development points and reform count.
 
-Use **Change ideology** to pick another file or **Clear** to restore the scenario default before you select **Begin life**. Keep the saved ideology file available until the new world starts.
+To change beliefs, select **Load ideology** at the bottom of the between-lives menu. RimWorld’s saved ideology browser opens above the menu. If the saved mod list differs, the game shows its mismatch warning in front. Going back leaves your selection unchanged.
+
+Use **Change ideology** to choose a different file or **Reset** to keep the protagonist’s current beliefs. Keep the selected file available until the next world starts. The new ideology becomes the default for future lives unless the protagonist converts or you choose another file.
 
 ### Anomaly shop
 
