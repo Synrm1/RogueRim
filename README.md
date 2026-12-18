@@ -77,63 +77,76 @@ Browse all **43 trials** by category.
 - **Progress** — Saving and loading preserves progress within the same life. Lowering the threat scale fails active trials. Failing or abandoning a trial pays nothing. Each trial’s reward is independent of previous wins or losses.
 - **Reincarnation** — Death and forced reincarnation end all unfinished trials without rewards. Each new life starts with fresh offers and empty quest slots. Progress, timers, restrictions and cooldowns from the previous life expire. Permanent MP already earned and unlocked quest slots carry over.
 
-The **time limit** starts at acceptance. Only new progress counts. When an objective calls for consecutive days, finish that stretch within the time limit. For example, A Place Called Home gives you 60 days to maintain high mood for 30 days in a row.
+The **time limit** starts at acceptance. Only new progress counts. When an objective calls for consecutive days, finish that stretch within the time limit. For example, at its starting difficulty A Place Called Home gives you 35 days to maintain high mood for 5 days in a row.
 
 ### Wealth scaling
 
-All 43 trials use the combined wealth of your home maps. Offers update as you cross a threshold. **Accepting a trial locks in its objective, time limit, raid budget and wealth bonus.** Losing wealth or moving to another home after acceptance leaves those terms unchanged.
+All 43 trials use RimWorld’s storyteller wealth curve. **Offers adjust as your colony grows. Accepting a trial locks in its objective, deadline, raid budget and wealth bonus.** Later gains and losses leave accepted trials unchanged.
 
-| Colony wealth in silver | Permanent MP and migration target | Single raid points | First wave vs. storyteller | Standard survival time |
-| ---: | ---: | ---: | ---: | ---: |
-| Below 50,000 | 100% | 100% | 100% | 100% |
-| 50,000 | 125% | 175% | 105% | 110% |
-| 100,000 | 150% | 300% | 110% | 120% |
-| 200,000 | 175% | 475% | 115% | 130% |
-| 400,000 | 200% | 700% | 120% | 140% |
-| 800,000 | 225% | 975% | 125% | 150% |
-| 1,600,000 and above | 250% | 1,300% | 130% | 160% |
+Rim Rogue combines the storyteller wealth of all player homes. Under normal settings, items and pawns count at full value and buildings count at half value. With wealth-independent progress mode enabled, RimWorld supplies a time-based estimate instead.
 
-At **200,000 silver**, Blood Tribute sends a **713-point raid** and pays **7 permanent MP** before any prestige bonus. Stockpiler requires **1,000 crops** and Eternal Night lasts **13 days**.
+The game’s curve converts this total into wealth points. In vanilla RimWorld 1.7, those points start rising above 14,000 silver and reach 4,200 at 1,000,000 silver. Rim Rogue uses the following formulas, with `p` limited to the range 0–1.
 
-The tables below show starting values. Check the **Scaling** column to see what changes for each trial.
-
-- **Single raid** and **Waves** increase raid points. The number and timing of waves stay the same.
-- **Quantity** uses the task targets below. The Great Migration scales its wealth target by the permanent MP multiplier.
-- **Survival** extends the full trial, including any imposed conditions. Utopia has its own schedule below.
-- **Hold** extends both the required consecutive days and the deadline by the same number of days. If the count resets, you still have the same amount of extra time to try again.
-- **Deadline** keeps the objective fixed and cuts the time limit by 5% of its original length per step, rounded to whole days. Each step removes at least one day.
+- `p = wealth points / 4,200`
+- **Permanent MP** multiplier before prestige = `1 + 1.5 × √p` (up to 2.5×).
+- **Large orders** such as research and crops = `minimum + (maximum − minimum) × p^1.25`. The exponent keeps early workloads manageable.
+- **Smaller orders and consecutive days** = `minimum + (maximum − minimum) × p`. Longer consecutive goals add the same number of days to the deadline.
+- **Survival** times grow by up to 60% in proportion to `√p`. Utopia uses the consecutive-day formula for its duration. **Deadline** trials shorten their time limit by up to 30% in proportion to `√p`.
+- **The Great Migration** multiplies its wealth target by the permanent MP multiplier.
 
 ### Task targets by wealth
 
-Below **50,000 silver**, each refresh includes at least one of Stockpiler, Arms Dealer, Prosperity or Scholarly Pursuits whenever any are eligible. For a solo start, you can harvest **100 food**, craft **2 weapons of any quality**, grow home wealth by **1,000 silver** or earn **250 research points**. Each of these gives you **15 days**.
+The first board of each life includes a practical task when eligible. Stockpiler, Arms Dealer, Prosperity and Scholarly Pursuits all give you 15 days. The chance of reserving a spot for one of these tasks decreases as wealth grows.
 
-The columns show the minimum colony wealth in silver for each step. For trials measured in days, the numbers show how long to maintain the objective. For other trials, they show the required quantity. Read the exact goal and deadline on the offer before accepting.
+These examples show how the formula works between the starting and maximum values. The game rounds goals, quality requirements, days and permanent MP to playable values.
 
-| Trial | Under 50k | 50k | 100k | 200k | 400k | 800k | 1.6m |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Stockpiler | 100 | 250 | 500 | 1,000 | 2,000 | 3,500 | 5,000 |
-| Industrialist | 3 | 5 | 10 | 20 | 35 | 50 | 75 |
-| Arms Dealer | 2 | 3 | 4 | 5 | 6 | 8 | 10 |
-| Minimum weapon quality | Any | Normal | Normal | Good | Good | Excellent | Excellent |
-| Pharmaceutical Empire | 5 | 10 | 20 | 40 | 80 | 120 | 200 |
-| Master Craftsman | 1 | 1 | 2 | 2 | 3 | 4 | 5 |
-| Prosperity | 1,000 | 3,000 | 6,000 | 12,000 | 25,000 | 40,000 | 60,000 |
-| Paradise (days) | 2 | 3 | 4 | 5 | 7 | 10 | 12 |
-| Sanctuary | 1 | 1 | 2 | 2 | 3 | 4 | 5 |
-| Scholarly Pursuits | 250 | 750 | 1,500 | 3,000 | 5,000 | 7,500 | 10,000 |
-| Utopia (days) | 10 | 15 | 20 | 25 | 30 | 35 | 40 |
-| Perfect Society (days) | 5 | 8 | 12 | 15 | 20 | 25 | 30 |
-| School of Excellence | 2 | 2 | 3 | 3 | 4 | 4 | 5 |
-| A Place Called Home (days) | 5 | 8 | 12 | 15 | 20 | 25 | 30 |
-| No One Left Behind | 1 | 1 | 2 | 2 | 3 | 4 | 5 |
-| The Next Generation | 1 | 1 | 1 | 2 | 2 | 3 | 3 |
-| Civilization (days) | 15 | 20 | 25 | 30 | 40 | 50 | 60 |
+| Storyteller wealth | Wealth bonus | Stockpiler crops | Scholarly Pursuits research | Scholarly Pursuits permanent MP before prestige |
+| ---: | ---: | ---: | ---: | ---: |
+| 10,000 | +0% | 100 | 250 | 10 |
+| 20,000 | +14.1% | 113 | 277 | 11 |
+| 30,000 | +23.1% | 146 | 341 | 12 |
+| 50,000 | +34.6% | 225 | 500 | 14 |
+| 70,000 | +43.2% | 318 | 684 | 14 |
+| 100,000 | +53.5% | 473 | 991 | 15 |
+| 200,000 | +78.7% | 1,077 | 2,195 | 18 |
+| 400,000 | +113.4% | 2,534 | 5,094 | 21 |
+| 700,000 | +138.9% | 4,141 | 8,291 | 24 |
+| 1,000,000 | +150% | 5,000 | 10,000 | 25 |
+
+<details>
+<summary>Starting and maximum task targets</summary>
+
+| Trial | Starting target | Maximum target |
+| --- | ---: | ---: |
+| Stockpiler | 100 | 5,000 |
+| Industrialist | 3 | 75 |
+| Arms Dealer | 2 | 10 |
+| Minimum weapon quality | Any | Excellent |
+| Pharmaceutical Empire | 5 | 200 |
+| Master Craftsman | 1 | 5 |
+| Prosperity | 1,000 | 60,000 |
+| Paradise (days) | 2 | 12 |
+| Sanctuary | 1 | 5 |
+| Scholarly Pursuits | 250 | 10,000 |
+| Utopia (days) | 10 | 40 |
+| Perfect Society (days) | 5 | 30 |
+| School of Excellence | 2 | 5 |
+| A Place Called Home (days) | 5 | 30 |
+| No One Left Behind | 1 | 5 |
+| The Next Generation | 1 | 3 |
+| Civilization (days) | 15 | 60 |
+
+</details>
+
+The trial lists below show starting values. Check the offer in-game for the exact requirement and permanent MP payout.
 
 ### Combat trials
 
 **Raid trials send the first attack immediately.** Abandoning a trial leaves its attackers on the map. Extermination targets an existing settlement.
 
-For all multi-wave trials, including Mythical and Community trials, the first wave uses the storyteller’s current threat points with a minimum of 100, then applies the wealth multiplier. Each later wave adds 20% of the first wave’s strength.
+Single raids combine the trial’s base points, your colony’s wealth points and the storyteller’s current threat budget. The storyteller also considers population, difficulty and recent setbacks. Check the raid points on the offer before accepting.
+
+Multi-wave trials, including Mythical and Community trials, start with the storyteller’s current threat points (minimum 100) multiplied by `1 + 0.3 × √p`. Each later wave adds 20% of the first wave’s strength.
 
 | Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
 | --- | --- | --- | --- | ---: | ---: |

@@ -22,21 +22,29 @@ namespace RimRogue
             return null;
         }
 
-        private int TrialPayout(Trial t,int step,out int remainder) =>
-            Trial.Reward(Scaled(t.Earnings(step),wallet.trialFraction,out remainder),10);
+        private int TrialPayout(Trial t,double scale,out int remainder) =>
+            Trial.Reward(Scaled(t.Earnings(scale),wallet.trialFraction,out remainder),10);
         // Include all home maps so moving the protagonist to an outpost cannot lower the challenge.
-        internal int TrialStep
+        internal double TrialScale
         {
             get
             {
                 float silver=0;
                 foreach(var map in Find.Maps)
-                    if(map.IsPlayerHome) silver+=map.wealthWatcher.WealthTotal;
-                return TrialWealth.Step(silver);
+                    if(map.IsPlayerHome) silver+=map.PlayerWealthForStoryteller;
+                return TrialWealth.Scale(silver);
             }
         }
-        internal int TrialReward(Trial t) => TrialPayout(t,Running(t.id)?.step ?? TrialStep,out _);
-        internal int TrialTarget(Trial t) => Running(t.id)?.goal ?? t.Target(TrialStep);
+        internal float TrialThreat()
+        {
+            if(!Here || !hero.Map.IsPlayerHome || !RaidsEnabled) return 0;
+            // Previewing an offer must not advance the game's random sequence.
+            Rand.PushState();
+            try { return StorytellerUtility.DefaultThreatPointsNow(hero.Map); }
+            finally { Rand.PopState(); }
+        }
+        internal int TrialReward(Trial t) => TrialPayout(t,Running(t.id)?.scale ?? TrialScale,out _);
+        internal int TrialTarget(Trial t) => Running(t.id)?.goal ?? t.Target(TrialScale);
         internal int TrialDays => Math.Max(0,(int)Math.Ceiling((board.next-Now)/(double)Day));
         internal int TrialTime(TrialState state) => Math.Max(0,state.start+state.duration*Day-Now);
         internal Trial ShopRestriction => Running("mortal")!=null ? Trial.Get("mortal") :
@@ -138,11 +146,12 @@ namespace RimRogue
             board.offers.Clear();
             board.next=next;
             // At a developed colony the full 40/30/20/8/2 tier weights apply.
-            float development=Math.Min(1f,map.wealthWatcher.WealthTotal/300000f+People.Count/30f+
+            double scale=TrialScale;
+            float development=Math.Min(1f,(float)scale+People.Count/30f+
                 (Tech("MicroelectronicsBasics")?.15f:0)+(Tech("Fabrication")?.2f:0));
             var pool=Trial.All.Where(t=>EligibleTrial(t,map)).ToList();
             // Leave room for a practical, non-combat objective on an early board.
-            if(TrialStep==0)
+            if(Now-started<OfferPeriod || Rand.Chance(Math.Min(1f,(float)(1.1*(1-scale*scale)))))
             {
                 var starters=pool.Where(t=>t.id=="science" || t.id=="harvest" || t.id=="arms" || t.id=="wealth").ToList();
                 if(starters.Count>0)
@@ -175,16 +184,16 @@ namespace RimRogue
             return null;
         }
 
-        internal void AcceptTrial(Trial t)
+        internal void AcceptTrial(Trial t,int raidPoints)
         {
-            if(TrialBlock(t)!=null) return;
+            if(TrialBlock(t)!=null || (t.Raid && raidPoints<=0)) return;
             Map map=hero.Map;
-            int step=TrialStep;
-            var trials=new TrialState { id=t.id,start=Now,step=step,goal=t.Target(step),duration=t.Days(step),
-                weaponQuality=Trial.WeaponQuality(step),
+            double scale=TrialScale;
+            var trials=new TrialState { id=t.id,start=Now,scale=scale,goal=t.Target(scale),duration=t.Days(scale),
+                weaponQuality=Trial.WeaponQuality(scale),
                 mapId=map.uniqueID,origin=map.Tile.tileId,
                 wealth=map.wealthWatcher.WealthTotal,threat=Find.Storyteller.difficulty.threatScale,
-                raidPoints=t.Raid ? t.FirstRaidPoints(StorytellerUtility.DefaultThreatPointsNow(map),step) : 0 };
+                raidPoints=t.Raid ? raidPoints : 0 };
             if(t.id=="migration") trials.oldHomes=Find.Maps.Where(m=>m.IsPlayerHome).Select(m=>m.Tile.tileId).ToList();
             if(t.id=="recruits") trials.recruits=People.Select(p=>p.thingIDNumber).ToList();
             if(t.group==TrialGroup.Community) StartCommunity(t,trials);
@@ -221,7 +230,7 @@ namespace RimRogue
                 return;
             }
             board.cooldowns[t.id]=Now+30*Day;
-            int bonus=TrialPayout(t,last.step,out wallet.trialFraction);
+            int bonus=TrialPayout(t,last.scale,out wallet.trialFraction);
             wallet.mp+=bonus;earnedMP+=bonus;
             Messages.Message(t.title+" complete  ·  +"+bonus+" permanent MP",MessageTypeDefOf.PositiveEvent,false);
         }

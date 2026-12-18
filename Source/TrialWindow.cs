@@ -10,7 +10,10 @@ namespace RimRogue
     {
         private Vector2 trialScroll;
         private readonly System.Collections.Generic.Dictionary<Trial,string> trialBlocks=new System.Collections.Generic.Dictionary<Trial,string>();
-        private int availabilityTick=-1, previousActive=-1, previousStep=-1;
+        private int availabilityTick=-1, previousActive=-1;
+        private double previousScale=-1;
+        private float previewThreat;
+        private Map previewMap;
         private RogueRun availabilityRun;
         private static readonly Color[] tierColors={
             new Color32(184,206,209,255),new Color32(121,226,173,255),new Color32(125,190,255,255),
@@ -20,10 +23,12 @@ namespace RimRogue
         {
             var active=owner.ActiveTrials.ToList();
             var choices=owner.TrialOffers.ToList();
-            int step=owner.TrialStep;
-            if(previousStep!=step || availabilityRun!=owner || previousActive!=active.Count || availabilityTick!=Find.TickManager.TicksGame/60)
+            double scale=owner.TrialScale;
+            if(previousScale!=scale || previewMap!=Find.CurrentMap || availabilityRun!=owner || previousActive!=active.Count || availabilityTick!=Find.TickManager.TicksGame/60)
             {
-                previousStep=step;
+                previousScale=scale;
+                previewMap=Find.CurrentMap;
+                previewThreat=choices.Any(t=>t.Raid) ? owner.TrialThreat() : 0;
                 availabilityRun=owner;
                 availabilityTick=Find.TickManager.TicksGame/60;
                 previousActive=active.Count;
@@ -53,7 +58,7 @@ namespace RimRogue
                 }
             }
             if(active.Count>0) SectionRows("IN PROGRESS",active);
-            SectionRows("AVAILABLE   ·   Colony wealth   +"+(TrialWealth.Percent(step)-100)+"% permanent MP",choices);
+            SectionRows("AVAILABLE   ·   Colony wealth   +"+TrialWealth.Bonus(scale)+"% permanent MP",choices);
             if(choices.Count==0)
                 RogueUI.Label(new Rect(10,y,view.width-20,44),"No offers left. New trials arrive every 5 days. Active trials continue.",RogueUI.Muted);
             Widgets.EndScrollView();
@@ -70,9 +75,10 @@ namespace RimRogue
             var title=new Rect(15,card.y+4,width,25);
             RogueUI.Label(title,t.title+"   ·   "+t.group+"   /   "+t.tier,tint);
             int target=owner.TrialTarget(t);
-            int step=state?.step ?? owner.TrialStep;
-            int days=state?.duration ?? t.Days(step);
-            string objective=t.Objective(target,days,state?.weaponQuality ?? Trial.WeaponQuality(step));
+            double scale=state?.scale ?? previousScale;
+            int points=!active && t.Raid && previewThreat>0 ? t.FirstRaidPoints(previewThreat,scale) : 0;
+            int days=state?.duration ?? t.Days(scale);
+            string objective=t.Objective(target,days,state?.weaponQuality ?? Trial.WeaponQuality(scale));
             RogueUI.Label(new Rect(15,card.y+29,width,card.height-63),objective,Color.white);
             string detail;
             if(active)
@@ -90,17 +96,17 @@ namespace RimRogue
             else
             {
                 detail=(t.survival?"Survive ":"Time limit   ")+days+" days";
-                if(t.Raid) detail+="   ·   Immediate raid"+(t.target==1 ? "   ·   "+t.FirstRaidPoints(0,step)+" points" : "   ·   "+TrialWealth.Wave(step)+"% threat");
+                if(t.Raid) detail+="   ·   Immediate raid"+(points>0 ? "   ·   "+points+" points" : "");
             }
             RogueUI.Label(new Rect(15,card.yMax-34,width,24),detail,RogueUI.Cyan);
             TooltipHandler.TipRegion(new Rect(10,card.y,width,card.height),objective+"\n"+detail);
             int mp=owner.TrialReward(t);
             var payout=new Rect(card.xMax-168,card.center.y-37,156,28);
             RogueUI.Label(payout,"+"+mp+" permanent MP",RogueUI.Gold,GameFont.Small,TextAnchor.MiddleCenter);
-            string wealth="Colony wealth   +"+(TrialWealth.Percent(step)-100)+"% permanent MP";
+            string wealth="Colony wealth   +"+TrialWealth.Bonus(scale)+"% permanent MP";
             TooltipHandler.TipRegion(payout,wealth+"\nThe reward includes any prestige bonus.\n"+
-                "Total home wealth sets difficulty and permanent MP. Both lock in at acceptance.\n"+
-                "Each step from 50,000 to 1,600,000 silver adds 25% at each doubling.");
+                "Difficulty and permanent MP follow the storyteller’s wealth curve.\n"+
+                "Accepting locks your terms. The wealth bonus reaches +150% at most.");
             string block=null;
             if(!active && !trialBlocks.TryGetValue(t,out block))trialBlocks[t]=block=owner.TrialBlock(t);
             if(RogueUI.Button(new Rect(payout.x,card.center.y-4,156,36),active?"Abandon trial":block??"Accept trial",block==null,!active && block==null))
@@ -111,17 +117,19 @@ namespace RimRogue
                     "Lowering the threat scale fails this trial. Unfinished trials expire at reincarnation.";
                 if(!active && t.Raid)
                 {
-                    int points=t.FirstRaidPoints(StorytellerUtility.DefaultThreatPointsNow(run.Hero.Map),step);
                     text+="\n\nA "+points+"-point raid starts immediately."+(t.target>1 ? " Each wave adds 20% of the initial points." : "")+
                         " Abandoning the trial will not remove attackers.";
                 }
-                Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(text,()=>{
+                var offerMap=Find.CurrentMap;
+                var confirm=Dialog_MessageBox.CreateConfirmation(text,()=>{
                     if(active) run.AbandonTrial(t);
-                    else if(run.TrialStep!=step || run.TrialReward(t)!=mp)
+                    else if(offerMap!=Find.CurrentMap || run.TrialScale!=scale || run.TrialReward(t)!=mp)
                         Messages.Message("Trial terms changed. Review the new offer before accepting.",MessageTypeDefOf.RejectInput,false);
-                    else run.AcceptTrial(t);
+                    else run.AcceptTrial(t,points);
                     trialScroll=Vector2.zero;
-                }));
+                });
+                confirm.forcePause=true;
+                Find.WindowStack.Add(confirm);
             }
         }
     }
