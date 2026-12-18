@@ -56,6 +56,7 @@ Solo and group runs both earn **100 MP** for finishing with 60 consecutive days 
 The **Quests** tab contains **Story quests** and **Rogue Trials**. Ordinary RimWorld quests still offer their normal rewards and grant no Rim Rogue points.
 
 - Filter items and genes by category, source mod or expansion, and affordability. Gene shops also filter by complexity. Both exclude Starjack astrogenes and the randomizer that creates them. Other Starjack genes remain available. Skin tones have color previews.
+- Select an item and click **View information** beside its name to open RimWorld’s info card. The card uses the selected material and shows base stats. Quality affects the shop estimate.
 - Items cost 1 RP per 10 silver, rounded up for the cart. Repeated additions of the same item, material and quality share a row. Gene banks, xenogerms, psycast trainers, skilltrainers and the psylink neuroformer are excluded by default. Uncheck individual items in mod settings to make them available.
 - **Buy & install one** purchases a single compatible artificial part or implant for the protagonist, separately from the cart. The price is the single-item RP cost plus 20%, rounded up. Choose a location if prompted and confirm the purchase. Normal cart purchases still deliver the item without installing it.
 - Weather and random quests cost 50 RP, caravans 100, orbital traders 200 and psychic pulses 250. **Events → Random events** offers a positive event for 200 RP or a negative event for 100 RP. Only a successful event costs RP.

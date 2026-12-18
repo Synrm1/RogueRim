@@ -59,6 +59,12 @@ namespace RimRogue
             listScroll = Vector2.zero;
         }
 
+        private void ViewItemInformation()
+        {
+            // Inspect the definition without generating a random item or touching the cart.
+            Find.WindowStack.Add(new Dialog_InfoCard(selected, stuff));
+        }
+
         private void DrawShop(float w, float h)
         {
             float left = (float)Math.Floor(w * .46f), right = left + 16, width = w - right;
@@ -93,10 +99,26 @@ namespace RimRogue
             }
             if (filtered.Count == 0) Widgets.Label(new Rect(2, 0, inside.width, 30), "No matching items.");
             Widgets.EndScrollView();
-            RogueUI.Label(new Rect(right, 0, width, 28), selected == null ? "Choose an item" : selected.LabelCap.ToString().Truncate(width), RogueUI.Cyan, GameFont.Medium);
+            if (selected == null)
+                RogueUI.Label(new Rect(right, 0, width, 28), "Choose an item", RogueUI.Cyan, GameFont.Medium);
             float extra = 0;
             if (selected != null)
             {
+                const float infoWidth = 140;
+                var title = new Rect(right, 0, width - infoWidth - 8, 28);
+                string name = selected.LabelCap.ToString();
+                var previousFont = Text.Font;
+                try
+                {
+                    Text.Font = GameFont.Medium;
+                    RogueUI.Label(title, name.Truncate(title.width), RogueUI.Cyan, GameFont.Medium);
+                }
+                finally { Text.Font = previousFont; }
+                TooltipHandler.TipRegion(title, name);
+                var info = new Rect(right + width - infoWidth, 0, infoWidth, 28);
+                if (RogueUI.Button(info, "View information", hint: "Open RimWorld’s info card for " + name + ". Shows base stats for the selected material."))
+                    ViewItemInformation();
+
                 float half = (width - 5) / 2;
                 if (selected.MadeFromStuff && Widgets.ButtonText(new Rect(right, 34, half, 27), stuff?.LabelCap.ToString() ?? "Material"))
                     Find.WindowStack.Add(new FloatMenu(GenStuff.AllowedStuffsFor(selected, TechLevel.Archotech, false)
