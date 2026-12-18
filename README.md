@@ -13,7 +13,7 @@ Disclaimer: Yes this is AI coded by Astra 6.2 and 6.3
 
 ## Lives and points
 
-Your first life starts with **0 MP**. Earn **permanent MP** from Rogue Trials and story quests. It carries across lives until prestige. **Each prestige leaves you with 500 MP** before reservations. Drawbacks grant **temporary MP** only while selected and contribute nothing to prestige.
+Your first life starts with **0 MP**. Earn **permanent MP** from Rogue Trials, story quests and supported Vanilla Quests Expanded campaigns. It carries across lives until prestige. **Each prestige leaves you with 500 MP** before reservations. Drawbacks grant **temporary MP** only while selected and contribute nothing to prestige.
 
 Each life starts with **RP equal to available MP** after reservations. With no drawbacks selected, you begin your first life with **0 RP**. After each full day, you recover **1% of available MP as RP**, up to your current limit. Fractional points accumulate until you can receive a whole RP. At 150 MP you recover 3 RP every two days. Time at full RP gives no extra credit. Unspent RP expires at reincarnation.
 
@@ -63,6 +63,20 @@ The **Quests** tab contains **Story quests** and **Rogue Trials**. Ordinary RimW
 - Spend Shards in **Anomaly** between lives. The shop includes creepjoiner powers from other mods. Anomaly traits never use regular trait slots. Refunding a Shard purchase returns its Shards without changing MP or RP. By default, Disturbing and Void Fascination grant MP while selected.
 - Royal Ascent opens temporary psylink upgrades at 500 RP per level. Vanilla psycasts cost 200 RP per level of the ability. RP purchases last for the current life. With Vanilla Psycasts Expanded, the configured level limit applies and individual psycasts are unavailable for purchase.
 - **Psycasts → Erase Heat** clears all of the protagonist’s neural heat for 1 RP per heat, rounded to the nearest whole RP with halves rounded up. You need enough RP for the full cost. This also works with Vanilla Psycasts Expanded.
+
+### Vanilla Quests Expanded
+
+Each enabled campaign pays **250 permanent MP** in stages before the usual prestige bonus. Open **Quests → Story quests** and hover over a campaign for its breakdown. Progress is saved for this life. Each new life starts fresh and keeps the permanent MP already earned. The campaigns are optional and grant no RP, slots or prestige credit. Finishing one continues the current life.
+
+| Campaign | Main-story stages and base permanent MP | Total |
+| --- | --- | ---: |
+| The Generator | ARC prototype +25 · Abandoned ARC +50 · Ancient ARC +75 · Inventor’s shelter +100 | 250 |
+| Cryptoforge | Scanning for the Cryptoforge +25 · Cryptoforge stern +50 · Cryptoforge bow +50 · Legendary cryptoforge +125 | 250 |
+| Operation Deadlife | First ancient silo +25 · Second ancient silo +50 · Third ancient silo +75 · Ancient ICBM launch site +100 | 250 |
+| Ancients | Supersoldier lab +15 · Intercepted supersoldier vault +30 · Infested supersoldier lab +45 · Reconnaissance request +60 · Final assignment +100 | 250 |
+| Drone Factory | Drone scrapyard +50 · Drone emergence +75 · The drone factory +125 | 250 |
+
+The Cryptoforge stern and bow pay equally in either order. Deadlife pays for the first three distinct successful silo quests. Drone Factory pays for the first scrapyard clear. Later repeats, failed or expired attempts, the Generator’s follow-up ARC sites and the Ancient Research Vault side quest grant no permanent MP.
 
 ## Rogue Trials
 

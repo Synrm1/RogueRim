@@ -81,9 +81,10 @@ namespace RimRogue
             var stories=StoryGoal.All.Where(s=>s.Enabled).ToList();
             var contracts=Contract.All.Where(c=>ModsConfig.AnomalyActive && owner.Signed(c)).ToList();
             var optional=owner.OptionalEndings.ToList();
+            var expanded=VqeLine.All.Where(line=>line.Enabled).ToList();
             bool empire=ModEndings.HasEmpire, deserters=ModEndings.HasDeserters;
             int extra=deserters ? 24 : 0;
-            var full=new Rect(0,0,area.width-18,Math.Max(area.height,stories.Count*82+42+extra+contracts.Count*40+optional.Count*60));
+            var full=new Rect(0,0,area.width-18,Math.Max(area.height,stories.Count*82+42+extra+contracts.Count*40+optional.Count*60+expanded.Count*60));
             Widgets.BeginScrollView(area,ref storyScroll,full);
             RogueUI.Label(new Rect(0,0,full.width,36),"Prestige "+owner.PrestigeCount+"   ·   "+owner.PrestigeBonus+" permanent MP earnings   ·   "+owner.CycleProgress+
                 (owner.CycleComplete?"   ·   Ready between lives in Legacy":"   ·   Complete each required ending"),RogueUI.Gold);
@@ -127,6 +128,21 @@ namespace RimRogue
                 Price(y+4,ModEndings.Reward);
                 RogueUI.Label(new Rect(12,y+27,full.width-24,23),"Optional  ·  No trait or quest slots  ·  Begins a new life"+
                     (owner.WonOptional(entry.Key) ? "  ·  Completed" : ""),RogueUI.Muted);
+                y+=60;
+            }
+            foreach(var line in expanded)
+            {
+                var row=new Rect(0,y,full.width,56);
+                Widgets.DrawBoxSolid(row,RogueUI.Panel);
+                int count=line.stages.Count(owner.CompletedStage);
+                int earned=line.stages.Where(owner.CompletedStage).Sum(s=>s.reward);
+                string progress=count==line.stages.Length ? "Complete" : count+" / "+line.stages.Length;
+                RogueUI.Label(new Rect(12,y+4,full.width-265,24),line.name+"  ·  "+progress,RogueUI.Cyan);
+                RogueUI.Label(new Rect(full.width-252,y+4,238,24),earned+" / 250 base permanent MP",RogueUI.Gold,GameFont.Small,TextAnchor.MiddleRight);
+                RogueUI.Label(new Rect(12,y+27,full.width-24,23),"Vanilla Quests Expanded  ·  Optional  ·  Hover for stage rewards",RogueUI.Muted);
+                string stages=string.Join("\n",line.stages.Select(s=>(owner.CompletedStage(s) ? "Complete  ·  " : "")+
+                    s.label+"  +"+s.reward+" permanent MP"));
+                TooltipHandler.TipRegion(row,stages+"\n\nBase rewards before prestige. Each stage pays once this life. Side quests grant no MP.");
                 y+=60;
             }
             foreach(var c in contracts)

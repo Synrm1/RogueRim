@@ -165,6 +165,12 @@ namespace RimRogue
         internal void Settle(Quest q)
         {
             if (memory!=null || q.State!=QuestState.EndedSuccess) return;
+            if(settled.Contains(q.id))return;
+            if(VqeLine.For(q) is VqeLine line)
+            {
+                CompleteExpandedQuest(q,line);
+                return;
+            }
             string ending=StoryName(q);
             if (ending!=null && settled.Add(q.id)) Story(ending);
         }

@@ -68,7 +68,7 @@ namespace RimRogue
             InitProgress();
             launchesSeen = Find.StoryWatcher.statsRecord.colonistsLaunched;
             foreach (var q in Find.QuestManager.QuestsListForReading)
-                if (q.State == QuestState.EndedSuccess && StoryName(q)!=null) settled.Add(q.id);
+                if (q.State == QuestState.EndedSuccess && (StoryName(q)!=null || VqeLine.For(q)!=null)) settled.Add(q.id);
         }
 
         public override void LoadedGame()
@@ -99,10 +99,12 @@ namespace RimRogue
                 priorPassions = new Dictionary<SkillDef, Passion>();
             Scribe_Values.Look(ref launchesSeen, "launchesSeen");
             Scribe_Values.Look(ref shipEnding, "shipEnding");
+            Scribe_Collections.Look(ref expandedQuestWins,"expandedQuestWins",LookMode.Value,LookMode.Value);
             Scribe_Collections.Look(ref settled, "settledQuests", LookMode.Value);
             Scribe_Collections.Look(ref parcels, "paidGoods", LookMode.Deep);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
+                expandedQuestWins??=new Dictionary<string,int>();
                 if (settled == null) settled = new HashSet<int>();
                 if (parcels == null) parcels = new List<Thing>();
             }
