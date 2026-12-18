@@ -48,7 +48,7 @@ namespace RimRogue
 
         private static IEnumerable<PawnGroupMakerParms> Companies(Map map)
         {
-            float budget=Math.Max(350f,Math.Min(1200f,StorytellerUtility.DefaultThreatPointsNow(map)*.65f));
+            float budget=Math.Max(350f,StorytellerUtility.DefaultThreatPointsNow(map)*.65f);
             foreach(var f in Find.FactionManager.AllFactionsVisible)
             {
                 if(f.IsPlayer || f.defeated || f.temporary || f.HostileTo(Faction.OfPlayer) || !f.def.humanlikeFaction ||

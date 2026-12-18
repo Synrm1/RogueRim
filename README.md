@@ -95,7 +95,7 @@ RP is deducted only when an event starts. Cooldowns use in-game days and reset w
 | Wanderer | 300 | 10 days | A wanderer requests permission to join. |
 | Wandering Specialist | 500 | 15 days | An adult with a usable skill at level 13 or higher asks to join. |
 | Family Reunion | 300 | 10 days | An available living relative or spouse of a colonist on the map asks to join. Hostile, occupied and faction leader pawns are excluded. |
-| Mercenary Company | 300 | 10 days | Fighters from a non-hostile faction defend this map for three days, then leave. |
+| Mercenary Company | 300 | 10 days | Fighters from a non-hostile faction defend this map for three days, then leave. Their strength budget is 65% of the map’s current storyteller threat points, with a minimum of 350 and no upper cap from Rim Rogue. |
 | Animal Migration | 75 | 5 days | A herd crosses the map when the biome and route permit it. |
 | Farm Animals | 150 | 5 days | Domesticated animals join the colony. |
 | Meteorite | 150 | 5 days | A meteorite lands with a random mineral deposit. |
