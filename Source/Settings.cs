@@ -26,6 +26,7 @@ namespace RimRogue
         {
             if (!(d is ThingDef item)) return false;
             if (item.defName=="GeneBank" || item.defName=="Xenogerm" || item.defName=="PsychicAmplifier") return true;
+            if (item.GetCompProperties<CompProperties_UniqueWeapon>()!=null || item.HasComp<CompUniqueWeapon>()) return true;
             return item.thingCategories?.Any(c=>c?.defName=="NeurotrainersSkill" || c?.defName=="NeurotrainersPsycast")==true ||
                 item.GetCompProperties<CompProperties_UseEffect_LearnSkill>()!=null ||
                 item.GetCompProperties<CompProperties_UseEffect_GainAbility>()?.ability?.IsPsycast==true;

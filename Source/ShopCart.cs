@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
+using RimWorld.Planet;
 using Verse;
 
 namespace RimRogue
@@ -224,6 +225,36 @@ namespace RimRogue
         {
             foreach (var row in rows) Discard(row);
             rows.Clear();
+        }
+
+        internal bool TryPack(Caravan caravan)
+        {
+            // Use the game's carrier selection, but keep stacks separate until the entire order fits.
+            // GiveThing can destroy an item if a carrier refuses it.
+            var packed = new List<Thing>();
+            bool complete = false;
+            try
+            {
+                foreach (var item in rows.SelectMany(row => row.stacks))
+                {
+                    var carrier = CaravanInventoryUtility.FindPawnToMoveInventoryTo(item, caravan.PawnsListForReading, null);
+                    if (carrier?.inventory == null || !carrier.inventory.innerContainer.TryAdd(item, false)) return false;
+                    packed.Add(item);
+                }
+                complete = true;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Log.Warning("[Rim Rogue] Could not pack the order. " + ex.Message);
+                return false;
+            }
+            finally
+            {
+                if (!complete)
+                    foreach (var item in packed) item.holdingOwner?.Remove(item);
+                caravan.RecacheInventory();
+            }
         }
 
         public void TransferTo(List<Thing> destination)

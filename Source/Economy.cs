@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
+using RimWorld.Planet;
 using Verse;
 
 namespace RimRogue
@@ -135,12 +136,31 @@ namespace RimRogue
                 Settle(quest);
         }
 
+        internal Caravan DeliveryCaravan
+        {
+            get
+            {
+                if (!WorldRendererUtility.WorldSelected || hero == null || hero.Dead || memory != null || changingWorld) return null;
+                var caravan = hero.GetCaravan();
+                return caravan is { Spawned: true, IsPlayerControlled: true } && caravan.ContainsPawn(hero) ? caravan : null;
+            }
+        }
+
+        internal bool MapDelivery => !WorldRendererUtility.WorldSelected && Here;
+
         internal bool Buy(ShopCart cart)
         {
-            if (TrialShopLocked || !Here || !cart.Valid || cart.Cost < 1 || cart.Cost > RP || cart.Count == 0) return false;
+            if (TrialShopLocked || !cart.Valid || cart.Cost < 1 || cart.Cost > RP || cart.Count == 0) return false;
+            var caravan = DeliveryCaravan;
+            if (caravan == null ? !MapDelivery : !cart.TryPack(caravan)) return false;
             if(Running("wealth") is TrialState wealth) wealth.wealth+=(float)cart.Silver;
             wallet.rp -= cart.Cost;
             foreach(var row in cart.rows) RememberPurchase(row.item);
+            if (caravan != null)
+            {
+                cart.rows.Clear();
+                return true;
+            }
             cart.TransferTo(parcels);
             Deliver();
             return true;

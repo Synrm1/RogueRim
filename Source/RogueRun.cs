@@ -46,11 +46,34 @@ namespace RimRogue
             hero = game.InitData.startingAndOptionalPawns[0];
             InitializeEconomy();
             openingPending = life == 1;
-            if (!openingPending) wallet.rp = MP;
+            if (!openingPending)
+            {
+                wallet.rp = MP;
+                FillStartingNeeds();
+            }
             // Both voluntary and normal rebirths start a new game. Loading a save does not.
             wallet.miraclePoints=wallet.maximumMiraclePoints;
             EnsureTrials();
             if (biomeNotice!=null) Messages.Message(biomeNotice,MessageTypeDefOf.NeutralEvent,false);
+        }
+
+        private void FillStartingNeeds()
+        {
+            if (hero.needs == null) return;
+            // The scenario, genes and inherited upgrades have already set up this pawn.
+            foreach (var need in hero.needs.AllNeeds.ToArray())
+            {
+                try
+                {
+                    // Mood has its own bar and opts out of the ordinary list.
+                    if (need == hero.needs.mood || need.ShowOnNeedList) need.CurLevelPercentage = 1f;
+                }
+                catch (Exception ex)
+                {
+                    // A modded need with a custom setter must not interrupt reincarnation.
+                    Log.Warning("[Rim Rogue] Could not fill " + need?.def?.defName + " on arrival. " + ex.Message);
+                }
+            }
         }
 
         private void EnterColony()

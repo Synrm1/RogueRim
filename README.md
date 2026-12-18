@@ -29,9 +29,11 @@ Your protagonist keeps their skills, passions, traits, endogenes, Anomaly abilit
 
 From life 2 onward, the protagonist skips random starting health conditions such as addictions, tolerance, scars and disease. Companions still roll their own health conditions. Scenario effects and inherited upgrades still apply.
 
+Every reincarnation fills the protagonist’s visible needs once, including mood, food and rest. Companions keep their usual starting needs. Loading a save does not refill them.
+
 After a life ends, preview a scenario or keep the free solo start. Scenario MP returns when that life ends. The estimate sums the normal market value of defined starting and scattered goods, fixed animals and mechs, divides by ten and rounds up. Colonists, random pets, research and custom scripted assets have no fixed price in this estimate. The picker reads scenario definitions with standard starting pawn configuration. Custom scenarios requiring their own setup pages may need separate compatibility work.
 
-**Overview** and the **Passions** picker use RimWorld’s skill order, including the display positions set by mods. Read down the left column of Overview, then the right. The order stays the same as skills level up.
+**Overview** and the **Passions** picker use RimWorld’s skill order, including the display positions set by mods. Read down the left column of Overview, then the right. The order stays the same as skills level up. Between lives, **Passions** shows the saved level beside each skill, before temporary modifiers.
 
 To end a run early, open **Rim Rogue → Overview → Force reincarnate**. Confirming ends the current life and opens the usual between-lives menu. Change your traits, passions or other choices, then select **Begin life** when ready. Normal inheritance and vault storage apply. Unfinished trials expire without rewards. Cancel the confirmation to continue the current life unchanged.
 
@@ -72,7 +74,8 @@ Clicking **Quests** always opens **Rogue Trials** first. Select **Story quests**
 - Use **Add max** to spend the remaining cart budget on an item, or edit quantities in the cart. The cart survives closing the menu and reloading a save. A new life clears the cart.
 - **Shopping lists** saves named carts with materials, quality and quantities. Loading a list adds it to the current cart at current prices. If anything is unavailable or the combined cost exceeds your RP, the cart stays unchanged. Favorites, recent purchases and lists carry between lives.
 - Select an item and click **View information** beside its name to open RimWorld’s info card. The card uses the selected material and shows base stats. Quality affects the shop estimate.
-- Items cost 1 RP per 10 silver, rounded up for the cart. Repeated additions of the same item, material and quality share a row. Gene banks, xenogerms, psycast trainers, skilltrainers and the psylink neuroformer are excluded by default. Uncheck individual items in mod settings to make them available.
+- Items cost 1 RP per 10 silver, rounded up for the cart. Repeated additions of the same item, material and quality share a row. Gene banks, xenogerms, psycast trainers, skilltrainers, the psylink neuroformer and unique weapons are excluded by default. Uncheck individual items in mod settings to make them available.
+- On the world map, cart purchases go directly into the protagonist’s own caravan inventory, even if another caravan is selected. If the protagonist is outside a player-controlled caravan, return to their local map for normal delivery.
 - **Buy & install one** purchases a single compatible artificial part or implant for the protagonist, separately from the cart. The price is the single-item RP cost plus 20%, rounded up. Choose a location if prompted and confirm the purchase. Normal cart purchases still deliver the item without installing it.
 - Weather and random quests cost 50 RP, caravans 100, orbital traders 200 and psychic pulses 250. **Events → Random events** offers a positive event for 200 RP or a negative event for 100 RP. Only a successful event costs RP.
 - Story quests pay their full permanent MP reward on each new completion, including after a shop has unlocked. Void awakening awards 500 MP and 1 Shard each time and opens the Anomaly shop without ending the life. Ship Launch, Royal Ascent and Mechhive each award 1,000 MP. Archonexus awards 2,000 MP. These four endings start rebirth.

@@ -261,12 +261,16 @@ namespace RimRogue
             Widgets.EndScrollView();
             if (remove >= 0) { cart.Remove(remove); feedback = ""; }
             bool valid=cart.Valid;
+            var caravan=owner.DeliveryCaravan;
+            bool canDeliver=caravan!=null || owner.MapDelivery;
             Widgets.Label(new Rect(right, h - 83, width, 25), !valid ? "Remove excluded items from the cart." : feedback != "" ? feedback :
-                !owner.Here ? "Open the protagonist’s map for delivery." :
+                caravan!=null ? "Delivery to "+caravan.Label+" inventory." :
+                !canDeliver ? "Open the protagonist’s map or caravan on the world map." :
                 owner.Pending > 0 ? "Waiting for space near the protagonist." : "Delivery near " + owner.Hero.LabelShortCap + ".");
             Widgets.Label(new Rect(right, h - 52, width * .5f, 42), cart.Silver.ToString("0.##") + " silver");
-            if (RogueUI.Button(new Rect(right + width * .48f, h - 52, width * .52f, 38), "Buy · " + cart.Cost + " RP", cart.Count > 0 && valid && owner.Here && cart.Cost <= owner.RP, selected: cart.Count > 0))
-                feedback = owner.Buy(cart) ? "Order received." : "Check your balance and the protagonist’s map.";
+            if (RogueUI.Button(new Rect(right + width * .48f, h - 52, width * .52f, 38), "Buy · " + cart.Cost + " RP", cart.Count > 0 && valid && canDeliver && cart.Cost <= owner.RP, selected: cart.Count > 0))
+                feedback = owner.Buy(cart) ? (caravan!=null ? "Delivered to "+caravan.Label+"." : "Order received.") :
+                    "Delivery failed. Your cart and RP are unchanged.";
         }
 
     }

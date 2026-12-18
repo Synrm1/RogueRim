@@ -114,7 +114,12 @@ namespace RimRogue
                     if (i % 2 == 0) Widgets.DrawBoxSolid(row, RogueUI.Panel);
                     float bw = Mathf.Min(138, row.width * .22f);
                     float sx = row.xMax - bw * 3;
-                    RogueUI.Label(new Rect(8, row.y, sx - 40, 40), skill.LabelCap, Color.white);
+                    string level = first ? "" : run.memory.SkillLevel(skill).ToString();
+                    float levelWidth = first ? 0 : Math.Max(32f, Text.CalcSize(level).x + 8);
+                    float nameWidth = sx - 40 - levelWidth;
+                    RogueUI.Label(new Rect(8, row.y, nameWidth, 40), skill.LabelCap.ToString().Truncate(nameWidth), Color.white);
+                    if (!first)
+                        RogueUI.Label(new Rect(sx - 36 - levelWidth, row.y, levelWidth, 40), level, RogueUI.Gold, GameFont.Small, TextAnchor.MiddleRight);
                     RogueUI.PassionIcon(new Rect(sx - 30, row.y + 9, 22, 22), run.AppliedPassion(skill, run.Natural(skill)));
                     DrawChoice(new Rect(sx, row.y + 3, bw - 4, 34), skill, Passion.Minor);
                     DrawChoice(new Rect(sx + bw, row.y + 3, bw - 4, 34), skill, Passion.Major);

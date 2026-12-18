@@ -79,6 +79,7 @@ namespace RimRogue
         }
 
         internal IEnumerable<SkillDef> Skills => skills.Select(s => s.Def).Where(d => d != null);
+        internal int SkillLevel(SkillDef def) => skills.First(s => s.Def == def).Level;
         internal Passion BasePassion(SkillDef def) => skills.First(s => s.Def == def).Passion;
         internal void RemoveImprint(SkillDef skill, Passion prior, Passion applied)
         {
@@ -215,6 +216,7 @@ namespace RimRogue
         private Passion passion;
         private float xp;
         public SkillDef Def => def;
+        internal int Level => level;
         public Passion Passion { get => passion; set => passion = value; }
         public RememberedSkill() { }
         public RememberedSkill(SkillRecord s)
