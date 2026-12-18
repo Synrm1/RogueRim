@@ -55,6 +55,7 @@ namespace RimRogue
         internal bool TrialPsyLocked => Running("psy")!=null || Running("mortal")!=null;
         private bool SuspendsPowers => Running("rebellion")!=null || Running("flesh")!=null || Running("mortal")!=null;
         private static Map TrialMap(TrialState state) => Find.Maps.FirstOrDefault(m=>m.uniqueID==state.mapId);
+        private static float HomeWealth() => Find.Maps.Where(m=>m.IsPlayerHome).Sum(m=>m.wealthWatcher.WealthTotal);
         private static List<Pawn> People => PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_FreeColonists;
         private static bool Tech(string key) => DefDatabase<ResearchProjectDef>.GetNamedSilentFail(key)?.IsFinished==true;
         private static bool UsingPower() => Find.Maps.Any(m=>m.IsPlayerHome && m.powerNetManager.AllNetsListForReading
@@ -217,6 +218,7 @@ namespace RimRogue
 
         internal string TrialBlock(Trial t)
         {
+            if(GravshipInFlight)return "Wait for landing";
             if(t==null || !board.offers.Contains(t.id) || Now>=board.next) return "Offer expired";
             if(ActiveCount>=QuestSlots) return "Slots full";
             if(!Here || !hero.Map.IsPlayerHome) return "Return home";
@@ -234,7 +236,7 @@ namespace RimRogue
             var trials=new TrialState { id=t.id,start=Now,scale=scale,goal=t.Target(scale),duration=t.Days(scale),
                 minQuality=t.MinimumQuality(scale),
                 mapId=map.uniqueID,origin=map.Tile.tileId,
-                wealth=map.wealthWatcher.WealthTotal,threat=Find.Storyteller.difficulty.threatScale,
+                wealth=t.id=="wealth" ? HomeWealth() : 0,threat=Find.Storyteller.difficulty.threatScale,
                 raidPoints=t.Raid ? raidPoints : 0 };
             if(t.id=="migration") trials.oldHomes=Find.Maps.Where(m=>m.IsPlayerHome).Select(m=>m.Tile.tileId).ToList();
             if(t.id=="recruits") trials.recruits=People.Select(p=>p.thingIDNumber).ToList();
@@ -280,6 +282,7 @@ namespace RimRogue
 
         private void EnsureTrials()
         {
+            if(GravshipInFlight)return;
             if(board.next>Now && board.next<=Now+OfferPeriod) return;
             var map=hero.MapHeld;
             if(map==null || !map.IsPlayerHome)map=Find.Maps.FirstOrDefault(m=>m.IsPlayerHome);
@@ -302,13 +305,21 @@ namespace RimRogue
             if(Find.Storyteller.difficulty.threatScale+.0001f<trials.threat ||
                 (t.Raid && !RaidsEnabled))
             { FinishTrial(trials,false,"difficulty reduced");return; }
+            if(t.Raid && trials.hurt)
+            { FinishTrial(trials,false,t.id=="flawless" ? "a colonist took damage" : t.id=="defense" ? "the protagonist fought" : "the protagonist took damage");return; }
+            if(GravshipInFlight && WaitForLanding(t,trials))
+            {
+                // The deadline keeps running even when the roster or destination is unavailable.
+                EvaluateTrial(t,trials);
+                return;
+            }
             var map=TrialMap(trials);
             if(t.Calamity && !ConditionsIntact(map,trials))
             { FinishTrial(trials,false,"condition ended early");return; }
             if(t.id=="solo" || t.id=="last")
                 if(People.Count!=1 || !People.Contains(hero)){FinishTrial(trials,false,"another colonist joined");return;}
             if(t.id=="power" && UsingPower()){FinishTrial(trials,false,"electricity used");return;}
-            if(t.id=="wealth" && map!=null) trials.progress=Math.Max(0,map.wealthWatcher.WealthTotal-trials.wealth);
+            if(t.id=="wealth") trials.progress=Math.Max(0,HomeWealth()-trials.wealth);
             if(t.id=="migration")
             {
                 trials.progress=0;
@@ -330,9 +341,13 @@ namespace RimRogue
             if(t.Raid)
             {
                 if(map==null || !map.IsPlayerHome){FinishTrial(trials,false,"home lost");return;}
-                if(trials.hurt){FinishTrial(trials,false,t.id=="flawless" ? "a colonist took damage" : t.id=="defense" ? "the protagonist fought" : "the protagonist took damage");return;}
                 TrackRaids(map,t,trials);
             }
+            EvaluateTrial(t,trials);
+        }
+
+        private void EvaluateTrial(Trial t,TrialState trials)
+        {
             bool met=trials.progress>=trials.goal;
             if(t.id=="gladiator" && met && !trials.fought)
             { FinishTrial(trials,false,"the protagonist did not fight");return; }

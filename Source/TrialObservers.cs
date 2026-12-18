@@ -33,7 +33,10 @@ namespace RimRogue
             if(ModsConfig.AnomalyActive)
                 watch(typeof(ResearchManager),"FinishProject",nameof(AfterResearch),null);
             if(ModsConfig.OdysseyActive)
+            {
+                watch(typeof(WorldComponent_GravshipController),"TakeoffEnded",null,nameof(LeavingByGravship));
                 watch(typeof(WorldComponent_GravshipController),"LandingEnded",nameof(Landed),nameof(BeforeLanding));
+            }
         }
 
         static void BuiltFrame(Frame __instance,Pawn __0)
@@ -124,7 +127,14 @@ namespace RimRogue
         {
             if(__0.knowledgeCost>0 && __0.IsFinished) RogueRun.Live?.MarkTrial("forbidden",__0.defName);
         }
-        static void BeforeLanding(Map ___map,out string __state) => __state=___map?.Biome?.defName;
-        static void Landed(string __state) => RogueRun.Live?.MarkTrial("nomad",__state);
+        // TakeoffEnded abandons unanchored maps. LandingEnded clears the controller's map.
+        static void LeavingByGravship(Map ___map,Gravship ___gravship,bool ___mapHasGravAnchor)
+        {
+            var run=RogueRun.Live;
+            if(run!=null && ___map!=null && ___gravship!=null)
+                run.TrialsDepart(___map,!___mapHasGravAnchor || ___gravship.ContainsPawn(run.Hero));
+        }
+        static void BeforeLanding(Map ___map,out Map __state) => __state=___map;
+        static void Landed(Map __state) => RogueRun.Live?.TrialsLand(__state);
     }
 }

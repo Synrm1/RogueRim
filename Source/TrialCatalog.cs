@@ -156,7 +156,7 @@ namespace RimRogue
             new Trial(TrialGroup.Production,TrialRule.Quantity,"master","Master Craftsman","Craft {0} masterwork or better item{3}.",125,1,30,5),
             new Trial(TrialGroup.Production,TrialRule.Deadline,"legend","Divine Inspiration","Craft a legendary item.",200,1,45),
 
-            new Trial(TrialGroup.Colony,TrialRule.Quantity,"wealth","Prosperity","Increase home colony wealth by {0:N0} silver.",40,1000,15,60000),
+            new Trial(TrialGroup.Colony,TrialRule.Quantity,"wealth","Prosperity","Increase total wealth across all home maps by {0:N0} silver.",40,1000,15,60000),
             new Trial(TrialGroup.Colony,TrialRule.Hold,"mood","Paradise","Keep average colonist mood above 80% for {0} consecutive days.",75,2,15,12),
             new Trial(TrialGroup.Colony,TrialRule.Quantity,"recruits","Sanctuary","Recruit {0} new colonist{3}.",75,1,30,5),
             new Trial(TrialGroup.Colony,TrialRule.Quantity,"science","Scholarly Pursuits","Generate {0:N0} research points.",100,250,15,10000),
@@ -191,6 +191,7 @@ namespace RimRogue
     internal sealed class TrialBoard : IExposable
     {
         internal int next;
+        internal int flightStart=-1, flightFrom=-1;
         internal List<string> offers=new List<string>();
         internal Dictionary<string,int> cooldowns=new Dictionary<string,int>();
         internal List<TrialState> active=new List<TrialState>();
@@ -198,6 +199,8 @@ namespace RimRogue
         public void ExposeData()
         {
             Scribe_Values.Look(ref next,"nextOffer");
+            Scribe_Values.Look(ref flightStart,"gravshipDepartureTick",-1);
+            Scribe_Values.Look(ref flightFrom,"gravshipDepartureMap",-1);
             Scribe_Collections.Look(ref offers,"offers",LookMode.Value);
             Scribe_Collections.Look(ref cooldowns,"cooldowns",LookMode.Value,LookMode.Value);
             Scribe_Collections.Look(ref active,"acceptedTrials",LookMode.Deep);

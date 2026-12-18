@@ -128,7 +128,10 @@ namespace RimRogue
                 if(!active && t.Raid)
                 {
                     text+="\n\n"+RogueRun.WavePlan(t,points)+"\nAbandoning the trial leaves attackers on the map. Dismissing them with Divine Intervention forfeits this reward.";
+                    if(ModsConfig.OdysseyActive)text+="\nLeaving by gravship during an attack forfeits this trial. Future waves follow you between attacks.";
                 }
+                if(!active && t.Calamity && ModsConfig.OdysseyActive)
+                    text+="\n\nThis calamity follows your gravship until the original deadline.";
                 var offerMap=Find.CurrentMap;
                 var confirm=Dialog_MessageBox.CreateConfirmation(text,()=>{
                     if(active) run.AbandonTrial(t);

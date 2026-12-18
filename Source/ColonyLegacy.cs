@@ -154,6 +154,8 @@ namespace RimRogue
 
         private void TrackColony()
         {
+            // Passengers can briefly disappear from PawnsFinder during a map transfer.
+            if(GravshipInFlight)return;
             var group=Colonists();
             peakPopulation=Math.Max(peakPopulation,group.Count);
             var present=new HashSet<int>(group.Select(p=>p.thingIDNumber));

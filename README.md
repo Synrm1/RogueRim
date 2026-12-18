@@ -109,6 +109,16 @@ Browse all **77 trials** by category.
 
 The **time limit** starts at acceptance. Only new progress counts. When an objective calls for consecutive days, finish that stretch within the time limit. For example, at its starting difficulty A Place Called Home gives you 35 days to maintain high mood for 5 days in a row.
 
+### Gravship travel with Odyssey
+
+Active trials keep their progress, pins, deadlines, difficulty and permanent MP rewards when the protagonist moves by gravship. If the ship leaves an anchored settlement without the protagonist, that settlement keeps its local trials.
+
+- **Raids** — Defeat the current attackers before lifting off. Leaving an active trial attack forfeits that trial. You can fly between waves. The next attack follows the original schedule and point budget at the new home. A wave due in flight waits for landing, provided the trial has time left.
+- **Calamities** — Trial conditions follow the ship for the remaining time. Unrelated conditions stay on their original maps. Ending a trial condition early still fails the trial.
+- **Travel time** — The deadline keeps running. Time aboard the ship neither breaks nor advances a consecutive mood or population goal. Passenger lists are checked again after landing.
+- **Prosperity** — Wealth is measured across all home maps. Moving the same cargo between homes does not count as growth.
+- **Sky Nomad** counts each distinct landing biome once. **The Great Migration** still requires abandoning the original settlement and establishing a new home at least 100 tiles away. **Wanderlust** counts caravan travel only.
+
 ### Wealth scaling
 
 All 77 trials use RimWorld’s storyteller wealth curve. **Offers adjust as your colony grows. Accepting a trial locks in its objective, deadline, raid budget and wealth bonus.** Later gains and losses leave accepted trials unchanged.
@@ -237,7 +247,7 @@ Industrialist and Pharmaceutical Empire require an available recipe, a suitable 
 
 | Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
 | --- | --- | --- | --- | ---: | ---: |
-| Prosperity | Common | Increase home colony wealth by 1,000 silver. | Quantity | 15 days | 4 |
+| Prosperity | Common | Increase total wealth across all home maps by 1,000 silver. | Quantity | 15 days | 4 |
 | Paradise | Uncommon | Keep average colonist mood above 80% for 2 consecutive days. | Hold | 15 days | 8 |
 | Sanctuary | Uncommon | Recruit 1 new colonist. | Quantity | 30 days | 8 |
 | Scholarly Pursuits | Uncommon | Generate 250 research points. | Quantity | 15 days | 10 |

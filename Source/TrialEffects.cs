@@ -37,7 +37,7 @@ namespace RimRogue
             foreach(var def in Conditions(t))
             {
                 // Allow one polling interval for the trial to settle before natural expiration.
-                var condition=GameConditionMaker.MakeCondition(def,trials.duration*Day+251);
+                var condition=GameConditionMaker.MakeCondition(def,TrialTime(trials)+251);
                 if(condition is GameCondition_PsychicEmanation drone)
                 {
                     drone.gender=hero.gender;
@@ -50,7 +50,9 @@ namespace RimRogue
             return ConditionsIntact(map,trials);
         }
 
-        private static bool ConditionsIntact(Map map,TrialState trials) => map!=null && map.IsPlayerHome &&
+        private static bool ConditionsIntact(Map map,TrialState trials) => map!=null && map.IsPlayerHome && EffectsActive(map,trials);
+
+        private static bool EffectsActive(Map map,TrialState trials) => trials.conditions.Count>0 &&
             trials.conditions.All(id=>map.gameConditionManager.ActiveConditions.Any(c=>c.uniqueID==id && !c.Expired));
 
         private static void EndConditions(TrialState state)
@@ -118,14 +120,20 @@ namespace RimRogue
             if(pawn==hero && Running("untouched") is TrialState state && state.raiders.Count>0)
                 state.hurt=true;
         }
-        private void TrackRaids(Map map,Trial t,TrialState state)
+        private static bool AttackersRemain(Map map,TrialState state) => state.raiders.Any(p=>
+            p!=null && !p.Dead && !p.Downed && p.HostileTo(Faction.OfPlayer) && p.MapHeld==map);
+
+        private static void RecordClearedWave(Map map,TrialState state)
         {
-            if(state.raiders.Count>0 && !state.raiders.Any(p=>p!=null && !p.Dead && !p.Downed &&
-                p.HostileTo(Faction.OfPlayer) && p.MapHeld==map))
+            if(state.raiders.Count>0 && !AttackersRemain(map,state))
             {
                 state.progress=state.wave;
                 state.raiders.Clear();
             }
+        }
+        private void TrackRaids(Map map,Trial t,TrialState state)
+        {
+            RecordClearedWave(map,state);
             if(TrialTime(state)==0 || state.wave>=state.goal || Now<state.nextWave)return;
             if(t.id=="horde" && state.raiders.Count>0)return;
             if(!LaunchTrialRaid(map,state))state.nextWave=Now+GenDate.TicksPerHour;
