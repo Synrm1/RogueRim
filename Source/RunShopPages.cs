@@ -12,40 +12,8 @@ namespace RimRogue
         private List<EventOffer> offers;
         private Map offerMap;
         private List<GeneDef> geneCatalog, foundGenes;
-        private string eventGroup = "Weather", geneQuery = "";
-        private Vector2 offerScroll, geneScroll;
-
-        private void DrawEvents(Rect rect)
-        {
-            if (!owner.Here) { RogueUI.Label(rect, "Open the protagonist’s map to request an event.", RogueUI.Muted); return; }
-            if (offers == null || offerMap != owner.Hero.Map)
-            {
-                offerMap = owner.Hero.Map;
-                offers = EventOffer.For(offerMap).ToList();
-            }
-            string[] groups = {"Weather", "Caravans", "Orbital traders", "Psychic pulses", "Quests", "Random events"};
-            if (RogueUI.Button(new Rect(0, 0, Math.Min(220, rect.width), 32), eventGroup + "  ▾"))
-                Find.WindowStack.Add(new FloatMenu(groups.Select(g => new FloatMenuOption(g, () =>
-                { eventGroup = g; offerScroll = Vector2.zero; feedback = ""; })).ToList()));
-            var choices = offers.Where(o => o.Group == eventGroup).ToList();
-            var view = new Rect(0, 42, rect.width, rect.height - 83);
-            var inside = new Rect(0, 0, view.width - 18, Math.Max(view.height, choices.Count * 46));
-            Widgets.BeginScrollView(view, ref offerScroll, inside);
-            if (choices.Count == 0) RogueUI.Label(new Rect(8, 0, inside.width - 16, 46), "No available " + eventGroup.ToLower() + " for this map.", RogueUI.Muted);
-            for (int i = 0; i < choices.Count; i++)
-            {
-                var offer = choices[i];
-                var row = new Rect(0, i * 46, inside.width, 42);
-                Widgets.DrawBoxSolid(row, i % 2 == 0 ? RogueUI.Panel : RogueUI.Surface);
-                RogueUI.Label(new Rect(12, row.y, row.width - 152, 42), offer.Name.Truncate(row.width - 152), Color.white);
-                TooltipHandler.TipRegion(row.LeftPart(.6f), offer.Name);
-                if (RogueUI.Button(new Rect(row.xMax - 132, row.y + 4, 126, 34), "Call · " + offer.Price + " RP", owner.RP >= offer.Price,
-                        hint: "Costs " + offer.Price + " RP when the event starts."))
-                    feedback = owner.BuyEvent(offer) ? offer.Name + " started." : "Unavailable under current map conditions. No RP spent.";
-            }
-            Widgets.EndScrollView();
-            RogueUI.Label(new Rect(0, rect.yMax - 36, rect.width, 34), feedback == "" ? "Choose an event type and variant. Each purchase takes effect immediately." : feedback, RogueUI.Muted);
-        }
+        private string geneQuery = "";
+        private Vector2 geneScroll;
 
         private void DrawGenes(Rect rect)
         {

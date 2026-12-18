@@ -107,9 +107,11 @@ namespace RimRogue
             return changed;
         }
 
-        private bool FavoriteButton(Rect area,ThingDef item)
+        private bool FavoriteButton(Rect area,ThingDef item) => StarButton(area,owner.Favorites,item.defName);
+
+        private static bool StarButton(Rect area,System.Collections.Generic.HashSet<string> favorites,string key)
         {
-            bool favorite=owner.Favorites.Contains(item.defName);
+            bool favorite=favorites.Contains(key);
             Widgets.DrawHighlightIfMouseover(area);
             var center=area.center;
             var from=center+new Vector2(0,-9);
@@ -122,8 +124,8 @@ namespace RimRogue
             }
             TooltipHandler.TipRegion(area,favorite?"Remove from favorites":"Add to favorites");
             if(!Widgets.ButtonInvisible(area))return false;
-            if(favorite)owner.Favorites.Remove(item.defName);
-            else owner.Favorites.Add(item.defName);
+            if(favorite)favorites.Remove(key);
+            else favorites.Add(key);
             return true;
         }
 

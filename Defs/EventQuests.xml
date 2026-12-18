@@ -1,0 +1,17 @@
+<Defs>
+  <QuestScriptDef>
+    <defName>RimRogue_Invitation</defName>
+    <autoAccept>true</autoAccept>
+    <defaultHidden>true</defaultHidden>
+    <isRootSpecial>true</isRootSpecial>
+    <successHistoryEvent MayRequire="Ludeon.RimWorld.Ideology">CharityFulfilled_WandererJoins</successHistoryEvent>
+    <failedOrExpiredHistoryEvent MayRequire="Ludeon.RimWorld.Ideology">CharityRefused_WandererJoins</failedOrExpiredHistoryEvent>
+    <questNameRules>
+      <rulesStrings><li>questName->A request to join</li></rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings><li>questDescription-></li></rulesStrings>
+    </questDescriptionRules>
+    <root Class="RimRogue.InvitationRoot" />
+  </QuestScriptDef>
+</Defs>

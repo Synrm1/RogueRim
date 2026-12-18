@@ -87,6 +87,7 @@ namespace RimRogue
         {
             SaveLife();
             SaveShopCart();
+            SaveEvents();
             SaveChallenges();
             SaveTrialHistory();
             Scribe_Values.Look(ref lastRPDay,"lastRPDay",-1,true);
@@ -128,6 +129,7 @@ namespace RimRogue
             if(goldenAgeUntil>tick) ApplyGoldenAge();
             TrackColony();
             TickTrials();
+            TickPandora();
             CheckContracts();
             foreach (var quest in Find.QuestManager.QuestsListForReading)
                 Settle(quest);

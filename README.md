@@ -78,6 +78,37 @@ Clicking **Quests** always opens **Rogue Trials** first. Select **Story quests**
 - Royal Ascent opens temporary psylink upgrades at 500 RP per level. Vanilla psycasts cost 200 RP per level of the ability. RP purchases last for the current life. With Vanilla Psycasts Expanded, the configured level limit applies and individual psycasts are unavailable for purchase.
 - **Psycasts → Erase Heat** clears all of the protagonist’s neural heat for 1 RP per heat, rounded to the nearest whole RP with halves rounded up. You need enough RP for the full cost. This also works with Vanilla Psycasts Expanded.
 
+### Events
+
+Open **Events** on the protagonist’s map. Search across categories by name, faction or effect. Star an event to pin it at the top and keep it in **Favorites** between lives. Combine **Affordable** with **Available** to show events you can start now. Hover over an icon’s row for the full description, requirements and cooldown. **Review** opens a confirmation before a dangerous event starts.
+
+RP is deducted only when an event starts. Cooldowns use in-game days and reset with each life. All variants of Targeted Provocation share one cooldown. Purchased events give no direct MP. Purchased raids never replace required trial waves. The usual restrictions on Rogue purchases still apply.
+
+| Event | RP | Cooldown | Effect |
+| --- | ---: | ---: | --- |
+| Distress Signal | 100 | 5 days | A wounded stranger crashes nearby in a transport pod. |
+| Wanderer | 300 | 10 days | A wanderer requests permission to join. |
+| Wandering Specialist | 500 | 15 days | An adult with a usable skill at level 13 or higher asks to join. |
+| Family Reunion | 300 | 10 days | An available living relative or spouse of a colonist on the map asks to join. Hostile, occupied and faction leader pawns are excluded. |
+| Mercenary Company | 300 | 10 days | Fighters from a non-hostile faction defend this map for three days, then leave. |
+| Animal Migration | 75 | 5 days | A herd crosses the map when the biome and route permit it. |
+| Farm Animals | 150 | 5 days | Domesticated animals join the colony. |
+| Meteorite | 150 | 5 days | A meteorite lands with a random mineral deposit. |
+| Precious Meteorite | 400 | 15 days | A meteorite brings gold, jade, silver, uranium or plasteel. |
+| Ambrosia Bloom | 100 | 5 days | Ambrosia sprouts on suitable ground during growing season. |
+| Resource Pod Crash | 150 | 5 days | Supply pods bring random goods. |
+| Provocation | 50 | 5 days | Trigger a raid at the storyteller’s current strength. |
+| Targeted Provocation | 150 | 5 days | Choose an eligible hostile faction to raid you. |
+| Manhunter Pack | 75 | 5 days | Maddened animals hunt people on the map. |
+| Infestation | 100 | 5 days | Insects emerge at a suitable site, possibly inside your base. |
+| Mechanoid Cluster | 150 | 5 days | A mechanoid cluster lands nearby. Requires Royalty. |
+| Allied Reinforcements | 350 | 10 days | Request military aid during an attack. Requires an eligible ally. |
+| Stranger in the Night | 400 | 15 days | A creepjoiner arrives with the usual hidden risks. Requires Anomaly. |
+| Void Provocation | 100 | 5 days | Trigger a random eligible major Anomaly threat. Requires Anomaly. |
+| Pandora’s Box | 100 | 15 days | Start two positive and two negative events. If an earlier event blocks a later draw, the remaining draws retry hourly at home during this life at no extra cost. |
+
+The shop uses RimWorld’s incident and quest systems. Compatible modded factions, traders, wildlife and incidents can appear through the same rules. Random events use loaded incident categories and letter types. Void Provocation checks for major incidents flagged as Anomaly threats. Availability can vary with the storyteller, map, biome, threat points and installed mods.
+
 ### Vanilla Quests Expanded
 
 Each enabled campaign pays **250 permanent MP** in stages before the usual prestige bonus. Open **Quests → Story quests** and hover over a campaign for its breakdown. Progress is saved for this life. Each new life starts fresh and keeps the permanent MP already earned. The campaigns are optional and grant no RP, slots or prestige credit. Finishing one continues the current life.

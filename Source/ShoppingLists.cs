@@ -53,16 +53,19 @@ namespace RimRogue
 
     public sealed partial class Wallet
     {
+        internal HashSet<string> eventFavorites=new HashSet<string>();
         internal HashSet<string> favorites=new HashSet<string>();
         internal List<string> recentPurchases=new List<string>();
         internal List<ShoppingList> shoppingLists=new List<ShoppingList>();
 
         private void SaveShopLists()
         {
+            Scribe_Collections.Look(ref eventFavorites,"favoriteEvents",LookMode.Value);
             Scribe_Collections.Look(ref favorites,"favoriteItems",LookMode.Value);
             Scribe_Collections.Look(ref recentPurchases,"recentItems",LookMode.Value);
             Scribe_Collections.Look(ref shoppingLists,"shoppingLists",LookMode.Deep);
             if(Scribe.mode!=LoadSaveMode.PostLoadInit)return;
+            eventFavorites??=new HashSet<string>();
             favorites??=new HashSet<string>();
             recentPurchases??=new List<string>();
             shoppingLists??=new List<ShoppingList>();
