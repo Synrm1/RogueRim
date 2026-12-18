@@ -49,7 +49,7 @@ namespace RimRogue
         private int SelectedRate => Challenge.All.Where(c=>c.Available && wallet.nextChallenges.Contains(c.id)).Sum(c=>c.bonus);
         private void StartChallenges(LifeMemory inherited)
         {
-            if(PrestigeCount>0)
+            if(PrestigeFeaturesUnlocked)
                 foreach(var c in Challenge.All)
                     if(c.Available && wallet.nextChallenges.Contains(c.id)) challenges.Add(c.id);
             challengeRate=Math.Min(ChallengeCap,Challenge.All.Where(c=>ChallengeActive(c.id)).Sum(c=>c.bonus));
@@ -72,7 +72,7 @@ namespace RimRogue
         private int NextContractReward(int amount)
         {
             int gain=Scaled(amount,wallet.mpFraction,out _);
-            int rate=PrestigeCount>0 ? Math.Min(ChallengeCap,SelectedRate) : 0;
+            int rate=PrestigeFeaturesUnlocked ? Math.Min(ChallengeCap,SelectedRate) : 0;
             return gain+(int)((long)gain*rate/100);
         }
 

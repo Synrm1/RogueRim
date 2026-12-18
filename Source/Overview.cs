@@ -20,7 +20,7 @@ namespace RimRogue
                 case Section.Xenogenes: return ModsConfig.BiotechActive;
                 case Section.Psycasts: return ModsConfig.RoyaltyActive;
                 case Section.Vault: return owner.VaultOpen;
-                case Section.Miracle: return owner.PrestigeCount>0;
+                case Section.Miracle: return owner.PrestigeFeaturesUnlocked;
                 default: return true;
             }
         }
@@ -83,9 +83,10 @@ namespace RimRogue
             RogueUI.Label(traitRect,traits.Length==0 ? "No traits" : traits.Truncate(traitRect.width),RogueUI.Muted);
             if (traits.Length>0) TooltipHandler.TipRegion(traitRect,traits);
 
-            var skills=hero.skills.skills.Where(s=>!s.TotallyDisabled).OrderByDescending(s=>s.Level).ToList();
+            var skills=RogueUI.OrderedSkills(hero.skills.skills.Where(s=>!s.TotallyDisabled), s=>s.def);
             RogueUI.Label(new Rect(12,62,r.width-24,34),"Skills",RogueUI.Cyan,GameFont.Medium);
-            float numberWidth=Math.Max(35f,Text.CalcSize((skills.FirstOrDefault()?.Level ?? 0).ToString()).x+6f);
+            int highestLevel=skills.Count==0 ? 0 : skills.Max(s=>s.Level);
+            float numberWidth=Math.Max(35f,Text.CalcSize(highestLevel.ToString()).x+6f);
             int rows=Math.Max(1,(skills.Count+1)/2);
             var view=new Rect(0,102,r.width,r.height-152);
             float rowHeight=Mathf.Clamp(view.height / rows,40f,58f);

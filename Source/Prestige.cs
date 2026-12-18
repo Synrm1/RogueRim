@@ -47,6 +47,8 @@ namespace RimRogue
         internal int PrestigeCount => wallet.prestiges;
         internal int MiraclePoints => wallet.miraclePoints;
         internal int MaximumMiraclePoints => wallet.maximumMiraclePoints;
+        // Unlock Everything can open these features without counting a prestige.
+        internal bool PrestigeFeaturesUnlocked => PrestigeCount>0 || MaximumMiraclePoints>0;
 
         // Both reservations and drawback credits affect available MP but leave wallet.mp intact.
         private int Sacrifice => Math.Max(0,wallet.mp-500);
@@ -57,6 +59,11 @@ namespace RimRogue
         private void Prestige()
         {
             if(!CanPrestige)return;
+            ApplyPrestige();
+        }
+
+        private void ApplyPrestige()
+        {
             int amount=Sacrifice;
             int credit=PrestigeCredit;
             string cycle=CycleSummary();

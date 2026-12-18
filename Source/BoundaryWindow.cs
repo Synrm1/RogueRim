@@ -103,7 +103,7 @@ namespace RimRogue
             {
                 RogueUI.Label(new Rect(0,158,r.width,32),"Reserve MP for a passion. Refund it here between lives.",RogueUI.Muted);
                 var skills = first ? run.hero.skills.skills.Where(s => !s.TotallyDisabled).Select(s => s.def) : run.memory.Skills;
-                var sorted = skills.OrderBy(s => s.label).ToList();
+                var sorted = RogueUI.OrderedSkills(skills, s => s);
                 var view = new Rect(0, 196, r.width, r.height - 250);
                 var content = new Rect(0, 0, view.width - 18, Math.Max(view.height, sorted.Count * 43));
                 Widgets.BeginScrollView(view, ref scroll, content);

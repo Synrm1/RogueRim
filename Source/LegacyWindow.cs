@@ -22,7 +22,7 @@ namespace RimRogue
                 if(run.VoidShop && ModsConfig.AnomalyActive) tabs.Add("Contracts");
                 if(run.MechanitorUnlocked) tabs.Add("Mechanitor");
                 if(run.VaultOpen) tabs.Add("Prestige");
-                if(run.PrestigeCount>0) tabs.Add("Challenges");
+                if(run.PrestigeFeaturesUnlocked) tabs.Add("Challenges");
                 if(tabs.Count==0) return;
                 if(!tabs.Contains(legacyPage)) legacyPage=tabs[0];
                 float cell=Math.Min(190,area.width/tabs.Count);

@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -15,6 +17,9 @@ namespace RimRogue
         internal static readonly Color Muted = new Color32(195, 207, 207, 255);
         private static readonly Texture2D horizon = ContentFinder<Texture2D>.Get("RimRogue/Horizon");
         private static readonly Texture2D mark = ContentFinder<Texture2D>.Get("RimRogue/Imprint");
+
+        internal static List<T> OrderedSkills<T>(IEnumerable<T> skills, Func<T,SkillDef> definition) =>
+            skills.OrderByDescending(s => definition(s).listOrder).ThenBy(s => definition(s).index).ToList();
 
         internal static void Label(Rect r, string text, Color color, GameFont size = GameFont.Small,
             TextAnchor anchor = TextAnchor.MiddleLeft)

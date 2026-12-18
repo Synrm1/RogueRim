@@ -55,19 +55,6 @@ namespace RimRogue
             boughtPsycasts.Add(def.defName);
             wallet.rp-=def.level*200; return true;
         }
-        internal void DebugAction(string name)
-        {
-            if (!Prefs.DevMode || Live!=this) return;
-            switch(name)
-            {
-                case "Fill RP": wallet.rp=MP; break;
-                case "+1,000 MP": wallet.mp+=1000; break;
-                case "End life": outcome="Dev mode"; RecordDeath(hero); break;
-                case "Empire": Story(ModEndings.Empire); break;
-                case "Deserters": Story(ModEndings.Deserters); break;
-                default: Story(name); break;
-            }
-        }
     }
 
     public sealed partial class RogueTab
@@ -210,28 +197,6 @@ namespace RimRogue
                     hint:owner.PermanentCast(a)?"Earned through Royal Ascent.":"RP purchases last for this life only.")) owner.Learn(a);
             }
             Widgets.EndScrollView();
-        }
-        private void Dev(Rect r)
-        {
-            if(!Prefs.DevMode)return;
-            RogueUI.Label(new Rect(0,0,r.width,42),"Test actions change this save. Story endings award permanent MP and can end this life.",RogueUI.Gold);
-            int i=0;
-            var actions=new[]{"Fill RP","+1,000 MP"}
-                .Concat(StoryGoal.All.Where(s=>s.Enabled).Select(s=>s.name=="Royal ascent" && ModEndings.HasEmpire ? "Empire" : s.name));
-            if(ModEndings.HasDeserters) actions=actions.Append("Deserters");
-            actions=actions.Append("End life");
-            foreach(var name in actions)
-            {
-                var rect=new Rect(i%2*r.width/2,54+(i/2)*52,r.width/2-6,44);
-                i++;
-                if(!RogueUI.Button(rect,name)) continue;
-                if(i<=2) owner.DebugAction(name);
-                else
-                {
-                    var run=owner;
-                    Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("Simulate "+name+" in this save?",()=>run.DebugAction(name)));
-                }
-            }
         }
     }
 }

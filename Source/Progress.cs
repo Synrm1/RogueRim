@@ -177,6 +177,16 @@ namespace RimRogue
             string ending=StoryName(q);
             if (ending!=null && settled.Add(q.id)) Story(ending);
         }
+        private string GrantMilestone(string ending,bool empire,bool deserters)
+        {
+            if(ending=="Void awakening") wallet.awakenings++;
+            if(ending=="Archonexus") wallet.archonexusWins++;
+            if(ending=="Mechhive") wallet.mechhiveWins++;
+            if(ending=="Ship launch") wallet.shipLaunches++;
+            if(ending=="Archonexus" || (ending=="Ship launch" && !ModsConfig.IdeologyActive)) wallet.archo=true;
+            return ending=="Royal ascent" ? GrantRoyalAscent(empire,deserters) : "";
+        }
+
         internal void Story(string ending)
         {
             if (wallet == null || memory != null) return;
@@ -186,12 +196,7 @@ namespace RimRogue
             if(story==null || !story.Enabled) return;
             bool first=!HasEnding(story);
             // Unlocks persist. Each distinct completion still pays its full reward.
-            if(ending=="Void awakening") wallet.awakenings++;
-            if(ending=="Archonexus") wallet.archonexusWins++;
-            if(ending=="Mechhive") wallet.mechhiveWins++;
-            string casts=ending=="Royal ascent" ? GrantRoyalAscent(empire,deserters) : "";
-            if(ending=="Ship launch") wallet.shipLaunches++;
-            if(ending=="Archonexus" || (ending=="Ship launch" && !ModsConfig.IdeologyActive)) wallet.archo=true;
+            string casts=GrantMilestone(ending,empire,deserters);
             wallet.cycle.Ending(empire ? "Empire" : deserters ? "Deserters" : story.name);
             int amount=EarnMP(deserters ? ModEndings.DeserterReward : story.reward);
             string milestone=ending=="Ship launch" ? "  ·  Vault slots "+VaultSlots+(first?"  ·  Biome choice unlocked":"") :

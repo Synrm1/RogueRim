@@ -10,7 +10,7 @@ namespace RimRogue
         private bool Between => memory!=null && wallet!=null && !changingWorld;
         internal int BandwidthBonus => wallet?.mechhiveWins ?? 0;
         private bool MechanitorUnlocked => ModsConfig.BiotechActive && BandwidthBonus>0;
-        private bool HasLegacy => PrestigeCount>0 || MechanitorUnlocked || VaultOpen || (RoyalShop && ModsConfig.RoyaltyActive) ||
+        private bool HasLegacy => PrestigeFeaturesUnlocked || MechanitorUnlocked || VaultOpen || (RoyalShop && ModsConfig.RoyaltyActive) ||
             (VoidShop && ModsConfig.AnomalyActive);
         internal int LinkLevel => Expanded ? wallet.ImperialLevels : Math.Min(wallet.ImperialLevels,LevelLimit);
         internal bool PermanentCast(AbilityDef a) => wallet.permanentCasts.Contains(a);
