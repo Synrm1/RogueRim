@@ -78,7 +78,7 @@ namespace RimRogue
             double scale=state?.scale ?? previousScale;
             int points=!active && t.Raid && previewThreat>0 ? t.FirstRaidPoints(previewThreat,scale) : 0;
             int days=state?.duration ?? t.Days(scale);
-            string objective=t.Objective(target,days,state?.weaponQuality ?? Trial.WeaponQuality(scale));
+            string objective=t.Objective(target,days,state?.minQuality ?? t.MinimumQuality(scale));
             RogueUI.Label(new Rect(15,card.y+29,width,card.height-63),objective,Color.white);
             string detail;
             if(active)
@@ -99,7 +99,9 @@ namespace RimRogue
                 if(t.Raid) detail+="   ·   Immediate raid"+(points>0 ? "   ·   "+points+" points" : "");
             }
             RogueUI.Label(new Rect(15,card.yMax-34,width,24),detail,RogueUI.Cyan);
-            TooltipHandler.TipRegion(new Rect(10,card.y,width,card.height),objective+"\n"+detail);
+            string tip=objective+"\n"+detail;
+            if(active && t.id=="jack") tip+="\nRemaining: "+string.Join(", ",new[]{"weapon","apparel","meal","furniture","art"}.Except(state.milestones));
+            TooltipHandler.TipRegion(new Rect(10,card.y,width,card.height),tip);
             int mp=owner.TrialReward(t);
             var payout=new Rect(card.xMax-168,card.center.y-37,156,28);
             RogueUI.Label(payout,"+"+mp+" permanent MP",RogueUI.Gold,GameFont.Small,TextAnchor.MiddleCenter);

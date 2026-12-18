@@ -47,12 +47,13 @@ namespace RimRogue
         internal int TrialTarget(Trial t) => Running(t.id)?.goal ?? t.Target(TrialScale);
         internal int TrialDays => Math.Max(0,(int)Math.Ceiling((board.next-Now)/(double)Day));
         internal int TrialTime(TrialState state) => Math.Max(0,state.start+state.duration*Day-Now);
-        internal Trial ShopRestriction => Running("mortal")!=null ? Trial.Get("mortal") :
+        internal Trial ShopRestriction => Running("rebellion")!=null ? Trial.Get("rebellion") :
+            Running("mortal")!=null ? Trial.Get("mortal") :
             Running("reject")!=null ? Trial.Get("reject") : Running("shop")!=null ? Trial.Get("shop") : null;
         internal bool TrialShopLocked => ShopRestriction!=null;
-        internal bool HasCalamity => ActiveTrials.Any(t=>t.group==TrialGroup.Calamity);
+        internal bool HasCalamity => ActiveTrials.Any(t=>t.Calamity);
         internal bool TrialPsyLocked => Running("psy")!=null || Running("mortal")!=null;
-        private bool SuspendsPowers => Running("flesh")!=null || Running("mortal")!=null;
+        private bool SuspendsPowers => Running("rebellion")!=null || Running("flesh")!=null || Running("mortal")!=null;
         private static Map TrialMap(TrialState state) => Find.Maps.FirstOrDefault(m=>m.uniqueID==state.mapId);
         private static List<Pawn> People => PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_FreeColonists;
         private static bool Tech(string key) => DefDatabase<ResearchProjectDef>.GetNamedSilentFail(key)?.IsFinished==true;
@@ -109,6 +110,27 @@ namespace RimRogue
                 hero.abilities.abilities.Any(a=>a.def.IsPsycast);
             switch(t.id)
             {
+                case "melee": case "flawless": case "odds": return CanRaid(map);
+                case "gladiator": return Running("defense")==null && CanRaid(map);
+                case "rebellion": return !secondChanceArmed && CanRaid(map);
+                case "deathless": return Colonists().Count>=10;
+                case "conquer": return Find.WorldObjects.Settlements.Count(s=>s.Faction?.HostileTo(Faction.OfPlayer)==true)>=TrialTarget(t);
+                case "predator": return map.mapPawns.AllPawnsSpawned.Any(p=>p.RaceProps.Animal && p.RaceProps.predator && p.Faction==null);
+                case "mine": return CanWork(SkillDefOf.Mining) && map.listerThings.AllThings.Any(item=>item.def.building?.mineableThing!=null);
+                case "build": return CanWork(SkillDefOf.Construction);
+                case "tame": return CanWork(SkillDefOf.Animals);
+                case "feast": return People.Any(p=>p.skills?.GetSkill(SkillDefOf.Cooking).Level>=6 && !p.skills.GetSkill(SkillDefOf.Cooking).TotallyDisabled);
+                case "art": return CanWork(SkillDefOf.Artistic);
+                case "armor": return CanWork(SkillDefOf.Crafting);
+                case "jack": return CanWork(SkillDefOf.Artistic) && CanWork(SkillDefOf.Crafting) && CanWork(SkillDefOf.Construction) && CanWork(SkillDefOf.Cooking);
+                case "machines": return ModsConfig.BiotechActive && People.Any(p=>MechanitorUtility.IsMechanitor(p)) &&
+                    map.listerBuildings.AllBuildingsColonistOfClass<Building_MechGestator>().Any();
+                case "convert": case "ritual": return ModsConfig.IdeologyActive && !Find.IdeoManager.classicMode && hero.Ideo!=null;
+                case "honor": return ModsConfig.RoyaltyActive && hero.royalty!=null;
+                case "link": return ModsConfig.RoyaltyActive && LevelLimit-hero.GetPsylinkLevel()>=2;
+                case "contain": return ModsConfig.AnomalyActive && map.listerBuildings.AllBuildingsColonistOfClass<Building_HoldingPlatform>().Any();
+                case "forbidden": return ModsConfig.AnomalyActive && DefDatabase<ResearchProjectDef>.AllDefs.Count(d=>d.knowledgeCost>0 && !d.IsFinished)>=TrialTarget(t);
+                case "nomad": return ModsConfig.OdysseyActive && map.listerBuildings.ColonistsHaveBuilding(ThingDefOf.GravEngine);
                 case "last": return Solo() && RaidsEnabled;
                 case "solo": return Solo();
                 case "society": return People.Count>=15;
@@ -137,7 +159,7 @@ namespace RimRogue
                 case "drone": if (hero.gender==Gender.None || hero.GetStatValue(StatDefOf.PsychicSensitivity)<=0) return false; break;
                 case "flare": if(!Tech("Electricity")) return false; break;
             }
-            if(t.group==TrialGroup.Calamity) return CanStartConditions(t,map);
+            if(t.Calamity) return CanStartConditions(t,map);
             return true;
         }
 
@@ -190,14 +212,15 @@ namespace RimRogue
             Map map=hero.Map;
             double scale=TrialScale;
             var trials=new TrialState { id=t.id,start=Now,scale=scale,goal=t.Target(scale),duration=t.Days(scale),
-                weaponQuality=Trial.WeaponQuality(scale),
+                minQuality=t.MinimumQuality(scale),
                 mapId=map.uniqueID,origin=map.Tile.tileId,
                 wealth=map.wealthWatcher.WealthTotal,threat=Find.Storyteller.difficulty.threatScale,
                 raidPoints=t.Raid ? raidPoints : 0 };
             if(t.id=="migration") trials.oldHomes=Find.Maps.Where(m=>m.IsPlayerHome).Select(m=>m.Tile.tileId).ToList();
             if(t.id=="recruits") trials.recruits=People.Select(p=>p.thingIDNumber).ToList();
+            StartActivity(t,trials);
             if(t.group==TrialGroup.Community) StartCommunity(t,trials);
-            if((t.group==TrialGroup.Calamity && !StartConditions(t,map,trials)) ||
+            if((t.Calamity && !StartConditions(t,map,trials)) ||
                 (t.Raid && !LaunchTrialRaid(map,trials)))
             {
                 EndConditions(trials);
@@ -260,7 +283,7 @@ namespace RimRogue
                 (t.Raid && !RaidsEnabled))
             { FinishTrial(trials,false,"difficulty reduced");return; }
             var map=TrialMap(trials);
-            if(t.group==TrialGroup.Calamity && !ConditionsIntact(map,trials))
+            if(t.Calamity && !ConditionsIntact(map,trials))
             { FinishTrial(trials,false,"condition ended early");return; }
             if(t.id=="solo" || t.id=="last")
                 if(People.Count!=1 || !People.Contains(hero)){FinishTrial(trials,false,"another colonist joined");return;}
@@ -282,14 +305,17 @@ namespace RimRogue
                 else if(trials.holdSince<0)trials.holdSince=Now;
                 trials.progress=trials.holdSince<0?0:(Now-trials.holdSince)/(float)Day;
             }
+            if(!CheckActivity(trials))return;
             if(t.group==TrialGroup.Community && !CheckCommunity(t,trials)) return;
             if(t.Raid)
             {
                 if(map==null || !map.IsPlayerHome){FinishTrial(trials,false,"home lost");return;}
-                if(trials.hurt){FinishTrial(trials,false,t.id=="defense" ? "the protagonist fought" : "the protagonist took damage");return;}
+                if(trials.hurt){FinishTrial(trials,false,t.id=="flawless" ? "a colonist took damage" : t.id=="defense" ? "the protagonist fought" : "the protagonist took damage");return;}
                 TrackRaids(map,t,trials);
             }
             bool met=trials.progress>=trials.goal;
+            if(t.id=="gladiator" && met && !trials.fought)
+            { FinishTrial(trials,false,"the protagonist did not fight");return; }
             if(TrialTime(trials)==0)FinishTrial(trials,met,"time expired");
             else if(!t.survival && met)FinishTrial(trials,true,null);
         }

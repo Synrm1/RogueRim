@@ -6,7 +6,7 @@ using Verse;
 
 namespace RimRogue
 {
-    internal enum TrialGroup { Combat, Production, Colony, Restriction, Calamity, Mythical, Community }
+    internal enum TrialGroup { Combat, Production, Colony, Restriction, Calamity, Mythical, Community, Exploration, Biotech, Ideology, Royalty, Anomaly, Odyssey }
     internal enum TrialTier { Common, Uncommon, Rare, Legendary, Mythical }
     internal enum TrialRule { Raid, Quantity, Hold, Survive, Deadline }
 
@@ -39,13 +39,16 @@ namespace RimRogue
         internal readonly bool survival;
         private readonly int maximum;
         internal bool Raid => rule==TrialRule.Raid;
-        internal int WaveDays => id=="last" ? 10 : id=="horde" ? 0 : 5;
+        internal bool Calamity => group==TrialGroup.Calamity || id=="longwinter";
+        internal int WaveDays => id=="rebellion" ? 6 : id=="last" ? 10 : id=="horde" ? 0 : 5;
         internal int FirstRaidPoints(float threat,double scale)
         {
             // Multi-wave trials already use the full storyteller budget. Single raids
             // blend its growth with the stable wealth points of all player homes.
+            if(id=="odds") return Math.Max(1,TrialWealth.Round(1.5*threat));
             if(target>1) return TrialWealth.Round(Math.Max(100,threat)*(1+.3*scale));
-            int baseline=id=="blood" ? 150 : id=="untouched" ? 200 : id=="scrap" ? 350 : 600;
+            int baseline=id=="blood" ? 150 : id=="untouched" ? 200 : id=="scrap" ? 350 :
+                id=="army" ? 600 : id=="melee" ? 180 : id=="flawless" ? 200 : 250;
             double growth=(scale*scale+Math.Max(0,threat-100)/TrialWealth.MaxPoints)/2;
             return TrialWealth.Round(Math.Min(StorytellerUtility.GlobalPointsMax,baseline*(1+12*growth)));
         }
@@ -66,16 +69,20 @@ namespace RimRogue
             // Keep the same recovery window if a consecutive-day objective resets.
             if(rule==TrialRule.Hold) return days+Target(scale)-target;
             if(rule==TrialRule.Survive) return maximum>0 ? Workload(days,scale) : Reward(days,100+60*scale);
-            if(rule==TrialRule.Deadline) return Math.Max(1,Reward(days,100-30*scale));
+            if(rule==TrialRule.Deadline || id=="odds") return Math.Max(1,Reward(days,100-30*scale));
             return days;
         }
         internal int Earnings(double scale) => Reward(mpTenths,TrialWealth.Percent(scale));
-        internal static QualityCategory WeaponQuality(double scale) =>
-            (QualityCategory)TrialWealth.Round((int)QualityCategory.Excellent*scale);
-        internal string Objective(int goal,int duration,QualityCategory weaponQuality)
+        internal QualityCategory MinimumQuality(double scale)
         {
-            string quality=weaponQuality==QualityCategory.Awful ? "any quality" :
-                weaponQuality.ToString().ToLowerInvariant()+" quality or better";
+            int low=id=="art" ? (int)QualityCategory.Good : (int)QualityCategory.Awful;
+            int high=id=="armor" ? (int)QualityCategory.Good : (int)QualityCategory.Excellent;
+            return (QualityCategory)TrialWealth.Round(low+(high-low)*scale);
+        }
+        internal string Objective(int goal,int duration,QualityCategory minQuality)
+        {
+            string quality=minQuality==QualityCategory.Awful ? "any quality" :
+                minQuality.ToString().ToLowerInvariant()+" quality or better";
             return string.Format(objective,goal,duration,quality,goal==1?"":"s",goal==1?"child":"children");
         }
         internal static readonly int[] Weights={40,30,20,8,2};
@@ -88,9 +95,44 @@ namespace RimRogue
             tier=group==TrialGroup.Mythical ? TrialTier.Mythical : mpTenths<=50 ? TrialTier.Common :
                 mpTenths<=100 ? TrialTier.Uncommon : mpTenths<=150 ? TrialTier.Rare : TrialTier.Legendary;
             this.days=days==0 ? Terms[(int)tier] : days;
-            survival=target==0 || id=="last" || id=="wrath";
+            survival=target==0 || id=="last" || id=="wrath" || id=="rebellion";
         }
         internal static readonly Trial[] All={
+            new Trial(TrialGroup.Production,TrialRule.Quantity,"feast","Feast of Kings","Cook {0} fine or better meals.",50,50,15,500),
+            new Trial(TrialGroup.Production,TrialRule.Quantity,"armor","Blacksmith","Craft {0} pieces of armor of {2}.",80,5,20,35),
+            new Trial(TrialGroup.Production,TrialRule.Quantity,"sales","Merchant Prince","Sell goods for {0:N0} silver.",100,1500,30,35000),
+            new Trial(TrialGroup.Production,TrialRule.Quantity,"mine","Gold Rush","Mine {0:N0} units of raw resources.",50,500,15,5000),
+            new Trial(TrialGroup.Production,TrialRule.Deadline,"jack","Jack of All Trades","Make a weapon, apparel, a meal, furniture and art.",100,5,15),
+            new Trial(TrialGroup.Colony,TrialRule.Quantity,"build","Architect","Construct {0} buildings or structures.",50,50,15,350),
+            new Trial(TrialGroup.Colony,TrialRule.Quantity,"tame","Animal Kingdom","Tame {0} wild animals.",80,3,20,12),
+            new Trial(TrialGroup.Production,TrialRule.Quantity,"art","Cultural Renaissance","Create {0} works of art of {2}.",80,5,20,25),
+            new Trial(TrialGroup.Combat,TrialRule.Raid,"odds","Against the Odds","Defeat a raid at 150% of storyteller threat.",150,1,10),
+            new Trial(TrialGroup.Combat,TrialRule.Raid,"melee","Trial by Fire","Win the raid without firing ranged weapons.",150,1,10),
+            new Trial(TrialGroup.Combat,TrialRule.Raid,"flawless","Flawless Victory","Win the raid without any colonist taking damage.",200,1,10),
+            new Trial(TrialGroup.Combat,TrialRule.Raid,"gladiator","Gladiator","Defeat the raid with only the protagonist fighting.",150,1,10),
+            new Trial(TrialGroup.Combat,TrialRule.Quantity,"predator","Monster Hunter","Hunt and kill {0} wild predators.",100,3,20,8),
+            new Trial(TrialGroup.Community,TrialRule.Quantity,"raider","A Second Chance","Recruit {0} former enemy raiders.",150,2,45,6),
+            new Trial(TrialGroup.Community,TrialRule.Deadline,"lovers","Matchmaker","Form a new couple between two unrelated colonists.",150,1,60),
+            new Trial(TrialGroup.Exploration,TrialRule.Quantity,"travel","Wanderlust","Travel {0} world tiles by caravan.",80,50,20,200),
+            new Trial(TrialGroup.Restriction,TrialRule.Survive,"pacifism","Pacifism","No colonist may kill a humanlike pawn.",100,0,15),
+            new Trial(TrialGroup.Restriction,TrialRule.Survive,"embargo","Isolationism","Do not trade with any faction.",80,0,30),
+            new Trial(TrialGroup.Restriction,TrialRule.Survive,"vegetarian","Vegetarian","No colonist may eat meat or food containing meat.",80,0,20),
+            new Trial(TrialGroup.Restriction,TrialRule.Survive,"carnivore","Carnivore","No colonist may eat vegetables or food containing vegetables.",100,0,20),
+            new Trial(TrialGroup.Restriction,TrialRule.Survive,"nomeds","Natural Selection","Use no medicine, including herbal medicine.",150,0,20),
+            new Trial(TrialGroup.Restriction,TrialRule.Survive,"ironman","Ironman","Only the protagonist may treat their own wounds and illnesses.",100,0,20),
+            new Trial(TrialGroup.Biotech,TrialRule.Quantity,"machines","Machine Lord","Construct {0} new mechanoids. Resurrections do not count.",150,5,60,15),
+            new Trial(TrialGroup.Ideology,TrialRule.Quantity,"convert","Holy Dominion","Convert {0} different pawns to the protagonist’s ideology.",100,3,60,10),
+            new Trial(TrialGroup.Ideology,TrialRule.Quantity,"ritual","Divine Celebration","Complete {0} rituals with positive outcomes.",100,3,60,8),
+            new Trial(TrialGroup.Royalty,TrialRule.Quantity,"honor","Imperial Tribute","Earn {0} honor from quests or tribute.",150,10,60,40),
+            new Trial(TrialGroup.Royalty,TrialRule.Deadline,"link","Psychic Ascension","Gain 2 psylink levels on the protagonist without buying them.",200,2,60),
+            new Trial(TrialGroup.Anomaly,TrialRule.Quantity,"contain","Containment Specialist","Capture and contain {0} different entity types.",150,3,60,6),
+            new Trial(TrialGroup.Anomaly,TrialRule.Quantity,"forbidden","Forbidden Knowledge","Complete {0} Anomaly research projects.",150,3,60,6),
+            new Trial(TrialGroup.Odyssey,TrialRule.Quantity,"nomad","Sky Nomad","Land a gravship in {0} different biomes.",200,3,60,8),
+            new Trial(TrialGroup.Mythical,TrialRule.Survive,"longwinter","The Long Winter","Survive volcanic winter, a cold snap and an eclipse together.",500,0,30),
+            new Trial(TrialGroup.Mythical,TrialRule.Quantity,"conquer","World Conqueror","Destroy {0} hostile settlements.",750,5,90,10),
+            new Trial(TrialGroup.Mythical,TrialRule.Raid,"rebellion","Mortal Rebellion","Survive 5 raids, 6 days apart. No shops, miracles or purchased powers.",750,5,30),
+            new Trial(TrialGroup.Mythical,TrialRule.Survive,"deathless","A World Without Death","Keep 10+ colonists. No colonist or prisoner may die.",750,0,120),
+
             new Trial(TrialGroup.Community,TrialRule.Survive,"shepherd","The Shepherd","Keep at least 5 of your current colonists for {1} days without any colonist deaths.",200,0,60),
             new Trial(TrialGroup.Community,TrialRule.Survive,"delegate","The Delegator","Leave all work assignments to companions for {1} days. Stay in a group.",150,0,30),
             new Trial(TrialGroup.Community,TrialRule.Raid,"defense","Strength in Numbers","Defeat 3 raids, 5 days apart. Keep the protagonist out of combat.",250,3,60),
@@ -174,8 +216,10 @@ namespace RimRogue
         internal double scale;
         internal string id;
         internal float progress, wealth, threat, raidPoints;
-        internal bool hurt;
-        internal QualityCategory weaponQuality=QualityCategory.Excellent;
+        internal bool hurt, fought;
+        internal int linkBaseline;
+        internal List<string> milestones=new List<string>();
+        internal QualityCategory minQuality=QualityCategory.Excellent;
         internal List<string> priorMastery=new List<string>();
         internal List<string> newMastery=new List<string>();
         internal List<int> rescued=new List<int>();
@@ -198,7 +242,7 @@ namespace RimRogue
             }
             Scribe_Values.Look(ref goal,"lockedGoal",-1);
             Scribe_Values.Look(ref duration,"lockedDays");
-            if(id=="arms") Scribe_Values.Look(ref weaponQuality,"weaponQuality",QualityCategory.Excellent);
+            if(id=="arms" || id=="armor" || id=="art") Scribe_Values.Look(ref minQuality,"weaponQuality",QualityCategory.Excellent);
             if(Scribe.mode==LoadSaveMode.LoadingVars && goal<0 && Trial.Get(id) is Trial old)
             {
                 // Previously accepted offers only scaled six quantity targets.
@@ -215,6 +259,9 @@ namespace RimRogue
             Scribe_Values.Look(ref threat,"threatScale");
             Scribe_Values.Look(ref raidPoints,"raidPoints");
             Scribe_Values.Look(ref hurt,"hurt");
+            Scribe_Values.Look(ref fought,"heroFought");
+            Scribe_Values.Look(ref linkBaseline,"linkBaseline");
+            Scribe_Collections.Look(ref milestones,"trialMilestones",LookMode.Value);
             Scribe_Collections.Look(ref priorMastery,"priorMastery",LookMode.Value);
             Scribe_Collections.Look(ref newMastery,"newMastery",LookMode.Value);
             Scribe_Collections.Look(ref rescued,"rescued",LookMode.Value);
@@ -224,6 +271,7 @@ namespace RimRogue
             Scribe_Collections.Look(ref raiders,"raiders",LookMode.Reference);
             if(Scribe.mode==LoadSaveMode.PostLoadInit)
             {
+                milestones??=new List<string>();
                 priorMastery=priorMastery??new List<string>();
                 newMastery=newMastery??new List<string>();
                 rescued=rescued??new List<int>();

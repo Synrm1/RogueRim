@@ -66,9 +66,9 @@ The **Quests** tab contains **Story quests** and **Rogue Trials**. Ordinary RimW
 
 ## Rogue Trials
 
-Browse all **43 trials** by category.
+Browse all **77 trials** by category.
 
-[Wealth scaling](#wealth-scaling) · [Task targets](#task-targets-by-wealth) · [Combat](#combat-trials) · [Production](#production-trials) · [Colony](#colony-trials) · [Restriction](#restriction-trials) · [Calamity](#calamity-trials) · [Mythical](#mythical-trials) · [Community](#community-trials)
+[Wealth scaling](#wealth-scaling) · [Task targets](#task-targets-by-wealth) · [Combat](#combat-trials) · [Production](#production-trials) · [Colony](#colony-trials) · [Restriction](#restriction-trials) · [Calamity](#calamity-trials) · [Mythical](#mythical-trials) · [Community](#community-trials) · [Exploration](#exploration-trials) · [DLC](#dlc-trials)
 
 - **Offers** — Open **Quests → Rogue Trials** at the start of each life for up to three offers. Unaccepted offers refresh every **5 days**. Accept trials at home. Active trials keep their progress, timers and restrictions across refreshes.
 - **Slots** — Start with **3 quest slots**. The first win for each distinct required ending adds one permanent slot, up to eight with all five endings. Empire and Deserters share the Royal Ascent slot. Optional mod endings grant no slots.
@@ -81,7 +81,7 @@ The **time limit** starts at acceptance. Only new progress counts. When an objec
 
 ### Wealth scaling
 
-All 43 trials use RimWorld’s storyteller wealth curve. **Offers adjust as your colony grows. Accepting a trial locks in its objective, deadline, raid budget and wealth bonus.** Later gains and losses leave accepted trials unchanged.
+All 77 trials use RimWorld’s storyteller wealth curve. **Offers adjust as your colony grows. Accepting a trial locks in its objective, deadline, raid budget and wealth bonus.** Later gains and losses leave accepted trials unchanged.
 
 Rim Rogue combines the storyteller wealth of all player homes. Under normal settings, items and pawns count at full value and buildings count at half value. With wealth-independent progress mode enabled, RimWorld supplies a time-based estimate instead.
 
@@ -135,6 +135,26 @@ These examples show how the formula works between the starting and maximum value
 | No One Left Behind | 1 | 5 |
 | The Next Generation | 1 | 3 |
 | Civilization (days) | 15 | 60 |
+| Feast of Kings | 50 | 500 |
+| Blacksmith | 5 | 35 |
+| Merchant Prince | 1,500 | 35,000 |
+| Gold Rush | 500 | 5,000 |
+| Architect | 50 | 350 |
+| Animal Kingdom | 3 | 12 |
+| Cultural Renaissance | 5 | 25 |
+| Monster Hunter | 3 | 8 |
+| A Second Chance | 2 | 6 |
+| Wanderlust | 50 | 200 |
+| Machine Lord | 5 | 15 |
+| Holy Dominion | 3 | 10 |
+| Divine Celebration | 3 | 8 |
+| Imperial Tribute | 10 | 40 |
+| Containment Specialist | 3 | 6 |
+| Forbidden Knowledge | 3 | 6 |
+| Sky Nomad | 3 | 8 |
+| World Conqueror | 5 | 10 |
+| Minimum armor quality | Any | Good |
+| Minimum artwork quality | Good | Excellent |
 
 </details>
 
@@ -144,7 +164,7 @@ The trial lists below show starting values. Check the offer in-game for the exac
 
 **Raid trials send the first attack immediately.** Abandoning a trial leaves its attackers on the map. Extermination targets an existing settlement.
 
-Single raids combine the trial’s base points, your colony’s wealth points and the storyteller’s current threat budget. The storyteller also considers population, difficulty and recent setbacks. Check the raid points on the offer before accepting.
+Against the Odds uses 150% of the storyteller’s current threat budget and a deadline that falls from 10 days to 7. Other single raids combine the trial’s base points, your colony’s wealth points and the storyteller’s current threat budget. The storyteller also considers population, difficulty and recent setbacks. Check the raid points on the offer before accepting.
 
 Multi-wave trials, including Mythical and Community trials, start with the storyteller’s current threat points (minimum 100) multiplied by `1 + 0.3 × √p`. Each later wave adds 20% of the first wave’s strength.
 
@@ -156,8 +176,15 @@ Multi-wave trials, including Mythical and Community trials, start with the story
 | Extermination | Rare | Defeat a hostile settlement. | Deadline | 20 days | 13 |
 | One Man Army | Rare | Defeat a 600-point raid at home. | Single raid | 20 days | 15 |
 | Endless Horde | Legendary | Defeat 3 raids. Each victory immediately starts the next wave. | Waves | 30 days | 25 |
+| Against the Odds | Rare | Defeat a raid at 150% of storyteller threat. | Single raid and deadline | 10 days | 15 |
+| Trial by Fire | Rare | Win the raid without firing ranged weapons. | Single raid | 10 days | 15 |
+| Flawless Victory | Legendary | Win the raid without any colonist taking damage. | Single raid | 10 days | 20 |
+| Gladiator | Rare | Defeat the raid with only the protagonist fighting. | Single raid | 10 days | 15 |
+| Monster Hunter | Uncommon | Hunt and kill 3 wild predators. | Quantity | 20 days | 10 |
 
 ### Production trials
+
+Quality requirements rise with the square root of the fraction of maximum wealth points. Blacksmith accepts armor and armored headgear. Merchant Prince counts the sale price of goods in completed silver trades and excludes gifts. Hover over Jack of All Trades to see which categories you still need.
 
 Industrialist and Pharmaceutical Empire require an available recipe, a suitable workbench and a colonist who meets the skill requirements. Master Craftsman requires level 12 in Crafting or Artistic, or a creativity inspiration. Divine Inspiration requires a creativity inspiration or an ideology role that improves production quality.
 
@@ -169,6 +196,12 @@ Industrialist and Pharmaceutical Empire require an available recipe, a suitable 
 | Pharmaceutical Empire | Uncommon | Produce 5 units of medicine. | Quantity | 20 days | 10 |
 | Master Craftsman | Rare | Craft 1 item of masterwork quality or better. | Quantity | 30 days | 13 |
 | Divine Inspiration | Legendary | Craft a legendary item. | Deadline | 45 days | 20 |
+| Feast of Kings | Common | Cook 50 fine or better meals. | Quantity | 15 days | 5 |
+| Blacksmith | Uncommon | Craft 5 pieces of armor of any quality. | Quantity and quality | 20 days | 8 |
+| Merchant Prince | Uncommon | Sell goods for 1,500 silver. | Quantity | 30 days | 10 |
+| Gold Rush | Common | Mine 500 units of raw resources. | Quantity | 15 days | 5 |
+| Jack of All Trades | Uncommon | Make a weapon, apparel, a meal, furniture and art. | Deadline | 15 days | 10 |
+| Cultural Renaissance | Uncommon | Create 5 works of art of good quality or better. | Quantity and quality | 20 days | 8 |
 
 ### Colony trials
 
@@ -180,10 +213,12 @@ Industrialist and Pharmaceutical Empire require an available recipe, a suitable 
 | Scholarly Pursuits | Uncommon | Generate 250 research points. | Quantity | 15 days | 10 |
 | Utopia | Rare | Avoid all colonist mental breaks for 10 days. | Survival | 10 days | 13 |
 | Perfect Society | Legendary | Keep at least 15 colonists and maintain average mood above 75% for 5 consecutive days. | Hold | 20 days | 20 |
+| Architect | Common | Construct 50 buildings or structures. | Quantity | 15 days | 5 |
+| Animal Kingdom | Uncommon | Tame 3 wild animals. | Quantity | 20 days | 8 |
 
 ### Restriction trials
 
-Follow the restriction for the full time limit.
+Follow the restriction for the full time limit. Diet trials check meal ingredients, including grains such as rice. Natural Selection allows tending without medicine. Ironman applies to the protagonist’s own treatment.
 
 | Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
 | --- | --- | --- | --- | ---: | ---: |
@@ -194,6 +229,12 @@ Follow the restriction for the full time limit.
 | Severed Connection | Rare | The protagonist cannot use psycasts (Royalty). | Survival | 30 days | 15 |
 | Mortal Flesh | Rare | Suspend purchased Anomaly powers and beneficial traits. | Survival | 30 days | 15 |
 | Rejection of the System | Legendary | Go without Rogue purchases. | Survival | 30 days | 25 |
+| Pacifism | Uncommon | No colonist may kill a humanlike pawn. | Survival | 15 days | 10 |
+| Isolationism | Uncommon | Do not trade with any faction. | Survival | 30 days | 8 |
+| Vegetarian | Uncommon | No colonist may eat meat or food containing meat. | Survival | 20 days | 8 |
+| Carnivore | Uncommon | No colonist may eat vegetables or food containing vegetables. | Survival | 20 days | 10 |
+| Natural Selection | Rare | Use no medicine, including herbal medicine. | Survival | 20 days | 15 |
+| Ironman | Uncommon | Only the protagonist may treat their own wounds and illnesses. | Survival | 20 days | 10 |
 
 ### Calamity trials
 
@@ -210,7 +251,7 @@ The listed conditions begin immediately. Survive the full time limit with the co
 
 ### Mythical trials
 
-Both raid trials require surviving the full time limit, even if you defeat the last wave early.
+All three Mythical raid trials require surviving the full time limit, even if you defeat the last wave early. Mortal Rebellion disables Rogue purchases, miracles, shop-bought psycasts and purchased Anomaly powers. The Long Winter starts all three conditions immediately.
 
 | Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
 | --- | --- | --- | --- | ---: | ---: |
@@ -218,10 +259,14 @@ Both raid trials require surviving the full time limit, even if you defeat the l
 | Wrath of the System | Mythical | Defeat 6 increasingly strong raids, 5 days apart. | Waves | 30 days | 50 |
 | The Great Migration | Mythical | Abandon your settlement, found a new one at least 100 tiles away and reach 100,000 wealth there. | Quantity | 60 days | 40 |
 | True Mortal | Mythical | Go without Rogue purchases, psycasts and purchased Anomaly powers. | Survival | 60 days | 50 |
+| The Long Winter | Mythical | Survive volcanic winter, a cold snap and an eclipse together. | Survival | 30 days | 50 |
+| World Conqueror | Mythical | Destroy 5 hostile settlements. | Quantity | 90 days | 75 |
+| Mortal Rebellion | Mythical | Survive 5 raids, 6 days apart. No shops, miracles or purchased powers. | Waves | 30 days | 75 |
+| A World Without Death | Mythical | Keep 10+ colonists. No colonist or prisoner may die. | Survival | 120 days | 75 |
 
 ### Community trials
 
-These trials enter the rotation once you have companions. Guests do not count. Solo colonies keep their usual trial pool.
+A Second Chance can appear while you are solo. Captured raiders from earlier in the same life qualify if you recruit them during the trial. The other community trials require companions. Guests do not count.
 
 | Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
 | --- | --- | --- | --- | ---: | ---: |
@@ -233,6 +278,51 @@ These trials enter the rotation once you have companions. Guests do not count. S
 | No One Left Behind | Legendary | Rescue 1 downed outsider unrelated to your colonists, then recruit them. | Quantity | 120 days | 20 |
 | The Next Generation | Legendary | Raise 1 child to adulthood in the colony (Biotech). | Quantity | 300 days | 50 |
 | Civilization | Legendary | Keep at least 30 colonists for 15 consecutive days. | Hold | 45 days | 50 |
+| A Second Chance | Rare | Recruit 2 former enemy raiders. | Quantity | 45 days | 15 |
+| Matchmaker | Rare | Form a new couple between two unrelated colonists. | Deadline | 60 days | 15 |
+
+### Exploration trials
+
+| Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
+| --- | --- | --- | --- | ---: | ---: |
+| Wanderlust | Uncommon | Travel 50 world tiles by caravan. | Quantity | 20 days | 8 |
+
+### DLC trials
+
+Each trial requires its expansion. Machine Lord requires a mechanitor and a gestator. Containment Specialist counts newly contained entities and needs a holding platform. Sky Nomad requires a grav engine. Psychic Ascension requires room for two more psylink levels. The two Ideology trials require an active ideology.
+
+#### Biotech
+
+| Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
+| --- | --- | --- | --- | ---: | ---: |
+| Machine Lord | Rare | Construct 5 new mechanoids. Resurrections do not count. | Quantity | 60 days | 15 |
+
+#### Ideology
+
+| Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
+| --- | --- | --- | --- | ---: | ---: |
+| Holy Dominion | Uncommon | Convert 3 different pawns to the protagonist’s ideology. | Quantity | 60 days | 10 |
+| Divine Celebration | Uncommon | Complete 3 rituals with positive outcomes. | Quantity | 60 days | 10 |
+
+#### Royalty
+
+| Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
+| --- | --- | --- | --- | ---: | ---: |
+| Imperial Tribute | Rare | Earn 10 honor from quests or tribute. | Quantity | 60 days | 15 |
+| Psychic Ascension | Legendary | Gain 2 psylink levels on the protagonist without buying them. | Deadline | 60 days | 20 |
+
+#### Anomaly
+
+| Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
+| --- | --- | --- | --- | ---: | ---: |
+| Containment Specialist | Rare | Capture and contain 3 different entity types. | Quantity | 60 days | 15 |
+| Forbidden Knowledge | Rare | Complete 3 Anomaly research projects. | Quantity | 60 days | 15 |
+
+#### Odyssey
+
+| Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
+| --- | --- | --- | --- | ---: | ---: |
+| Sky Nomad | Legendary | Land a gravship in 3 different biomes. | Quantity | 60 days | 20 |
 
 ## Story milestones
 

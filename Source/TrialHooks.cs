@@ -18,23 +18,30 @@ namespace RimRogue
         }
         static void SettlementBefore(Settlement __0,out bool __state)
         {
-            __state=RogueRun.Live?.Running("base")!=null && __0.Faction?.HostileTo(Faction.OfPlayer)==true &&
+            __state=(RogueRun.Live?.Running("base")!=null || RogueRun.Live?.Running("conquer")!=null) && __0.Faction?.HostileTo(Faction.OfPlayer)==true &&
                 __0.Map?.mapPawns.FreeColonistsSpawned.Count>0;
         }
         static void SettlementGone(Settlement __0,bool __state)
         {
-            if(__state && __0.Destroyed) RogueRun.Live?.TrialCount("base",1);
+            if(!__state || !__0.Destroyed)return;
+            RogueRun.Live?.TrialCount("base",1);
+            RogueRun.Live?.MarkTrial("conquer",__0.ID.ToString());
         }
         static void RaidStarted(IncidentWorker_Raid __instance,IncidentParms __0,List<Pawn> __1,bool __2,bool __result)
         {
             if(!__result || __2 || !(__instance is IncidentWorker_RaidEnemy))return;
             var run=RogueRun.Live;
             run?.RememberRaid(__1);
+            run?.RecordRaiders(__1);
             run?.TrialRaid(__0,__1);
         }
-        static void TrialHurt(Pawn __instance,float __1)
+        static void TrialHurt(Pawn __instance,DamageInfo __0,float __1)
         {
-            if(__1>0) RogueRun.Live?.TrialDamage(__instance);
+            if(__1<=0)return;
+            var run=RogueRun.Live;
+            run?.TrialDamage(__instance);
+            if(__0.Instigator!=null && __instance.HostileTo(Faction.OfPlayer))
+                run?.CheckAttack(__0.Instigator,false);
         }
         static void MoodBreak(Pawn ___pawn,bool __result,bool __4)
         {
@@ -42,13 +49,15 @@ namespace RimRogue
         }
         static void Ate(Thing __instance,Pawn __0)
         {
-            if(__0?.IsFreeColonist==true && RogueRun.Recreational(__instance.def))
+            if(__0?.IsFreeColonist!=true)return;
+            RogueRun.Live?.CheckDiet(__instance);
+            if(RogueRun.Recreational(__instance.def))
                 RogueRun.Live?.TrialViolation("drugs","recreational drug use");
         }
         static bool CastBlocked(Ability a)
         {
             var run=RogueRun.Live;
-            return run!=null && run.TrialPsyLocked && run.Hero==a.pawn;
+            return run!=null && run.Hero==a.pawn && run.CastRestricted(a.def);
         }
         static void CastAllowed(Psycast __instance,ref AcceptanceReport __result)
         {
@@ -72,8 +81,14 @@ namespace RimRogue
         {
             if(Running(key) is TrialState state && TrialTime(state)>0) FinishTrial(state,false,reason);
         }
+        internal void RecordRaiders(List<Pawn> pawns)
+        {
+            if(pawns!=null) foreach(var pawn in pawns)
+                if(pawn?.RaceProps.Humanlike==true)formerRaiders.Add(pawn.thingIDNumber);
+        }
         internal void TrialRecruit(Pawn pawn)
         {
+            if(formerRaiders.Remove(pawn.thingIDNumber))MarkTrial("raider",pawn.thingIDNumber.ToString());
             var trials=Running("refuge");
             if(trials!=null && trials.rescued.Remove(pawn.thingIDNumber) && !trials.recruits.Contains(pawn.thingIDNumber))
             {
@@ -87,16 +102,14 @@ namespace RimRogue
                 TrialCount("recruits",1);
             }
         }
-        internal void TrialProduct(Thing item)
+        internal void TrialProduct(Thing item,RecipeDef recipe)
         {
             if(ActiveCount==0)return;
+            Made(item,recipe);
             if(item.def==ThingDefOf.ComponentIndustrial)TrialCount("components",item.stackCount);
             if(item.def.IsMedicine)TrialCount("medicine",item.stackCount);
-            bool graded=item.TryGetQuality(out var q);
-            if(item.def.IsWeapon && Running("arms") is TrialState arms &&
-                (arms.weaponQuality==QualityCategory.Awful || (graded && q>=arms.weaponQuality)))
-                TrialCount("arms",item.stackCount);
-            if(!graded) return;
+            if(item.def.IsWeapon) CountGraded("arms",item);
+            if(!item.TryGetQuality(out var q)) return;
             if(q>=QualityCategory.Masterwork)TrialCount("master",1);
             if(q==QualityCategory.Legendary)TrialCount("legend",1);
         }

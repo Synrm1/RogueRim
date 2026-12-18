@@ -28,6 +28,7 @@ namespace RimRogue
             if (before>=LevelLimit) return false;
             hero.ChangePsylinkLevel(1,false);
             if(hero.GetPsylinkLevel()<=before) return false;
+            if(Running("link") is TrialState trial) trial.linkBaseline+=hero.GetPsylinkLevel()-before;
             wallet.rp-=500; return true;
         }
         internal float NeuralHeat => hero?.psychicEntropy?.EntropyValue ?? 0f;
@@ -51,6 +52,7 @@ namespace RimRogue
                 PermanentCast(def) || def.level>hero.GetPsylinkLevel() || RP<def.level*200 || hero.abilities.GetAbility(def)!=null) return false;
             hero.abilities.GainAbility(def);
             if(hero.abilities.GetAbility(def)==null) return false;
+            boughtPsycasts.Add(def.defName);
             wallet.rp-=def.level*200; return true;
         }
         internal void DebugAction(string name)

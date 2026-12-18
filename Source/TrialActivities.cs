@@ -1,0 +1,160 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using RimWorld;
+using RimWorld.Planet;
+using Verse;
+
+namespace RimRogue
+{
+    public sealed partial class RogueRun
+    {
+        // IDs remain valid when a raider is captured and leaves the active attack list.
+        private HashSet<int> formerRaiders=new HashSet<int>();
+        private HashSet<string> boughtPsycasts=new HashSet<string>();
+        private void SaveTrialHistory()
+        {
+            Scribe_Collections.Look(ref formerRaiders,"formerRaiders",LookMode.Value);
+            Scribe_Collections.Look(ref boughtPsycasts,"boughtPsycasts",LookMode.Value);
+            if(Scribe.mode==LoadSaveMode.PostLoadInit)
+            {
+                formerRaiders??=new HashSet<int>();
+                boughtPsycasts??=new HashSet<string>();
+            }
+        }
+
+        internal bool CastRestricted(AbilityDef def) => TrialPsyLocked ||
+            (Running("rebellion")!=null && boughtPsycasts.Contains(def.defName));
+
+        private static bool CanWork(SkillDef skill) =>
+            People.Any(p=>p.skills?.GetSkill(skill).TotallyDisabled==false);
+
+        private static IEnumerable<Pawn> Captives() => Find.Maps
+            .SelectMany(m=>m.listerBuildings.AllBuildingsColonistOfClass<Building_HoldingPlatform>())
+            .Select(platform=>platform.HeldPawn).Where(p=>p!=null && !p.Dead);
+
+        internal void MarkTrial(string id,string key)
+        {
+            var state=Running(id);
+            if(state==null || key==null || state.milestones.Contains(key) || TrialTime(state)==0)return;
+            state.milestones.Add(key);
+            state.progress=state.milestones.Count;
+        }
+
+        private void StartActivity(Trial t,TrialState state)
+        {
+            if(t.id=="link") state.linkBaseline=hero.GetPsylinkLevel();
+            if(t.id=="contain") state.recruits=Captives().Select(p=>p.thingIDNumber).ToList();
+        }
+
+        private bool CheckActivity(TrialState state)
+        {
+            switch(state.id)
+            {
+                case "link": state.progress=Math.Max(0,hero.GetPsylinkLevel()-state.linkBaseline);break;
+                case "deathless":
+                    if(Colonists().Count<10)
+                    {
+                        FinishTrial(state,false,"fewer than 10 colonists remain");
+                        return false;
+                    }
+                    break;
+                case "contain":
+                    foreach(var p in Captives())
+                        if(!state.recruits.Contains(p.thingIDNumber)) MarkTrial("contain",p.kindDef.defName);
+                    break;
+            }
+            return true;
+        }
+
+        internal void Built(ThingDef def)
+        {
+            if(def?.category!=ThingCategory.Building)return;
+            TrialCount("build",1);
+            if(def.designationCategory?.defName=="Furniture" || def.thingCategories?.Any(c=>c.defName=="BuildingsFurniture")==true)
+                MarkTrial("jack","furniture");
+        }
+
+        private void CountGraded(string id,Thing item)
+        {
+            if(Running(id) is TrialState state && (state.minQuality==QualityCategory.Awful ||
+                (item.TryGetQuality(out var quality) && quality>=state.minQuality)))
+                TrialCount(id,item.stackCount);
+        }
+
+        private void Made(Thing item,RecipeDef recipe)
+        {
+            if(item is Pawn mech)
+            {
+                if(mech.RaceProps.IsMechanoid && recipe?.gestationCycles>0 && !recipe.mechResurrection)
+                    MarkTrial("machines",mech.thingIDNumber.ToString());
+                return;
+            }
+            if(item is MinifiedThing minified) item=minified.InnerThing;
+            if(item==null)return;
+            var def=item.def;
+            if(def.IsWeapon) MarkTrial("jack","weapon");
+            if(def.IsApparel)
+            {
+                MarkTrial("jack","apparel");
+                if(def.IsWithinCategory(ThingCategoryDefOf.ApparelArmor) ||
+                    def.thingCategories?.Any(c=>c.defName=="ArmorHeadgear")==true) CountGraded("armor",item);
+            }
+            if(def.ingestible!=null && (def.ingestible.foodType&FoodTypeFlags.Meal)!=0)
+            {
+                MarkTrial("jack","meal");
+                if(def.ingestible.preferability>=FoodPreferability.MealFine)TrialCount("feast",item.stackCount);
+            }
+            if(def.IsArt || def.IsWithinCategory(ThingCategoryDefOf.BuildingsArt))
+            {
+                MarkTrial("jack","art");
+                CountGraded("art",item);
+            }
+            if(def.designationCategory?.defName=="Furniture")MarkTrial("jack","furniture");
+        }
+
+        internal void CheckDiet(Thing food)
+        {
+            if(Running("vegetarian")==null && Running("carnivore")==null)return;
+            if(!food.def.IsNutritionGivingIngestible && !(food is Corpse))return;
+            FoodTypeFlags flags=food.def.ingestible?.foodType??FoodTypeFlags.None;
+            var ingredients=food.TryGetComp<CompIngredients>()?.ingredients;
+            if(ingredients!=null)
+                foreach(var ingredient in ingredients)
+                    flags|=ingredient.ingestible?.foodType??FoodTypeFlags.None;
+            if((flags&(FoodTypeFlags.Meat|FoodTypeFlags.Corpse))!=0 || food is Corpse)
+                TrialViolation("vegetarian","a colonist ate meat");
+            if((flags&(FoodTypeFlags.VegetableOrFruit|FoodTypeFlags.Seed|FoodTypeFlags.Plant))!=0)
+                TrialViolation("carnivore","a colonist ate plant food");
+        }
+
+        internal void CheckTreatment(Pawn doctor,Pawn patient,bool medicine)
+        {
+            if(doctor?.Faction!=Faction.OfPlayer && patient?.Faction!=Faction.OfPlayer && patient?.IsPrisonerOfColony!=true)return;
+            if(medicine) TrialViolation("nomeds","medicine was used");
+            if(patient==hero && doctor!=null && doctor!=hero) TrialViolation("ironman","the protagonist received treatment from someone else");
+        }
+
+        internal void DeathDuringTrial(Pawn victim,DamageInfo? damage,bool colonyLoss)
+        {
+            if(colonyLoss)TrialViolation("deathless","a colonist or prisoner died");
+            if(!(damage?.Instigator is Pawn killer) || !killer.IsFreeColonist)return;
+            if(victim.RaceProps.Humanlike) TrialViolation("pacifism","a colonist killed a humanlike pawn");
+            if(victim.RaceProps.Animal && victim.RaceProps.predator && victim.Faction==null)
+                MarkTrial("predator",victim.thingIDNumber.ToString());
+        }
+
+        internal void CheckAttack(Thing attacker,bool ranged)
+        {
+            if(attacker==null || attacker.Faction!=Faction.OfPlayer)return;
+            bool InRaid(string id) => Running(id) is TrialState state && state.raiders.Count>0 &&
+                attacker.MapHeld==TrialMap(state);
+            if(ranged && InRaid("melee")) TrialViolation("melee","a ranged weapon was used");
+            if(InRaid("gladiator"))
+            {
+                if(attacker==hero) Running("gladiator").fought=true;
+                else TrialViolation("gladiator","another defender fought");
+            }
+        }
+    }
+}

@@ -9,13 +9,16 @@ namespace RimRogue
     {
         private bool CommunityEligible(Trial t)
         {
+            if(t.id=="raider")return true;
             var group=Colonists();
             if(group.Count<2) return false;
             switch(t.id)
             {
                 case "shepherd": return group.Count>=5;
                 case "school": return group.Count>=TrialTarget(t);
-                case "defense": return RaidsEnabled;
+                case "defense": return Running("gladiator")==null && RaidsEnabled;
+                case "lovers": return group.Any(p=>p.DevelopmentalStage.Adult() && group.Any(o=>o!=p && o.DevelopmentalStage.Adult() &&
+                    !p.relations.FamilyByBlood.Contains(o) && !LovePartnerRelationUtility.LovePartnerRelationExists(p,o)));
                 case "home": return group.Count(p=>p.needs?.mood!=null)>=10;
                 case "generation": return ModsConfig.BiotechActive && group.Count(p=>p!=hero && !p.DevelopmentalStage.Adult())>=TrialTarget(t);
                 case "civilization": return group.Count>=30;

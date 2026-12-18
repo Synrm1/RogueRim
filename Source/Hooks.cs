@@ -23,6 +23,7 @@ namespace RimRogue
                 }
                 catch(Exception e) { Log.Error("[Rim Rogue] Cannot observe " + type.Name + "." + method + " — " + e); }
             }
+            ObserveTrials(Watch);
             Watch(typeof(PawnGenerator),"GenerateInitialHediffs",null,nameof(StartingHealth));
             Watch(typeof(Pawn_RecordsTracker),"AddTo",nameof(Added));
             Watch(typeof(Pawn),"Kill",nameof(Killed),nameof(Dying));
@@ -100,13 +101,18 @@ namespace RimRogue
         }
         static void CombatAction(Verb __instance)
         {
-            if(__instance.verbProps?.violent==true && __instance.CasterPawn!=null)
-                RogueRun.Live?.CheckCombat(__instance.CasterPawn);
+            if(__instance.verbProps?.violent!=true)return;
+            var run=RogueRun.Live;
+            if(__instance.CasterPawn!=null)run?.CheckCombat(__instance.CasterPawn);
+            run?.CheckAttack(__instance.Caster,!__instance.IsMeleeAttack && (__instance.EquipmentSource?.def.IsRangedWeapon==true ||
+                __instance.Caster is Building_Turret || __instance.verbProps.defaultProjectile!=null));
         }
-        static void Dying(Pawn __instance, DamageInfo? __0, Hediff __1,out bool __state)
+        static void Dying(Pawn __instance, DamageInfo? __0, Hediff __1,out (bool alive,bool companion,bool loss) __state)
         {
             var r = RogueRun.Live;
-            __state=!__instance.Dead && r?.Companion(__instance)==true;
+            if(r==null){__state=default;return;}
+            __state=(!__instance.Dead,r.Companion(__instance),
+                __instance.IsFreeColonist || __instance.IsPrisonerOfColony);
             if (r?.Hero == __instance)
             {
                 r.RememberFriends();
@@ -114,20 +120,24 @@ namespace RimRogue
                 r.outcome = __1?.LabelCap.ToString() ?? __0?.Def?.label ?? "Death";
             }
         }
-        static void Killed(Pawn __instance, bool __state)
+        static void Killed(Pawn __instance, DamageInfo? __0,(bool alive,bool companion,bool loss) __state)
         {
             var r = RogueRun.Live;
             if (r == null) return;
-            if(__state && __instance.Dead) r.CompanionDied(__instance);
+            if(__state.alive && __instance.Dead)
+            {
+                if(__state.companion)r.CompanionDied(__instance);
+                r.DeathDuringTrial(__instance,__0,__state.loss);
+            }
             if (__instance == r.Hero)
             {
                 if (__instance.Dead) r.RecordDeath(__instance);
                 else r.outcome = null;
             }
         }
-        static void Crafted(Thing __result, Pawn __2)
+        static void Crafted(Thing __result, RecipeDef __1, Pawn __2)
         {
-            if(__2?.IsFreeColonist==true && __result!=null) RogueRun.Live?.TrialProduct(__result);
+            if(__2?.Faction==Faction.OfPlayer && __result!=null) RogueRun.Live?.TrialProduct(__result,__1);
         }
         static void Rescued(JobCondition __0, Pawn ___pawn, Job ___curJob)
         {

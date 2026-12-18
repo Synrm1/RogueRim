@@ -82,6 +82,8 @@ namespace RimRogue
             var previousBoard=board;
             bool restorePowers=SuspendsPowers && !dead.Dead;
             board=new TrialBoard();
+            formerRaiders.Clear();
+            boughtPsycasts.Clear();
             foreach(var active in previousBoard.active) EndConditions(active);
             if(restorePowers) ApplyUpgrades(dead,wallet,true);
             if (ModsConfig.IdeologyActive) departingIdeo = dead.Ideo;

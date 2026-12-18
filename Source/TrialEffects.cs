@@ -10,8 +10,9 @@ namespace RimRogue
     {
         private static IEnumerable<GameConditionDef> Conditions(Trial t)
         {
-            if(t.id=="night" || t.id=="apocalypse") yield return GameConditionDefOf.Eclipse;
-            if(t.id=="winter") yield return GameConditionDefOf.VolcanicWinter;
+            if(t.id=="longwinter") yield return GameConditionDefOf.ColdSnap;
+            if(t.id=="longwinter" || t.id=="night" || t.id=="apocalypse") yield return GameConditionDefOf.Eclipse;
+            if(t.id=="longwinter" || t.id=="winter") yield return GameConditionDefOf.VolcanicWinter;
             if(t.id=="toxic" || t.id=="apocalypse") yield return GameConditionDefOf.ToxicFallout;
             if(t.id=="drone") yield return GameConditionDefOf.PsychicDrone;
             if(t.id=="flare" || t.id=="apocalypse") yield return DefDatabase<GameConditionDef>.GetNamedSilentFail("SolarFlare");
@@ -106,6 +107,8 @@ namespace RimRogue
         }
         internal void TrialDamage(Pawn pawn)
         {
+            if(Running("flawless") is TrialState perfect && perfect.raiders.Count>0 && pawn.IsFreeColonist)
+                perfect.hurt=true;
             if(pawn==hero && Running("untouched") is TrialState state && state.raiders.Count>0)
                 state.hurt=true;
         }

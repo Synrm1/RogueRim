@@ -86,6 +86,7 @@ namespace RimRogue
         private void ExposeEconomy()
         {
             SaveLife();
+            SaveTrialHistory();
             Scribe_Values.Look(ref lastRPDay,"lastRPDay",-1,true);
             Scribe_Values.Look(ref rpHundredths,"rpHundredths");
             Scribe_Deep.Look(ref board,"rogueTrials");
