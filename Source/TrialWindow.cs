@@ -42,7 +42,7 @@ namespace RimRogue
             RogueUI.Label(new Rect(slots.xMax,area.y,area.width-slots.width,34),"Refresh in "+when,RogueUI.Muted,GameFont.Small,TextAnchor.MiddleRight);
 
             var body=new Rect(0,area.y+38,area.width,area.height-38);
-            float height=body.width<740 ? 124 : 99;
+            float height=body.width<740 ? 166 : 132;
             float total=(active.Count+choices.Count)*height+(active.Count>0?30:0)+30+(choices.Count==0?48:0);
             var view=new Rect(0,0,body.width-18,Math.Max(body.height,total));
             Widgets.BeginScrollView(body,ref trialScroll,view);
@@ -79,15 +79,15 @@ namespace RimRogue
             int points=!active && t.Raid && previewThreat>0 ? t.FirstRaidPoints(previewThreat,scale) : 0;
             int days=state?.duration ?? t.Days(scale);
             string objective=t.Objective(target,days,state?.minQuality ?? t.MinimumQuality(scale));
-            RogueUI.Label(new Rect(15,card.y+29,width,card.height-63),objective,Color.white);
+            RogueUI.Label(new Rect(15,card.y+29,width,card.height-86),objective,Color.white);
+            string extra=active ? owner.RemainingObjectives(state) : null;
             string detail;
             if(active)
             {
                 int left=owner.TrialTime(state);
                 float elapsed=1f-left/(float)(days*GenDate.TicksPerDay);
                 float fraction=target>0 ? state.progress/target : elapsed;
-                string progress=target>0 ? state.progress.ToString("0.#")+" / "+target.ToString("N0") : (elapsed*100).ToString("0")+"% survived";
-                detail=progress+"   ·   "+(left/(float)GenDate.TicksPerDay).ToString("0.0")+" days left";
+                detail=owner.TrialProgress(state)+"  ·  "+RogueRun.TrialClock(left)+" left";
                 var bar=new Rect(15,card.yMax-7,width,3);
                 Widgets.DrawBoxSolid(bar,RogueUI.Surface);
                 bar.width*=Mathf.Clamp01(fraction);
@@ -98,20 +98,28 @@ namespace RimRogue
                 detail=(t.survival?"Survive ":"Time limit   ")+days+" days";
                 if(t.Raid) detail+="   ·   Immediate raid"+(points>0 ? "   ·   "+points+" points" : "");
             }
-            RogueUI.Label(new Rect(15,card.yMax-34,width,24),detail,RogueUI.Cyan);
-            string tip=objective+"\n"+detail;
-            if(active && t.id=="jack") tip+="\nRemaining: "+string.Join(", ",new[]{"weapon","apparel","meal","furniture","art"}.Except(state.milestones));
+            string block=null;
+            if(!active && !trialBlocks.TryGetValue(t,out block))trialBlocks[t]=block=owner.TrialBlock(t);
+            if(block!=null)extra=block;
+            else if(t.Raid && extra==null && t.target>1 && (active || points>0))
+                extra="Wave points  ·  "+string.Join(" / ",Enumerable.Range(0,t.target).Select(i=>
+                    RogueRun.WavePoints(state?.raidPoints ?? points,i).ToString("N0")))+"  ·  Hover for schedule";
+            if(extra!=null)RogueUI.Label(new Rect(15,card.yMax-57,width,23),extra.Truncate(width),block!=null ? RogueUI.Gold : RogueUI.Muted);
+            RogueUI.Label(new Rect(15,card.yMax-34,width,24),detail.Truncate(width),RogueUI.Cyan);
+            string tip=objective+"\n"+detail+(extra!=null ? "\n"+extra : "");
+            if(t.Raid && (active || points>0))tip+="\n"+RogueRun.WavePlan(t,state?.raidPoints ?? points);
             TooltipHandler.TipRegion(new Rect(10,card.y,width,card.height),tip);
             int mp=owner.TrialReward(t);
-            var payout=new Rect(card.xMax-168,card.center.y-37,156,28);
+            var payout=new Rect(card.xMax-168,active ? card.y+6 : card.center.y-37,156,28);
             RogueUI.Label(payout,"+"+mp+" permanent MP",RogueUI.Gold,GameFont.Small,TextAnchor.MiddleCenter);
             string wealth="Colony wealth   +"+TrialWealth.Bonus(scale)+"% permanent MP";
             TooltipHandler.TipRegion(payout,wealth+"\nThe reward includes any prestige bonus.\n"+
                 "Difficulty and permanent MP follow the storyteller’s wealth curve.\n"+
                 "Accepting locks your terms. The wealth bonus reaches +150% at most.");
-            string block=null;
-            if(!active && !trialBlocks.TryGetValue(t,out block))trialBlocks[t]=block=owner.TrialBlock(t);
-            if(RogueUI.Button(new Rect(payout.x,card.center.y-4,156,36),active?"Abandon trial":block??"Accept trial",block==null,!active && block==null))
+            if(active && RogueUI.Button(new Rect(payout.x,payout.yMax+3,156,34),state.pinned ? "Unpin from map" : "Pin to map",selected:state.pinned))
+                state.pinned=!state.pinned;
+            if(RogueUI.Button(new Rect(payout.x,active ? payout.yMax+42 : card.center.y-4,156,36),active?"Abandon trial":
+                block==null ? "Accept trial" : block.Truncate(148),block==null,!active && block==null,block))
             {
                 var run=owner;
                 string text=active ? "Abandon "+t.title+"? You will lose your progress on this trial and receive no reward." :
@@ -119,8 +127,7 @@ namespace RimRogue
                     "Lowering the threat scale fails this trial. Unfinished trials expire at reincarnation.";
                 if(!active && t.Raid)
                 {
-                    text+="\n\nA "+points+"-point raid starts immediately."+(t.target>1 ? " Each wave adds 20% of the initial points." : "")+
-                        " Abandoning the trial will not remove attackers.";
+                    text+="\n\n"+RogueRun.WavePlan(t,points)+"\nAbandoning the trial leaves attackers on the map. Dismissing them with Divine Intervention forfeits this reward.";
                 }
                 var offerMap=Find.CurrentMap;
                 var confirm=Dialog_MessageBox.CreateConfirmation(text,()=>{

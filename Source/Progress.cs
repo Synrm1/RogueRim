@@ -67,6 +67,8 @@ namespace RimRogue
         private void SaveProgress()
         {
             SaveLegacy();
+            SaveShopLists();
+            SaveCycles();
             SaveEndings();
             Scribe_Values.Look(ref firstAge, "firstAge", -1L);
             Scribe_Values.Look(ref firstChrono, "firstChrono");
@@ -138,6 +140,7 @@ namespace RimRogue
             if (wallet == null) return;
             outcome = outcome ?? "Death";
             string legacy=ColonyLegacy();
+            RecordCycleLife();
             wallet.history.Add("Life " + life + "  ·  " + game.World.info.name + "  ·  " +
                 (Math.Max(0, Now - started) / (double)GenDate.TicksPerDay).ToString("0.0") + " days\n" +
                 outcome + "  ·  +" + earnedMP + " permanent MP"+legacy);
@@ -189,6 +192,7 @@ namespace RimRogue
             string casts=ending=="Royal ascent" ? GrantRoyalAscent(empire,deserters) : "";
             if(ending=="Ship launch") wallet.shipLaunches++;
             if(ending=="Archonexus" || (ending=="Ship launch" && !ModsConfig.IdeologyActive)) wallet.archo=true;
+            wallet.cycle.Ending(empire ? "Empire" : deserters ? "Deserters" : story.name);
             int amount=EarnMP(deserters ? ModEndings.DeserterReward : story.reward);
             string milestone=ending=="Ship launch" ? "  ·  Vault slots "+VaultSlots+(first?"  ·  Biome choice unlocked":"") :
                 ending=="Mechhive" && ModsConfig.BiotechActive ? "  ·  +1 bandwidth (+"+BandwidthBonus+" total)" :

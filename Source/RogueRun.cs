@@ -77,6 +77,7 @@ namespace RimRogue
             // The scenario and the Kill hook can both notify us while death is still
             // being processed. Let the corpse finish spawning before resurrection.
             if(secondChanceArmed && dead.Dead)return;
+            MatureChallenges();
             if(started>=0 && Now-started>=Contract.Days*GenDate.TicksPerDay) CheckContracts();
             // End trial effects before taking the life snapshot. Unfinished trials pay nothing.
             var previousBoard=board;
@@ -90,8 +91,15 @@ namespace RimRogue
             if (ModsConfig.IdeologyActive) departingIdeo = dead.Ideo;
             memory = new LifeMemory(dead);
             memory.Prepare(wallet);
+            memory.RestoreSuppressed(protectedMemory,ChallengeActive("skills"),ChallengeActive("mortal"));
+            protectedMemory=null;
             Archive();
             foreach (var kv in priorPassions) memory.RemoveImprint(kv.Key, kv.Value, AppliedPassion(kv.Key, kv.Value));
+        }
+
+        public override void GameComponentOnGUI()
+        {
+            if(Live==this && !openingPending && !hero.Dead) DrawPinnedTrials();
         }
 
         public override void GameComponentUpdate()
@@ -190,15 +198,17 @@ namespace RimRogue
                     faction.ideos.PrimaryIdeo.initialPlayerIdeo = true;
                 }
                 next.Scenario.PostIdeoChosen();
-                var successor = inherited.CreateSuccessor(wallet.scenario == null, chosenIdeo);
-                ApplyUpgrades(successor, nextWallet);
+                var run = next.GetComponent<RogueRun>();
+                run.wallet = nextWallet;
+                run.StartChallenges(inherited);
+                var successor = inherited.CreateSuccessor(wallet.scenario == null, chosenIdeo,
+                    run.ChallengeActive("skills"),run.ChallengeActive("mortal"));
+                run.ApplyUpgrades(successor, nextWallet);
                 nextWallet.ReassignVaultIds();
                 next.InitData.PrepForMapGen();
                 next.Scenario.PreMapGenerate();
-                var run = next.GetComponent<RogueRun>();
                 run.life = nextLife;
                 run.biomeNotice = landingNotice;
-                run.wallet = nextWallet;
                 run.RestoreLegacy(successor);
                 run.ApplyImprints(successor);
             }, "Play", "GeneratingWorld", true, ex =>

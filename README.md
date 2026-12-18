@@ -13,9 +13,11 @@ Disclaimer: Yes this is AI coded by Astra 6.2 and 6.3
 
 ## Lives and points
 
-Your first life starts with **0 MP**. Earn **permanent MP** from Rogue Trials, story quests and supported Vanilla Quests Expanded campaigns. It carries across lives until prestige. **Each prestige leaves you with 500 MP** before reservations. Drawbacks grant **temporary MP** only while selected and contribute nothing to prestige.
+Your first life starts with **0 MP**. Earn **permanent MP** from Rogue Trials, Colony Legacy, story quests, Corruption Contracts and supported Vanilla Quests Expanded campaigns. It carries across lives until prestige. **Each prestige leaves you with 500 MP** before reservations. Drawbacks grant **temporary MP** only while selected and contribute nothing to prestige.
 
 Each life starts with **RP equal to available MP** after reservations. With no drawbacks selected, you begin your first life with **0 RP**. After each full day, you recover **1% of available MP as RP**, up to your current limit. Fractional points accumulate until you can receive a whole RP. At 150 MP you recover 3 RP every two days. Time at full RP gives no extra credit. Unspent RP expires at reincarnation.
+
+Hover over the **RP / MP** balance to see permanent MP, temporary drawback MP, reservations, the scenario deposit and your RP limit. During a life it also shows daily recovery and the time until your next RP when you are below the limit.
 
 The first life opens with a guide to survival, rebirth and point limits. At the start and between lives, choose passions, traits and permanent genes. A minor passion reserves 100 MP and a major passion reserves 500 MP total. Trait prices use rarity, degree and strength. Drawbacks grant temporary MP that must be available to give back when refunded. The initial trait limit follows the game's generation range. The first victory in each required story ending adds one permanent trait slot and one permanent quest slot. With all expansions enabled, you can earn five extra slots. Repeat victories keep paying permanent MP and advancing their own rewards. Trait slots cannot be purchased. Mods that replace trait generation independently may use different limits.
 
@@ -37,25 +39,36 @@ The game saves a checkpoint before replacing the world. Load it to retry selecti
 
 ### Colony Legacy
 
-After 60 days, reincarnation awards permanent MP for the colony you leave behind. Hover over the life in **History** for the breakdown. The displayed MP total already includes Legacy and prestige. Companions stay in their own world. Only the protagonist returns.
+Open **History** to see the permanent MP you would earn by ending this life, who qualifies next and how each companion contributes. **Force reincarnate** shows the estimate again before you confirm, along with unfinished trials, contracts and vault usage. Reincarnation pays Legacy once. Expand a past life in History to read its memorial, including companions who died or left. Only the protagonist returns.
 
-Each surviving free companion who has been a member for at least 60 continuous days earns **10 MP**. Each of these bonuses can also apply.
+A free companion must still be alive and in the colony after at least **60 continuous days** of membership. Each milestone pays once per eligible companion per life unless the table specifies otherwise. These are base permanent MP amounts before earnings bonuses.
 
-| Achievement among eligible companions | Extra MP |
+| Milestone | Permanent MP |
 | --- | ---: |
-| At least one level 20 skill | 25 per specialist |
-| Married to another eligible companion | 25 per couple |
-| Born in the colony and raised to adulthood there | 100 per child |
-| Mutual opinion of at least +75 with the protagonist | 20 per friend |
-| Average mood above 80% | 100 |
+| Remain a member for 60 days | 15 |
+| Remain a member for three years | 30 more |
+| Reach level 20 in a skill | 25 |
+| Have mutual opinion of at least +75 with the protagonist | 30 |
+| Be married to another eligible companion | 25 per couple |
+| Raise a biological child to adulthood | 50 per qualifying parent |
+| Be born and raised to adulthood in the colony | 100 per qualifying child |
+| Become a mechanitor | 25 |
+| Reach psylink level 6 | 50 |
+| Rescue the downed protagonist | 15 |
+| Reach 50 hostile kills | 25 |
 
-Solo and group runs both earn **100 MP** for finishing with 60 consecutive days without a companion death and **250 MP** for surviving at least five years. The protagonist's death ends the evaluation without counting as a casualty.
+If eligible companions average **above 80% mood over the last ten days**, the colony earns another **100 permanent MP**. The calculation uses hourly samples and requires a full ten days of readings.
+
+Solo and group runs can both earn **100 permanent MP** for finishing with 60 consecutive days without a companion death and **250 permanent MP** for surviving at least five years. The protagonist’s death ends the evaluation without counting as a casualty.
 
 ## Quests and purchases
 
-The **Quests** tab contains **Story quests** and **Rogue Trials**. Ordinary RimWorld quests still offer their normal rewards and grant no Rim Rogue points.
+Clicking **Quests** always opens **Rogue Trials** first. Select **Story quests** beside it to see the endings and supported campaigns. Ordinary RimWorld quests still offer their normal rewards and grant no Rim Rogue points.
 
 - Filter items and genes by category, source mod or expansion, and affordability. Gene shops also filter by complexity. Both exclude Starjack astrogenes and the randomizer that creates them. Other Starjack genes remain available. Skin tones have color previews.
+- Star items to find them under **Favorites**, check **Recent** for past purchases or sort by base RP price. Material and quality affect the final price.
+- Use **Add max** to spend the remaining cart budget on an item, or edit quantities in the cart. The cart survives closing the menu and reloading a save. A new life clears the cart.
+- **Shopping lists** saves named carts with materials, quality and quantities. Loading a list adds it to the current cart at current prices. If anything is unavailable or the combined cost exceeds your RP, the cart stays unchanged. Favorites, recent purchases and lists carry between lives.
 - Select an item and click **View information** beside its name to open RimWorld’s info card. The card uses the selected material and shows base stats. Quality affects the shop estimate.
 - Items cost 1 RP per 10 silver, rounded up for the cart. Repeated additions of the same item, material and quality share a row. Gene banks, xenogerms, psycast trainers, skilltrainers and the psylink neuroformer are excluded by default. Uncheck individual items in mod settings to make them available.
 - **Buy & install one** purchases a single compatible artificial part or implant for the protagonist, separately from the cart. The price is the single-item RP cost plus 20%, rounded up. Choose a location if prompted and confirm the purchase. Normal cart purchases still deliver the item without installing it.
@@ -85,10 +98,12 @@ Browse all **77 trials** by category.
 
 [Wealth scaling](#wealth-scaling) · [Task targets](#task-targets-by-wealth) · [Combat](#combat-trials) · [Production](#production-trials) · [Colony](#colony-trials) · [Restriction](#restriction-trials) · [Calamity](#calamity-trials) · [Mythical](#mythical-trials) · [Community](#community-trials) · [Exploration](#exploration-trials) · [DLC](#dlc-trials)
 
-- **Offers** — Open **Quests → Rogue Trials** at the start of each life for up to three offers. Unaccepted offers refresh every **5 days**. Accept trials at home. Active trials keep their progress, timers and restrictions across refreshes.
+- **Offers** — Each new life starts with up to **five offers**. The board aims for one combat trial, one production or research trial, one colony trial, one restriction and a wildcard. Other eligible trials fill gaps. Unaccepted offers refresh every **5 days**. Accept trials at home. Active trials keep their progress, timers and restrictions across refreshes.
 - **Slots** — Start with **3 quest slots**. The first win for each distinct required ending adds one permanent slot, up to eight with all five endings. Empire and Deserters share the Royal Ascent slot. Optional mod endings grant no slots.
-- **Availability** — Your colony, research and enabled expansions determine which trials can appear. More developed colonies see tougher offers.
-- **Rewards** — Each table shows **base permanent MP** before wealth and prestige bonuses. The game applies bonuses before rounding to the nearest whole MP, with halves rounded up. Your RP balance has no effect. Completed trials have a 30-day cooldown.
+- **Availability** — Offers check relevant research, skills, buildings, map conditions and enabled expansions. Hover over a disabled action for its reason. Trials that enforce the same restriction cannot run together.
+- **Tracking** — Use **Pin to map** to follow an accepted trial while playing. Trial cards show remaining objectives and, for scheduled attacks, wave timing and strength. You get a reminder with one day left. The game warns about actions such as trading during Isolationism or ordering work that risks a restriction.
+- **Miracles** — Divine Intervention warns which active combat trials you will forfeit by dismissing their attackers. Absolute Loyalty recruits and Divine Revelation conversions do not advance the matching trial objectives. Crops grown with Bountiful Harvest still count when harvested.
+- **Rewards** — Each table shows **base permanent MP** before wealth, prestige and challenge bonuses. The game rounds the wealth and prestige payout to the nearest whole MP, with halves rounded up. [Prestige Challenges](#prestige-challenges) apply to that payout. Your RP balance has no effect. Completed trials have a 30-day cooldown.
 - **Progress** — Saving and loading preserves progress within the same life. Lowering the threat scale fails active trials. Failing or abandoning a trial pays nothing. Each trial’s reward is independent of previous wins or losses.
 - **Reincarnation** — Death and forced reincarnation end all unfinished trials without rewards. Each new life starts with fresh offers and empty quest slots. Progress, timers, restrictions and cooldowns from the previous life expire. Permanent MP already earned and unlocked quest slots carry over.
 
@@ -372,6 +387,25 @@ Complete each required story ending available with your enabled expansions once.
 - For example, 8,259 MP after refunds leaves 7,759 MP to sacrifice, adding **7.7%**. A later 1,199 MP sacrifice adds 1.1%, bringing the total to **8.8%**.
 - Milestones, extra trait and quest slots, vault contents, Shards and Shard purchases persist. You keep the protagonist's own progress. Every required ending must be completed again after prestige. Extra completions from previous cycles do not count.
 - Prestige only boosts permanent MP earnings. Refunds and temporary MP adjustments earn no bonus.
+
+After you prestige, **Apotheosis** summarizes the cycle you just finished. It shows lives, elapsed years, companions recruited and lost, peak population, permanent MP earned, the highest-earning colony, endings and the rewards from prestige. Expand the entry in **History** to revisit it.
+
+### Prestige Challenges
+
+After your first prestige, choose optional challenges under **Legacy → Challenges** between lives. Each selection lasts one life. The combined bonus is capped at **+50% permanent MP**.
+
+You receive normal rewards immediately. The game sets aside the extra percentage of permanent MP earned since arrival, after wealth and prestige bonuses. **Survive 30 full days** to collect that amount once. Later payouts include the bonus immediately. Fractional credit carries between payouts in the same life. Ending the life early forfeits only the pending bonus. Refunds, deposits and temporary MP never contribute.
+
+For example, with a +25% challenge, earning 200 permanent MP in the first 30 days pays 200 immediately and another 50 on day 30. A later reward of 100 permanent MP pays 125 immediately.
+
+| Challenge | Extra permanent MP | Effect for this life |
+| --- | ---: | --- |
+| Mortal Beginnings | +25% | Start with zero base skill levels and keep passions. For the next life, keep the better of the inherited and newly trained progress in each skill. |
+| Sealed Vault | +10% | No deposits or withdrawals. Stored items stay safe. |
+| Forsaken | +15% | Miracles are unavailable. |
+| Genetic Purity | +15% | Suspend purchased endogenes and close the xenogene shop. Gene reservations stay in place. Requires Biotech. |
+| The Long Road | +25% | Begin with full RP and lose daily RP recovery. |
+| A True Mortal | +30% | Suspend inherited psylinks, psycasts, Anomaly powers, beneficial Anomaly traits and Void touched. Requires Royalty or Anomaly. Miracles remain available unless you take Forsaken. |
 
 ### Miracle Points
 

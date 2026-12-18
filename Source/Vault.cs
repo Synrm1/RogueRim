@@ -38,7 +38,7 @@ namespace RimRogue
         internal bool VaultOpen => VaultSlots>0;
         internal int VaultSlots => wallet?.shipLaunches ?? 0;
         internal ThingOwner<Thing> Stored => wallet.vault;
-        internal bool VaultAccessible => VaultOpen && hero != null && !hero.Dead && memory == null && !changingWorld;
+        internal bool VaultAccessible => VaultOpen && !ChallengeActive("sealed") && hero != null && !hero.Dead && memory == null && !changingWorld;
 
         internal IEnumerable<Thing> Carried()
         {
@@ -64,6 +64,11 @@ namespace RimRogue
         private Vector2 packScroll,vaultScroll;
         private void Vault(Rect area)
         {
+            if(owner.ChallengeActive("sealed"))
+            {
+                RogueUI.Label(area,"Sealed Vault  ·  Storage and withdrawals are disabled for this life. Your items are safe.",RogueUI.Gold);
+                return;
+            }
             RogueUI.Label(new Rect(0,0,area.width-218,36),"Sub Space Vault  ·  "+owner.Stored.Count+" / "+owner.VaultSlots,RogueUI.Cyan,GameFont.Medium);
             RogueUI.Label(new Rect(area.width-215,0,215,36),"+1 slot per Ship Launch",RogueUI.Gold,GameFont.Small,TextAnchor.MiddleRight);
             RogueUI.Label(new Rect(0,40,area.width,42),"Only stored items survive death. One stack uses one slot. Withdrawals go to your inventory.",RogueUI.Muted);

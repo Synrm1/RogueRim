@@ -57,6 +57,7 @@ namespace RimRogue
                     dialog.layer=WindowLayer.Super;
                     Find.WindowStack.Add(dialog);
                 }
+                TooltipHandler.TipRegion(new Rect(0,0,split-10,34),run.CycleSummary());
                 Widgets.EndScrollView();
             }
         }

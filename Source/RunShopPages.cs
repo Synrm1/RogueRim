@@ -49,6 +49,11 @@ namespace RimRogue
 
         private void DrawGenes(Rect rect)
         {
+            if(owner.ChallengeActive("genes"))
+            {
+                RogueUI.Label(rect,"Genetic Purity  ·  Purchased genes are disabled for this life.",RogueUI.Gold);
+                return;
+            }
             float searchWidth = rect.width - RogueUI.ArchogeneWidth - 12;
             RogueUI.ArchogeneHint(rect.xMax, 0, owner);
             string query = Widgets.TextField(new Rect(0, 0, searchWidth, 30), geneQuery);

@@ -7,22 +7,21 @@ namespace RimRogue
 {
     public sealed partial class RogueRun
     {
-        private bool CommunityEligible(Trial t)
+        private string CommunityRequirement(Trial t)
         {
-            if(t.id=="raider")return true;
+            if(t.id=="raider")return null;
             var group=Colonists();
-            if(group.Count<2) return false;
+            if(group.Count<2)return "Requires a companion";
             switch(t.id)
             {
-                case "shepherd": return group.Count>=5;
-                case "school": return group.Count>=TrialTarget(t);
-                case "defense": return Running("gladiator")==null && RaidsEnabled;
+                case "shepherd": return group.Count>=5 ? null : "Requires 5 colonists";
+                case "school": return group.Count>=TrialTarget(t) ? null : "Requires "+TrialTarget(t)+" colonists";
                 case "lovers": return group.Any(p=>p.DevelopmentalStage.Adult() && group.Any(o=>o!=p && o.DevelopmentalStage.Adult() &&
-                    !p.relations.FamilyByBlood.Contains(o) && !LovePartnerRelationUtility.LovePartnerRelationExists(p,o)));
-                case "home": return group.Count(p=>p.needs?.mood!=null)>=10;
-                case "generation": return ModsConfig.BiotechActive && group.Count(p=>p!=hero && !p.DevelopmentalStage.Adult())>=TrialTarget(t);
-                case "civilization": return group.Count>=30;
-                default: return true;
+                    !p.relations.FamilyByBlood.Contains(o) && !LovePartnerRelationUtility.LovePartnerRelationExists(p,o))) ? null : "Requires unrelated adults who are not already partners";
+                case "home": return group.Count(p=>p.needs?.mood!=null)>=10 ? null : "Requires 10 colonists with moods";
+                case "generation": return ModsConfig.BiotechActive && group.Count(p=>p!=hero && !p.DevelopmentalStage.Adult())>=TrialTarget(t) ? null : "Requires "+TrialTarget(t)+" young companions";
+                case "civilization": return group.Count>=30 ? null : "Requires 30 colonists";
+                default: return null;
             }
         }
 

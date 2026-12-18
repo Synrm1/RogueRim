@@ -14,7 +14,12 @@ namespace RimRogue
 
     public sealed partial class RogueTab : MainTabWindow
     {
-        private readonly ShopCart cart = new ShopCart();
+        private ShopCart cart;
+        private enum ItemView { All, Favorites, Recent }
+        private enum ItemSort { Default, Cheapest, Costliest }
+        private ItemView itemView;
+        private ItemSort itemSort;
+        private string[] previousRecent;
         private List<ThingDef> catalog, filtered;
         private ShopFilters itemFilters, geneFilters;
         private ThingDef selected, stuff;
@@ -30,6 +35,10 @@ namespace RimRogue
             base.PreOpen();
             geneCatalog = foundGenes = null;
             owner = Current.Game.GetComponent<RogueRun>();
+            cart = owner.Cart;
+            cartScroll = Vector2.zero;
+            itemView = ItemView.All;
+            itemSort = ItemSort.Default;
             catalog = DefDatabase<ThingDef>.AllDefsListForReading.Where(ShopCart.Listed)
                 .OrderBy(d => d.label, StringComparer.CurrentCultureIgnoreCase).ToList();
             itemFilters = new ShopFilters(catalog, false);
@@ -44,7 +53,7 @@ namespace RimRogue
 
         public override void PostClose()
         {
-            cart.Clear();
+            cart = null;
             offers = null;
             offerMap = null;
             owner = null;
@@ -54,9 +63,68 @@ namespace RimRogue
         private void Filter()
         {
             string query = search.Trim();
-            filtered = catalog.Where(d => itemFilters.Matches(d,(decimal)d.BaseMarketValue) && (d.label.IndexOf(query, StringComparison.CurrentCultureIgnoreCase) >= 0 ||
-                d.defName.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)).ToList();
+            var items = catalog.Where(d => itemFilters.Matches(d,(decimal)d.BaseMarketValue) &&
+                (d.label.IndexOf(query,StringComparison.CurrentCultureIgnoreCase)>=0 ||
+                d.defName.IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0));
+            if (itemView == ItemView.Favorites) items = items.Where(d=>owner.Favorites.Contains(d.defName));
+            if (itemView == ItemView.Recent)
+                items = items.Where(d=>owner.RecentPurchases.Contains(d.defName)).OrderBy(d=>owner.RecentPurchases.IndexOf(d.defName));
+            if (itemSort == ItemSort.Cheapest) items = items.OrderBy(d=>d.BaseMarketValue);
+            if (itemSort == ItemSort.Costliest) items = items.OrderByDescending(d=>d.BaseMarketValue);
+            previousRecent=owner.RecentPurchases.ToArray();
+            filtered=items.ToList();
             listScroll = Vector2.zero;
+        }
+
+        private bool ShopViews(float width)
+        {
+            float sort=Math.Min(120,width*.31f);
+            float all=Math.Min(60,width*.14f);
+            float recent=(width-sort-all)*.43f;
+            bool changed=itemView==ItemView.Recent && !owner.RecentPurchases.SequenceEqual(previousRecent);
+            void Choose(float x,float w,ItemView view)
+            {
+                if(RogueUI.Button(new Rect(x,71,w-3,27),view.ToString(),true,itemView==view))
+                {
+                    itemView=view;
+                    changed=true;
+                }
+            }
+            Choose(0,all,ItemView.All);
+            Choose(all,width-sort-all-recent,ItemView.Favorites);
+            Choose(width-sort-recent,recent,ItemView.Recent);
+            string label=itemSort==ItemSort.Cheapest ? "RP low" : itemSort==ItemSort.Costliest ? "RP high" :
+                itemView==ItemView.Recent ? "Latest" : "A–Z";
+            if(RogueUI.Button(new Rect(width-sort,71,sort,27),label+"  ▾",hint:"Sort by base RP price before material and quality."))
+            {
+                void Sort(ItemSort mode){ itemSort=mode; Filter(); }
+                Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption>{
+                    new FloatMenuOption(itemView==ItemView.Recent ? "Newest first" : "Name (A–Z)",()=>Sort(ItemSort.Default)),
+                    new FloatMenuOption("RP · Lowest first",()=>Sort(ItemSort.Cheapest)),
+                    new FloatMenuOption("RP · Highest first",()=>Sort(ItemSort.Costliest))
+                }));
+            }
+            return changed;
+        }
+
+        private bool FavoriteButton(Rect area,ThingDef item)
+        {
+            bool favorite=owner.Favorites.Contains(item.defName);
+            Widgets.DrawHighlightIfMouseover(area);
+            var center=area.center;
+            var from=center+new Vector2(0,-9);
+            for(int n=1;n<=10;n++)
+            {
+                float theta=n*Mathf.PI/5;
+                var to=center+new Vector2(Mathf.Sin(theta),-Mathf.Cos(theta))*(n%2==0?9:4.4f);
+                Widgets.DrawLine(from,to,favorite?RogueUI.Gold:RogueUI.Muted,favorite?2:1);
+                from=to;
+            }
+            TooltipHandler.TipRegion(area,favorite?"Remove from favorites":"Add to favorites");
+            if(!Widgets.ButtonInvisible(area))return false;
+            if(favorite)owner.Favorites.Remove(item.defName);
+            else owner.Favorites.Add(item.defName);
+            return true;
         }
 
         private void ViewItemInformation()
@@ -70,9 +138,11 @@ namespace RimRogue
             float left = (float)Math.Floor(w * .46f), right = left + 16, width = w - right;
             string term = Widgets.TextField(new Rect(0, 0, left, 30), search);
             bool changed = itemFilters.Draw(new Rect(0, 36, left, 30), owner.RP * 10m - cart.Silver);
+            changed |= ShopViews(left);
             if (changed || term != search) { search = term; Filter(); }
             if (search == "") Widgets.Label(new Rect(7, 3, left - 14, 25), "Search items…");
-            var view = new Rect(0, 73, left, h - 76);
+            var view = new Rect(0, 103, left, h - 106);
+            bool refilter=false;
             Rect inside = new Rect(0, 0, left - 18, Math.Max(view.height, filtered.Count * 31));
             Widgets.BeginScrollView(view, ref listScroll, inside);
             int first = Math.Max(0, (int)(listScroll.y / 31));
@@ -83,11 +153,15 @@ namespace RimRogue
                 var row = new Rect(0, i * 31, inside.width, 30);
                 if (i % 2 == 0) Widgets.DrawBoxSolid(row, RogueUI.Panel);
                 if (d == selected) Widgets.DrawBoxSolid(row, RogueUI.Surface);
+                if(FavoriteButton(new Rect(row.xMax-26,row.y,26,30),d) && itemView==ItemView.Favorites)refilter=true;
+                row.width-=27;
                 Widgets.DrawHighlightIfMouseover(row);
                 Widgets.ThingIcon(new Rect(2, row.y + 2, 26, 26), d);
                 string price = decimal.Ceiling((decimal)d.BaseMarketValue / 10m).ToString("0") + " RP";
-                Widgets.Label(new Rect(34, row.y + 3, row.width - 146, 25), d.LabelCap.ToString().Truncate(row.width - 146));
-                RogueUI.Label(new Rect(row.xMax - 108, row.y, 102, 30), price, RogueUI.Muted, GameFont.Small, TextAnchor.MiddleRight);
+                float priceWidth=Math.Max(52,Text.CalcSize(price).x+8);
+                var labelRect=new Rect(32,row.y+3,Math.Max(24,row.width-priceWidth-36),25);
+                Widgets.Label(labelRect,d.LabelCap.ToString().Truncate(labelRect.width));
+                RogueUI.Label(new Rect(row.xMax-priceWidth,row.y,priceWidth-3,30),price,RogueUI.Muted,GameFont.Small,TextAnchor.MiddleRight);
                 TooltipHandler.TipRegion(row, d.LabelCap + " · Base price before material and quality");
                 if (Widgets.ButtonInvisible(row))
                 {
@@ -99,6 +173,7 @@ namespace RimRogue
             }
             if (filtered.Count == 0) Widgets.Label(new Rect(2, 0, inside.width, 30), "No matching items.");
             Widgets.EndScrollView();
+            if (refilter) Filter();
             if (selected == null)
                 RogueUI.Label(new Rect(right, 0, width, 28), "Choose an item", RogueUI.Cyan, GameFont.Medium);
             float extra = 0;
@@ -126,10 +201,14 @@ namespace RimRogue
                 if (selected.HasComp(typeof(CompQuality)) && Widgets.ButtonText(new Rect(right + half + 5, 34, half, 27), quality.GetLabel().CapitalizeFirst()))
                     Find.WindowStack.Add(new FloatMenu(Enum.GetValues(typeof(QualityCategory)).Cast<QualityCategory>()
                         .Select(q => new FloatMenuOption(q.GetLabel().CapitalizeFirst(), () => quality = q)).ToList()));
-                Widgets.Label(new Rect(right, 68, 72, 26), "Quantity");
-                Widgets.TextFieldNumeric(new Rect(right + 73, 66, 72, 28), ref quantity, ref quantityText, 1, int.MaxValue);
-                if (Widgets.ButtonText(new Rect(right + 151, 66, width - 151, 28), "Add to cart"))
-                    cart.Add(selected, stuff, quality, quantity, owner.RP, out feedback);
+                float caption=width<335?35:70, field=Math.Min(78,width*.19f);
+                Widgets.Label(new Rect(right,68,caption,26),width<335?"Qty":"Quantity");
+                Widgets.TextFieldNumeric(new Rect(right+caption,66,field,28),ref quantity,ref quantityText,1,int.MaxValue);
+                if(Widgets.ButtonText(new Rect(right+caption+field+5,66,width-caption-field-90,28),"Add to cart"))
+                    cart.Add(selected,stuff,quality,quantity,owner.RP,out feedback);
+                if(RogueUI.Button(new Rect(right+width-80,66,80,28),"Add max",cart.Silver<owner.RP*10m,
+                    hint:"Add as many as your remaining RP can buy. You still review the cart before purchase."))
+                    cart.AddMaximum(selected,stuff,quality,owner.RP,out feedback);
                 decimal estimate = (decimal)StatDefOf.MarketValue.Worker.GetValue(StatRequest.For(selected, stuff, quality), true);
                 Widgets.Label(new Rect(right, 99, width, 26), "Est. " + estimate.ToString("0.##") + " silver each · " + decimal.Ceiling(estimate * quantity / 10m).ToString("0") + " RP alone");
                 if (installItem != selected)
@@ -145,7 +224,18 @@ namespace RimRogue
             }
 
             Widgets.DrawLineHorizontal(right, 133 + extra, width);
-            RogueUI.Label(new Rect(right, 137 + extra, width, 27), "Cart  ·  1 RP buys 10 silver", RogueUI.Gold);
+            var header=new Rect(right,137+extra,width-180,27);
+            RogueUI.Label(header,width<365?"Cart":"Cart  ·  1 RP buys 10 silver",RogueUI.Gold);
+            if(RogueUI.Button(new Rect(right+width-177,header.y,112,27),"Shopping lists"))
+            {
+                feedback="";
+                Find.WindowStack.Add(new ShoppingListWindow(owner));
+            }
+            if(RogueUI.Button(new Rect(right+width-60,header.y,60,27),"Clear",cart.Count>0))
+            {
+                var current=cart;
+                Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("Remove every item from your cart?",()=>current.Clear()));
+            }
             var area = new Rect(right, 168 + extra, width, Math.Max(24, h - 254 - extra));
             var content = new Rect(0, 0, width - 18, Math.Max(area.height, cart.Count * 31));
             Widgets.BeginScrollView(area, ref cartScroll, content);
@@ -154,19 +244,26 @@ namespace RimRogue
             {
                 CartRow r = cart.rows[i];
                 string description = r.quantity + " × " + r.label;
-                var descriptionRect = new Rect(0, i * 31, content.width - 105, 28);
-                Widgets.Label(descriptionRect, description.Truncate(descriptionRect.width));
-                TooltipHandler.TipRegion(descriptionRect, description);
-                Widgets.Label(new Rect(content.width - 104, i * 31, 70, 28), r.silver.ToString("0.##") + " s");
-                if (Widgets.ButtonText(new Rect(content.width - 31, i * 31, 30, 26), "×")) remove = i;
+                float x=content.width-89, top=i*31;
+                string price=r.silver.ToString("0.##")+" s";
+                var descriptionRect=new Rect(0,top,x-Math.Max(60,Text.CalcSize(price).x+9),28);
+                Widgets.Label(descriptionRect,description.Truncate(descriptionRect.width));
+                TooltipHandler.TipRegion(descriptionRect,description);
+                RogueUI.Label(new Rect(descriptionRect.xMax,top,x-descriptionRect.xMax-5,28),price,RogueUI.Muted,GameFont.Small,TextAnchor.MiddleRight);
+                if(RogueUI.Button(new Rect(x,top,26,26),"−",r.quantity>1,hint:"Remove one"))
+                    cart.Resize(r,r.quantity-1,owner.RP,out feedback);
+                if(RogueUI.Button(new Rect(x+29,top,26,26),"+",r.quantity<int.MaxValue,hint:"Add one"))
+                    cart.Resize(r,r.quantity+1,owner.RP,out feedback);
+                if(Widgets.ButtonText(new Rect(x+60,top,28,26),"×"))remove=i;
             }
             Widgets.EndScrollView();
             if (remove >= 0) { cart.Remove(remove); feedback = ""; }
-            Widgets.Label(new Rect(right, h - 83, width, 25), feedback != "" ? feedback :
+            bool valid=cart.Valid;
+            Widgets.Label(new Rect(right, h - 83, width, 25), !valid ? "Remove excluded items from the cart." : feedback != "" ? feedback :
                 !owner.Here ? "Open the protagonist’s map for delivery." :
                 owner.Pending > 0 ? "Waiting for space near the protagonist." : "Delivery near " + owner.Hero.LabelShortCap + ".");
             Widgets.Label(new Rect(right, h - 52, width * .5f, 42), cart.Silver.ToString("0.##") + " silver");
-            if (RogueUI.Button(new Rect(right + width * .48f, h - 52, width * .52f, 38), "Buy · " + cart.Cost + " RP", cart.Count > 0 && owner.Here && cart.Cost <= owner.RP, selected: cart.Count > 0))
+            if (RogueUI.Button(new Rect(right + width * .48f, h - 52, width * .52f, 38), "Buy · " + cart.Cost + " RP", cart.Count > 0 && valid && owner.Here && cart.Cost <= owner.RP, selected: cart.Count > 0))
                 feedback = owner.Buy(cart) ? "Order received." : "Check your balance and the protagonist’s map.";
         }
 

@@ -43,7 +43,7 @@ namespace RimRogue
             try { return StorytellerUtility.DefaultThreatPointsNow(hero.Map); }
             finally { Rand.PopState(); }
         }
-        internal int TrialReward(Trial t) => TrialPayout(t,Running(t.id)?.scale ?? TrialScale,out _);
+        internal int TrialReward(Trial t) => PreviewWithChallenges(TrialPayout(t,Running(t.id)?.scale ?? TrialScale,out _));
         internal int TrialTarget(Trial t) => Running(t.id)?.goal ?? t.Target(TrialScale);
         internal int TrialDays => Math.Max(0,(int)Math.Ceiling((board.next-Now)/(double)Day));
         internal int TrialTime(TrialState state) => Math.Max(0,state.start+state.duration*Day-Now);
@@ -74,13 +74,14 @@ namespace RimRogue
             finally { Rand.PopState(); }
         }
 
-        private static bool CanMake(Map map,string product)
+        private static string CraftRequirement(Map map,string product)
         {
             var recipe=DefDatabase<RecipeDef>.GetNamedSilentFail("Make_"+product);
-            return recipe!=null && recipe.AvailableNow &&
-                recipe.AllRecipeUsers.Any(d=>map.listerBuildings.ColonistsHaveBuilding(d)) &&
-                People.Any(p=>p.skills!=null && !p.skills.GetSkill(SkillDefOf.Crafting).TotallyDisabled &&
-                    recipe.PawnSatisfiesSkillRequirements(p));
+            if(recipe==null || !recipe.AvailableNow)return "Unlock the recipe for "+product;
+            if(!recipe.AllRecipeUsers.Any(d=>map.listerBuildings.ColonistsHaveBuilding(d)))
+                return "Requires "+string.Join(" or ",recipe.AllRecipeUsers.Select(d=>d.label));
+            return People.Any(p=>p.skills!=null && !p.skills.GetSkill(SkillDefOf.Crafting).TotallyDisabled &&
+                recipe.PawnSatisfiesSkillRequirements(p)) ? null : "No crafter meets the recipe requirements";
         }
 
         private static bool SkilledArtisan(Pawn p,bool legendary)
@@ -97,100 +98,119 @@ namespace RimRogue
                 .OfType<RoleEffect_ProductionQualityOffset>().Any(e=>e.offset>0)==true;
         }
 
-        // Eligibility is checked again on acceptance. Never roll against the player's
-        // viewing map or unlock an objective solely because a DLC definition exists.
-        private bool EligibleTrial(Trial t,Map map)
+        // These restrictions enforce the same rule even when their timers or
+        // other objectives differ. Never pay two trials for the same restriction.
+        private static bool Overlap(string a,string b)
         {
-            if (map==null || !map.IsPlayerHome || Running(t.id)!=null || (board.cooldowns.TryGetValue(t.id,out int until) && Now<until)) return false;
-            if(t.Raid && !RaidsEnabled) return false;
-            if(t.group==TrialGroup.Community) return CommunityEligible(t);
-            bool Solo() => People.Count==1 && People.Contains(hero);
-            bool HasPowers() => ModsConfig.AnomalyActive && wallet.shardUpgrades.Count>0;
+            bool Shops(string id) => id is "shop" or "reject" or "mortal" or "rebellion";
+            bool Anomaly(string id) => id is "flesh" or "mortal" or "rebellion";
+            bool Psychic(string id) => id is "psy" or "mortal";
+            bool Solo(string id) => id is "last" or "solo";
+            return Shops(a) && Shops(b) || Anomaly(a) && Anomaly(b) || Psychic(a) && Psychic(b) ||
+                Solo(a) && Solo(b) || a=="defense" && b=="gladiator" || a=="gladiator" && b=="defense";
+        }
+
+        private bool EligibleTrial(Trial t,Map map) => TrialRequirement(t,map)==null;
+        // The same check serves the offer pool, the disabled reason and the
+        // final confirmation, including changes since the board was rolled.
+        private string TrialRequirement(Trial t,Map map)
+        {
+            if(map==null || !map.IsPlayerHome)return "Requires a home map";
+            if(Running(t.id)!=null)return "Already active";
+            if(board.cooldowns.TryGetValue(t.id,out int until) && Now<until)
+                return "Cooldown ends in "+TrialClock(until-Now);
+            var overlap=board.active.FirstOrDefault(a=>Overlap(t.id,a.id));
+            if(overlap!=null)return "Conflicts with "+Trial.Get(overlap.id).title;
+            if(t.Raid && !RaidsEnabled)return "Raids are disabled";
+            if(t.Raid && !CanRaid(map))return "A raid cannot start here right now";
+            if(t.group==TrialGroup.Community)return CommunityRequirement(t);
+            bool HasPowers() => !ChallengeActive("mortal") && ModsConfig.AnomalyActive && wallet.shardUpgrades.Count>0;
             bool HasPsy() => ModsConfig.RoyaltyActive && hero.GetPsylinkLevel()>0 &&
                 hero.abilities.abilities.Any(a=>a.def.IsPsycast);
+            string Need(bool met,string reason) => met ? null : reason;
+            string Work(SkillDef skill) => Need(CanWork(skill),"No colonist can use "+skill.LabelCap);
             switch(t.id)
             {
-                case "melee": case "flawless": case "odds": return CanRaid(map);
-                case "gladiator": return Running("defense")==null && CanRaid(map);
-                case "rebellion": return !secondChanceArmed && CanRaid(map);
-                case "deathless": return Colonists().Count>=10;
-                case "conquer": return Find.WorldObjects.Settlements.Count(s=>s.Faction?.HostileTo(Faction.OfPlayer)==true)>=TrialTarget(t);
-                case "predator": return map.mapPawns.AllPawnsSpawned.Any(p=>p.RaceProps.Animal && p.RaceProps.predator && p.Faction==null);
-                case "mine": return CanWork(SkillDefOf.Mining) && map.listerThings.AllThings.Any(item=>item.def.building?.mineableThing!=null);
-                case "build": return CanWork(SkillDefOf.Construction);
-                case "tame": return CanWork(SkillDefOf.Animals);
-                case "feast": return People.Any(p=>p.skills?.GetSkill(SkillDefOf.Cooking).Level>=6 && !p.skills.GetSkill(SkillDefOf.Cooking).TotallyDisabled);
-                case "art": return CanWork(SkillDefOf.Artistic);
-                case "armor": return CanWork(SkillDefOf.Crafting);
-                case "jack": return CanWork(SkillDefOf.Artistic) && CanWork(SkillDefOf.Crafting) && CanWork(SkillDefOf.Construction) && CanWork(SkillDefOf.Cooking);
-                case "machines": return ModsConfig.BiotechActive && People.Any(p=>MechanitorUtility.IsMechanitor(p)) &&
-                    map.listerBuildings.AllBuildingsColonistOfClass<Building_MechGestator>().Any();
-                case "convert": case "ritual": return ModsConfig.IdeologyActive && !Find.IdeoManager.classicMode && hero.Ideo!=null;
-                case "honor": return ModsConfig.RoyaltyActive && hero.royalty!=null;
-                case "link": return ModsConfig.RoyaltyActive && LevelLimit-hero.GetPsylinkLevel()>=2;
-                case "contain": return ModsConfig.AnomalyActive && map.listerBuildings.AllBuildingsColonistOfClass<Building_HoldingPlatform>().Any();
-                case "forbidden": return ModsConfig.AnomalyActive && DefDatabase<ResearchProjectDef>.AllDefs.Count(d=>d.knowledgeCost>0 && !d.IsFinished)>=TrialTarget(t);
-                case "nomad": return ModsConfig.OdysseyActive && map.listerBuildings.ColonistsHaveBuilding(ThingDefOf.GravEngine);
-                case "last": return Solo() && RaidsEnabled;
-                case "solo": return Solo();
-                case "society": return People.Count>=15;
-                case "mood": return People.Count>0;
-                case "drugs": return Find.Maps.Any(m=>m.IsPlayerHome && m.listerThings.ThingsInGroup(ThingRequestGroup.Drug)
-                    .Any(d=>Recreational(d.def) && !d.IsForbidden(Faction.OfPlayer)));
-                case "psy": return HasPsy();
-                case "flesh": return HasPowers();
-                case "mortal": return HasPowers() && HasPsy();
-                case "shop": case "reject": return MP>0;
-                case "power": return Tech("Electricity") && map.powerNetManager.AllNetsListForReading.Any(n=>n.powerComps.Count>0);
-                case "harvest": return People.Any(p=>p.skills?.GetSkill(SkillDefOf.Plants).TotallyDisabled==false);
-                case "components": return CanMake(map,"ComponentIndustrial");
-                case "medicine": return CanMake(map,"MedicineIndustrial");
-                case "arms": return People.Any(p=>p.skills?.GetSkill(SkillDefOf.Crafting).TotallyDisabled==false);
-                case "master": case "legend": return People.Any(p=>SkilledArtisan(p,t.id=="legend"));
-                case "science": return People.Any(p=>p.skills?.GetSkill(SkillDefOf.Intellectual).TotallyDisabled==false &&
-                    !p.WorkTypeIsDisabled(WorkTypeDefOf.Research)) &&
-                    DefDatabase<ResearchProjectDef>.AllDefs.Where(p=>!p.IsFinished && p.knowledgeCost==0)
-                    .Sum(p=>Math.Max(0,p.Cost-p.ProgressReal))>=TrialTarget(t);
-                case "scrap": return RaidsEnabled && Find.FactionManager.OfMechanoids!=null;
-                case "base": return Find.WorldObjects.Settlements.Any(s=>s.Faction?.HostileTo(Faction.OfPlayer)==true);
-                case "untouched": case "blood": case "army":
-                case "wrath": case "horde": return CanRaid(map);
-                case "migration": return map.Tile.Layer==Find.WorldGrid.Surface && Find.WorldGrid.Surface.TilesCount>100;
-                case "drone": if (hero.gender==Gender.None || hero.GetStatValue(StatDefOf.PsychicSensitivity)<=0) return false; break;
-                case "flare": if(!Tech("Electricity")) return false; break;
+                case "rebellion": return Need(!secondChanceArmed,"Second Chance is armed");
+                case "deathless": return Need(Colonists().Count>=10,"Requires 10 colonists");
+                case "conquer": case "base":
+                    int sites=Find.WorldObjects.Settlements.Count(s=>s.Faction?.HostileTo(Faction.OfPlayer)==true);
+                    return Need(sites>=TrialTarget(t),"Hostile settlements available  "+sites+" / "+TrialTarget(t));
+                case "predator": return Need(map.mapPawns.AllPawnsSpawned.Any(p=>p.RaceProps.Animal && p.RaceProps.predator && p.Faction==null),"No wild predators on this map");
+                case "mine": return Work(SkillDefOf.Mining) ?? Need(map.listerThings.AllThings.Any(item=>item.def.building?.mineableThing!=null),"No mineable resources here");
+                case "build": return Work(SkillDefOf.Construction);
+                case "tame": return Work(SkillDefOf.Animals);
+                case "feast": return Need(People.Any(p=>p.skills?.GetSkill(SkillDefOf.Cooking).Level>=6 && !p.skills.GetSkill(SkillDefOf.Cooking).TotallyDisabled),"Requires a cook with Cooking 6");
+                case "art": return Work(SkillDefOf.Artistic);
+                case "armor": case "arms": return Work(SkillDefOf.Crafting);
+                case "jack": return Work(SkillDefOf.Artistic) ?? Work(SkillDefOf.Crafting) ?? Work(SkillDefOf.Construction) ?? Work(SkillDefOf.Cooking);
+                case "machines": return Need(ModsConfig.BiotechActive,"Requires Biotech") ??
+                    Need(People.Any(p=>MechanitorUtility.IsMechanitor(p)),"Requires a mechanitor") ??
+                    Need(map.listerBuildings.AllBuildingsColonistOfClass<Building_MechGestator>().Any(),"Requires a mech gestator here");
+                case "convert": case "ritual": return Need(ModsConfig.IdeologyActive && !Find.IdeoManager.classicMode && hero.Ideo!=null,"Requires an active ideology");
+                case "honor": return Need(ModsConfig.RoyaltyActive && hero.royalty!=null,"Requires Royalty");
+                case "link": return Need(ModsConfig.RoyaltyActive && LevelLimit-hero.GetPsylinkLevel()>=2,"Requires room for 2 more psylink levels");
+                case "contain": return Need(ModsConfig.AnomalyActive && map.listerBuildings.AllBuildingsColonistOfClass<Building_HoldingPlatform>().Any(),"Requires a holding platform here");
+                case "forbidden": return Need(ModsConfig.AnomalyActive && DefDatabase<ResearchProjectDef>.AllDefs.Count(d=>d.knowledgeCost>0 && !d.IsFinished)>=TrialTarget(t),"Requires "+TrialTarget(t)+" unfinished Anomaly projects");
+                case "nomad": return Need(ModsConfig.OdysseyActive && map.listerBuildings.ColonistsHaveBuilding(ThingDefOf.GravEngine),"Requires a grav engine here");
+                case "last": case "solo": return Need(People.Count==1 && People.Contains(hero),"Requires a solo protagonist");
+                case "society": return Need(People.Count>=15,"Requires 15 colonists");
+                case "mood": return Need(People.Count>0,"Requires a colonist");
+                case "drugs": return Need(Find.Maps.Any(m=>m.IsPlayerHome && m.listerThings.ThingsInGroup(ThingRequestGroup.Drug)
+                    .Any(d=>Recreational(d.def) && !d.IsForbidden(Faction.OfPlayer))),"Requires accessible recreational drugs");
+                case "psy": return Need(HasPsy(),"Requires a known psycast");
+                case "flesh": return Need(HasPowers(),"Requires a purchased Anomaly power");
+                case "mortal": return Need(HasPsy(),"Requires a known psycast") ?? Need(HasPowers(),"Requires a purchased Anomaly power");
+                case "shop": case "reject": return Need(MP>0,"Requires a positive MP capacity");
+                case "power": return Need(Tech("Electricity"),"Requires Electricity research") ??
+                    Need(map.powerNetManager.AllNetsListForReading.Any(n=>n.powerComps.Count>0),"Requires a power grid here");
+                case "harvest": return Work(SkillDefOf.Plants);
+                case "components": return CraftRequirement(map,"ComponentIndustrial");
+                case "medicine": return CraftRequirement(map,"MedicineIndustrial");
+                case "master": case "legend": return Need(People.Any(p=>SkilledArtisan(p,t.id=="legend")),t.id=="legend" ?
+                    "Requires inspired creativity or a quality-boosting role" : "Requires Crafting 12, Artistic 12 or inspired creativity");
+                case "science": return Need(People.Any(p=>p.skills?.GetSkill(SkillDefOf.Intellectual).TotallyDisabled==false && !p.WorkTypeIsDisabled(WorkTypeDefOf.Research)),
+                    "No colonist can research") ?? Need(DefDatabase<ResearchProjectDef>.AllDefs.Where(p=>!p.IsFinished && p.knowledgeCost==0)
+                    .Sum(p=>Math.Max(0,p.Cost-p.ProgressReal))>=TrialTarget(t),"Too few research points remain");
+                case "scrap": return Need(Find.FactionManager.OfMechanoids!=null,"No mechanoid faction");
+                case "migration": return Need(map.Tile.Layer==Find.WorldGrid.Surface && Find.WorldGrid.Surface.TilesCount>100,"Requires a surface map and room to migrate");
+                case "drone": if(hero.gender==Gender.None || hero.GetStatValue(StatDefOf.PsychicSensitivity)<=0)return "Protagonist is immune to the drone";break;
+                case "flare": if(!Tech("Electricity"))return "Requires Electricity research";break;
             }
-            if(t.Calamity) return CanStartConditions(t,map);
-            return true;
+            return t.Calamity ? ConditionRequirement(t,map) : null;
         }
 
         private void RollTrials(Map map,int next)
         {
+            var previous=board.offers.ToList();
             board.offers.Clear();
             board.next=next;
-            // At a developed colony the full 40/30/20/8/2 tier weights apply.
             double scale=TrialScale;
             float development=Math.Min(1f,(float)scale+People.Count/30f+
                 (Tech("MicroelectronicsBasics")?.15f:0)+(Tech("Fabrication")?.2f:0));
             var pool=Trial.All.Where(t=>EligibleTrial(t,map)).ToList();
-            // Leave room for a practical, non-combat objective on an early board.
-            if(Now-started<OfferPeriod || Rand.Chance(Math.Min(1f,(float)(1.1*(1-scale*scale)))))
+            void Pick(Func<Trial,bool> fits)
             {
-                var starters=pool.Where(t=>t.id=="science" || t.id=="harvest" || t.id=="arms" || t.id=="wealth").ToList();
-                if(starters.Count>0)
-                {
-                    var starter=starters.RandomElement();
-                    board.offers.Add(starter.id);
-                    pool.Remove(starter);
-                }
-            }
-            while(pool.Count>0 && board.offers.Count<3)
-            {
-                var groups=pool.GroupBy(t=>t.tier).ToList();
-                var group=groups.RandomElementByWeight(g=>Trial.Weights[(int)g.Key]*
+                var candidates=pool.Where(fits).ToList();
+                if(candidates.Count==0)return;
+                var fresh=candidates.Where(t=>!previous.Contains(t.id)).ToList();
+                if(fresh.Count>0)candidates=fresh;
+                var tiers=candidates.GroupBy(t=>t.tier).ToList();
+                var tier=tiers.RandomElementByWeight(g=>Trial.Weights[(int)g.Key]*
                     ((int)g.Key<2 ? 1f : (float)Math.Pow(.2f+.8f*development,(int)g.Key-1)));
-                var pick=group.RandomElement();
-                board.offers.Add(pick.id);pool.Remove(pick);
+                var pick=tier.RandomElement();
+                board.offers.Add(pick.id);
+                pool.Remove(pick);
             }
+            bool Production(Trial t) => t.group==TrialGroup.Production || t.id=="science";
+            Pick(t=>t.group==TrialGroup.Combat);
+            // Keep the first board practical while reserving a distinct colony goal.
+            bool starter=Now-started<OfferPeriod && pool.Any(t=>t.id is "science" or "harvest" or "arms");
+            Pick(t=>starter ? t.id is "science" or "harvest" or "arms" : Production(t));
+            Pick(t=>t.group==TrialGroup.Colony && !Production(t));
+            Pick(t=>t.group==TrialGroup.Restriction);
+            // Wildcard and any slots from unavailable categories can draw from the full pool.
+            while(pool.Count>0 && board.offers.Count<5)Pick(t=>true);
             if(board.offers.Count>0)
                 Messages.Message("New Rogue Trials available. Find them in Quests → Rogue Trials.",MessageTypeDefOf.PositiveEvent,false);
         }
@@ -200,7 +220,7 @@ namespace RimRogue
             if(t==null || !board.offers.Contains(t.id) || Now>=board.next) return "Offer expired";
             if(ActiveCount>=QuestSlots) return "Slots full";
             if(!Here || !hero.Map.IsPlayerHome) return "Return home";
-            if(!EligibleTrial(t,hero.Map)) return "Unavailable";
+            if(TrialRequirement(t,hero.Map) is string requirement) return requirement;
             if(t.id=="power" && UsingPower()) return "Switch off power";
             if(t.id=="delegate" && hero.CurJob?.workGiverDef!=null) return "Stop working";
             return null;
@@ -254,7 +274,7 @@ namespace RimRogue
             }
             board.cooldowns[t.id]=Now+30*Day;
             int bonus=TrialPayout(t,last.scale,out wallet.trialFraction);
-            wallet.mp+=bonus;earnedMP+=bonus;
+            bonus=CreditMP(bonus);
             Messages.Message(t.title+" complete  ·  +"+bonus+" permanent MP",MessageTypeDefOf.PositiveEvent,false);
         }
 
@@ -318,6 +338,11 @@ namespace RimRogue
             { FinishTrial(trials,false,"the protagonist did not fight");return; }
             if(TrialTime(trials)==0)FinishTrial(trials,met,"time expired");
             else if(!t.survival && met)FinishTrial(trials,true,null);
+            else if(!trials.warned && TrialTime(trials)<=Day)
+            {
+                trials.warned=true;
+                Messages.Message(t.title+"  ·  One day remaining. "+TrialProgress(trials),MessageTypeDefOf.CautionInput,false);
+            }
         }
     }
 }

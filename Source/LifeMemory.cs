@@ -103,7 +103,26 @@ namespace RimRogue
 
         [System.ThreadStatic] internal static bool generatingSuccessor;
 
-        public Pawn CreateSuccessor(bool naked = true, Ideo startingIdeo = null)
+        // Challenges borrow a life. Preserve the best raw skill progress and any
+        // innate powers that were deliberately omitted from the temporary pawn.
+        internal void RestoreSuppressed(LifeMemory prior,bool skillsPaused,bool powersPaused)
+        {
+            if(prior==null)return;
+            if(skillsPaused)
+                foreach(var previous in prior.skills)
+                    skills.FirstOrDefault(s=>s.Def==previous.Def)?.KeepBest(previous);
+            if(!powersPaused)return;
+            touched|=prior.touched;
+            if(prior.powers!=null)
+                powers=(powers ?? new List<AbilityDef>()).Concat(prior.powers).Where(d=>d!=null).Distinct().ToList();
+            foreach(var t in prior.traits.Where(t=>t.AnomalyBenefit))
+                if(!traits.Any(other=>other.Def==t.Def)) traits.Add(t);
+        }
+
+        public Pawn CreateSuccessor(bool naked = true, Ideo startingIdeo = null) =>
+            CreateSuccessor(naked,startingIdeo,false,false);
+
+        internal Pawn CreateSuccessor(bool naked,Ideo startingIdeo,bool skillsPaused,bool powersPaused)
         {
             var request = StartingPawnUtility.GetGenerationRequest(0);
             if (startingIdeo != null) request.FixedIdeo = startingIdeo;
@@ -137,9 +156,9 @@ namespace RimRogue
                 foreach (var gene in endogenes.Where(g => g != null)) p.genes.AddGene(gene, false);
             }
             foreach (var trait in p.story.traits.allTraits.ToList()) p.story.traits.RemoveTrait(trait);
-            foreach (var memory in traits) memory.Apply(p);
+            foreach (var memory in traits) if(!powersPaused || !memory.AnomalyBenefit) memory.Apply(p);
             p.Notify_DisabledWorkTypesChanged();
-            foreach (var memory in skills) memory.Apply(p);
+            foreach (var memory in skills) memory.Apply(p,skillsPaused);
 
             p.story.bodyType = body;
             p.story.headType = head;
@@ -149,7 +168,7 @@ namespace RimRogue
             if (p.style != null && beard != null) p.style.beardDef = beard;
             if (faceParts != null)
                 foreach (var part in faceParts) part?.Apply(p);
-            if (ModsConfig.AnomalyActive)
+            if (!powersPaused && ModsConfig.AnomalyActive)
             {
                 if (touched) p.health.AddHediff(DefDatabase<HediffDef>.GetNamed("VoidTouched"));
                 if (powers != null) foreach (var d in powers)
@@ -205,13 +224,19 @@ namespace RimRogue
             passion = s.passion;
             xp = s.xpSinceLastLevel;
         }
-        public void Apply(Pawn p)
+        internal void KeepBest(RememberedSkill previous)
+        {
+            if(level>previous.level || (level==previous.level && xp>=previous.xp))return;
+            level=previous.level;
+            xp=previous.xp;
+        }
+        public void Apply(Pawn p,bool reset=false)
         {
             if (def == null) return;
             var s = p.skills.GetSkill(def);
-            s.Level = level;
+            s.Level = reset ? 0 : level;
             s.passion = passion;
-            s.xpSinceLastLevel = xp;
+            s.xpSinceLastLevel = reset ? 0 : xp;
             s.xpSinceMidnight = 0;
         }
         public void ExposeData()
@@ -231,6 +256,8 @@ namespace RimRogue
         private GeneDef gene;
         internal TraitDef Def => def;
         internal bool FromGene => gene != null;
+        internal bool AnomalyBenefit => !FromGene && RogueRun.Anomaly(def) &&
+            def.degreeDatas.Any(d=>d.degree==degree && RogueRun.TraitPrice(def,d)>0);
         internal bool Purchased(HashSet<string> paid) => gene != null ? paid.Contains("g/"+gene.defName) :
             def != null && paid.Contains("t/"+def.defName+"/"+degree);
         public RememberedTrait() { }

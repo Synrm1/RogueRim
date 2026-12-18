@@ -216,8 +216,8 @@ namespace RimRogue
         internal double scale;
         internal string id;
         internal float progress, wealth, threat, raidPoints;
-        internal bool hurt, fought;
-        internal int linkBaseline;
+        internal bool hurt, fought, pinned, warned;
+        internal int linkBaseline, lastRiskNotice;
         internal List<string> milestones=new List<string>();
         internal QualityCategory minQuality=QualityCategory.Excellent;
         internal List<string> priorMastery=new List<string>();
@@ -258,6 +258,8 @@ namespace RimRogue
             Scribe_Values.Look(ref wealth,"baseline");
             Scribe_Values.Look(ref threat,"threatScale");
             Scribe_Values.Look(ref raidPoints,"raidPoints");
+            Scribe_Values.Look(ref pinned,"pinned");
+            Scribe_Values.Look(ref warned,"lastDayNotice");
             Scribe_Values.Look(ref hurt,"hurt");
             Scribe_Values.Look(ref fought,"heroFought");
             Scribe_Values.Look(ref linkBaseline,"linkBaseline");

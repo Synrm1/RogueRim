@@ -74,23 +74,32 @@ namespace RimRogue
     {
         private Vector2 journal;
         private Vector2 storyScroll;
-        private bool showTrials;
+        private bool showTrials=true;
 
         private void DrawStories(Rect area)
         {
             var stories=StoryGoal.All.Where(s=>s.Enabled).ToList();
             var contracts=Contract.All.Where(c=>ModsConfig.AnomalyActive && owner.Signed(c)).ToList();
             var optional=owner.OptionalEndings.ToList();
+            string challenge=owner.ChallengeProgress;
             var expanded=VqeLine.All.Where(line=>line.Enabled).ToList();
             bool empire=ModEndings.HasEmpire, deserters=ModEndings.HasDeserters;
             int extra=deserters ? 24 : 0;
-            var full=new Rect(0,0,area.width-18,Math.Max(area.height,stories.Count*82+42+extra+contracts.Count*40+optional.Count*60+expanded.Count*60));
+            var full=new Rect(0,0,area.width-18,Math.Max(area.height,stories.Count*82+42+extra+contracts.Count*40+optional.Count*60+expanded.Count*60+(challenge==null ? 0 : 52)));
             Widgets.BeginScrollView(area,ref storyScroll,full);
             RogueUI.Label(new Rect(0,0,full.width,36),"Prestige "+owner.PrestigeCount+"   ·   "+owner.PrestigeBonus+" permanent MP earnings   ·   "+owner.CycleProgress+
                 (owner.CycleComplete?"   ·   Ready between lives in Legacy":"   ·   Complete each required ending"),RogueUI.Gold);
             void Price(float top,int amount) => RogueUI.Label(new Rect(full.width-200,top,186,24),
                 "+"+owner.PreviewMP(amount).ToString("N0")+" permanent MP",RogueUI.Gold,GameFont.Small,TextAnchor.MiddleRight);
             float y=40;
+            if(challenge!=null)
+            {
+                var status=new Rect(0,y,full.width,48);
+                Widgets.DrawBoxSolid(status,RogueUI.Surface);
+                RogueUI.Label(status.ContractedBy(9,0),challenge,RogueUI.Cyan);
+                TooltipHandler.TipRegion(status,owner.ChallengeTooltip);
+                y+=52;
+            }
             foreach(var story in stories)
             {
                 bool royal=story.name=="Royal ascent" && (empire || deserters);
@@ -156,38 +165,15 @@ namespace RimRogue
         private void DrawQuests(float width,float height)
         {
             float tab=width/2;
-            if(RogueUI.Button(new Rect(0,0,tab-3,35),"Story quests",selected:!showTrials)) showTrials=false;
-            if(RogueUI.Button(new Rect(tab,0,tab,35),"Rogue Trials",selected:showTrials)) showTrials=true;
+            if(RogueUI.Button(new Rect(0,0,tab-3,35),"Rogue Trials",selected:showTrials)) showTrials=true;
+            if(RogueUI.Button(new Rect(tab,0,tab,35),"Story quests",selected:!showTrials)) showTrials=false;
             var area=new Rect(0,45,width,height-45);
             if(showTrials) DrawTrials(area);
             else DrawStories(area);
         }
 
-        private void History(Rect r)
-        {
-            var list=owner.History;
-            var heading=new Rect(0,0,r.width,34);
-            RogueUI.Label(heading,"Colony Legacy  ·  Evaluated after 60 days  ·  Hover for rewards",RogueUI.Cyan);
-            TooltipHandler.TipRegion(heading,"All Colony Legacy rewards grant permanent MP. Companions must survive 60 days in the colony."+
-                "\n\n+10 MP per survivor\n+25 MP per colonist with a level 20 skill\n+25 MP per married couple"+
-                "\n+100 MP per colony-born child raised to adulthood\n+20 MP per close friend (mutual opinion +75)"+
-                "\n+100 MP for average companion mood above 80%\n\nSolo or together"+
-                "\n+100 MP for the last 60 days without a companion death\n+250 MP for surviving five years"+
-                "\n\nHover over a past life to see its breakdown.");
-            r.yMin+=38;
-            if(list.Count==0){ RogueUI.Label(r,"Your first life is still in progress.",RogueUI.Muted); return; }
-            var inner=new Rect(0,0,r.width-18,Math.Max(r.height,70*list.Count));
-            Widgets.BeginScrollView(r,ref journal,inner);
-            for(int i=0;i<list.Count;i++)
-            {
-                var row=new Rect(0,i*70,inner.width,66);
-                Widgets.DrawBoxSolid(row,RogueUI.Panel);
-                var entry=list[list.Count-1-i].Split(new[]{'\n'},3);
-                RogueUI.Label(row.ContractedBy(8),string.Join("\n",entry.Take(2)),Color.white);
-                if(entry.Length>2) TooltipHandler.TipRegion(row,entry[2]);
-            }
-            Widgets.EndScrollView();
-        }
+        private void History(Rect r) => DrawColonyHistory(r);
+
         private void Psychic(Rect r)
         {
             if(!owner.RoyalShop) {RogueUI.Label(r,"Complete Royal ascent to unlock psylinks, psycasts and Erase Heat.",RogueUI.Muted);return;}

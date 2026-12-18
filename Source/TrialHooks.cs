@@ -88,6 +88,14 @@ namespace RimRogue
         }
         internal void TrialRecruit(Pawn pawn)
         {
+            if(ResolvingInstantMiracle)
+            {
+                // The rescue trial also polls the roster. Remove the pending
+                // rescue so it cannot bypass the exclusion on the next tick.
+                formerRaiders.Remove(pawn.thingIDNumber);
+                Running("refuge")?.rescued.Remove(pawn.thingIDNumber);
+                return;
+            }
             if(formerRaiders.Remove(pawn.thingIDNumber))MarkTrial("raider",pawn.thingIDNumber.ToString());
             var trials=Running("refuge");
             if(trials!=null && trials.rescued.Remove(pawn.thingIDNumber) && !trials.recruits.Contains(pawn.thingIDNumber))

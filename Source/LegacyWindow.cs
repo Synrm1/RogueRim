@@ -22,6 +22,7 @@ namespace RimRogue
                 if(run.VoidShop && ModsConfig.AnomalyActive) tabs.Add("Contracts");
                 if(run.MechanitorUnlocked) tabs.Add("Mechanitor");
                 if(run.VaultOpen) tabs.Add("Prestige");
+                if(run.PrestigeCount>0) tabs.Add("Challenges");
                 if(tabs.Count==0) return;
                 if(!tabs.Contains(legacyPage)) legacyPage=tabs[0];
                 float cell=Math.Min(190,area.width/tabs.Count);
@@ -35,6 +36,7 @@ namespace RimRogue
                     case "Vault": title="Interstellar Inheritance"; quote="You escaped a world. Now carry a piece of it with you."; break;
                     case "Imperial": title="Imperial Legacy"; quote="Even across lifetimes, the Empire remembers your service."; break;
                     case "Mechanitor": title="Machine Sovereignty"; quote="The hive remembers your signal."; break;
+                    case "Challenges": title="Prestige Challenges"; quote="Choose the burdens you will carry into the next life."; break;
                     case "Prestige": title="Apotheosis"; quote="What will you give up to carry more into every life?"; break;
                     default: title="Beyond Humanity"; quote="Something followed you through the darkness. It recognizes you now."; break;
                 }
@@ -46,6 +48,7 @@ namespace RimRogue
                     case "Imperial": Imperial(content); break;
                     case "Contracts": Contracts(content); break;
                     case "Mechanitor": Mechanitor(content); break;
+                    case "Challenges": ChallengePanel(content); break;
                     case "Prestige": PrestigePanel(content); break;
                 }
             }
@@ -115,7 +118,7 @@ namespace RimRogue
                 Rows(Below(r,56),Contract.All.Length,78,(i,row)=>{
                     var c=Contract.All[i];
                     bool signed=run.Signed(c);
-                    RogueUI.Label(new Rect(12,row.y+3,row.width-220,24),c.name+"  ·  "+Contract.Days+" days  ·  +"+run.PreviewMP(c.reward)+" permanent MP",RogueUI.Cyan);
+                    RogueUI.Label(new Rect(12,row.y+3,row.width-220,24),c.name+"  ·  "+Contract.Days+" days  ·  +"+run.NextContractReward(c.reward)+" permanent MP",RogueUI.Cyan);
                     RogueUI.Label(new Rect(12,row.y+25,row.width-220,22),c.effect,Color.white);
                     RogueUI.Label(new Rect(12,row.y+47,row.width-220,22),signed?"Signed  ·  Starts next life":"Available  ·  Repeatable between lives",RogueUI.Muted);
                     TooltipHandler.TipRegion(row.LeftPart(.65f),c.Def.description);

@@ -28,6 +28,7 @@ namespace RimRogue
         private void Select(Section section)
         {
             page = section;
+            if(section==Section.Quests) showTrials=true;
             journal = Vector2.zero;
             feedback = "";
             offers = null;
@@ -121,7 +122,7 @@ namespace RimRogue
             string prompt="End life "+run.Life+" and open the between-lives menu?\n\n"+
                 "You can change traits, passions and other choices before you begin life "+(run.Life+1)+".\n\n"+
                 "Your usual progression carries over. Your colony and items outside the vault stay behind."+
-                (run.ActiveCount==0 ? "" : "\n\nUnfinished trials expire without rewards.");
+                "\n\n"+run.DepartureSummary()+run.PendingChallengeWarning;
             var dialog=Dialog_MessageBox.CreateConfirmation(prompt,()=>{
                 if(!run.CanForceReincarnate)return;
                 Find.MainTabsRoot.EscapeCurrentTab(false);

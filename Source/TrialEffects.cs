@@ -18,12 +18,18 @@ namespace RimRogue
             if(t.id=="flare" || t.id=="apocalypse") yield return DefDatabase<GameConditionDef>.GetNamedSilentFail("SolarFlare");
         }
 
-        private static bool CanStartConditions(Trial t,Map map)
+        private static string ConditionRequirement(Trial t,Map map)
         {
             var active=new List<GameCondition>();
             map.gameConditionManager.GetAllGameConditionsAffectingMap(map,active);
-            return Conditions(t).All(d=>d!=null && !active.Any(a=>a.def==d ||
-                !a.def.CanCoexistWith(d) || !d.CanCoexistWith(a.def)));
+            foreach(var d in Conditions(t))
+            {
+                if(d==null)return "Missing game condition";
+                foreach(var a in active)
+                    if(a.def==d || !a.def.CanCoexistWith(d) || !d.CanCoexistWith(a.def))
+                        return "Wait for "+a.def.label+" to end";
+            }
+            return null;
         }
 
         private bool StartConditions(Trial t,Map map,TrialState trials)
@@ -83,7 +89,7 @@ namespace RimRogue
             var def=IncidentDefOf.RaidEnemy;
             var parms=StorytellerUtility.DefaultParmsNow(def.category,map);
             parms.forced=true;
-            parms.points=state.raidPoints*(1f+.2f*state.wave);
+            parms.points=WavePoints(state.raidPoints,state.wave);
             parms.raidStrategy=RaidStrategyDefOf.ImmediateAttack;
             parms.raidArrivalMode=PawnsArrivalModeDefOf.EdgeWalkIn;
             if(state.id=="scrap")

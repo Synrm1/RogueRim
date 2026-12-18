@@ -116,16 +116,21 @@ namespace RimRogue
         internal void CheckDiet(Thing food)
         {
             if(Running("vegetarian")==null && Running("carnivore")==null)return;
-            if(!food.def.IsNutritionGivingIngestible && !(food is Corpse))return;
+            foreach(var rule in DietViolations(food))TrialViolation(rule.id,rule.reason);
+        }
+
+        private static IEnumerable<(string id,string reason)> DietViolations(Thing food)
+        {
+            if(!food.def.IsNutritionGivingIngestible && !(food is Corpse))yield break;
             FoodTypeFlags flags=food.def.ingestible?.foodType??FoodTypeFlags.None;
             var ingredients=food.TryGetComp<CompIngredients>()?.ingredients;
             if(ingredients!=null)
                 foreach(var ingredient in ingredients)
                     flags|=ingredient.ingestible?.foodType??FoodTypeFlags.None;
             if((flags&(FoodTypeFlags.Meat|FoodTypeFlags.Corpse))!=0 || food is Corpse)
-                TrialViolation("vegetarian","a colonist ate meat");
+                yield return ("vegetarian","eating meat");
             if((flags&(FoodTypeFlags.VegetableOrFruit|FoodTypeFlags.Seed|FoodTypeFlags.Plant))!=0)
-                TrialViolation("carnivore","a colonist ate plant food");
+                yield return ("carnivore","eating plant food");
         }
 
         internal void CheckTreatment(Pawn doctor,Pawn patient,bool medicine)

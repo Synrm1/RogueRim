@@ -79,6 +79,7 @@ namespace RimRogue
             }
             if (!hero.health.hediffSet.HasHediff(target.recipe.addsHediff,target.part)) return false;
             wallet.rp -= (int)quote;
+            RememberPurchase(item);
             return true;
         }
     }

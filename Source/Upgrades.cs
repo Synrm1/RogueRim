@@ -174,14 +174,17 @@ namespace RimRogue
             if (!ledger.Remove(o.key)) ledger[o.key]=o.cost;
             if (ledger==wallet.upgrades) wallet.rp=Math.Min(wallet.rp,MP);
         }
-        private static void ApplyUpgrades(Pawn p,Wallet w,bool onlyShards=false)
+        private void ApplyUpgrades(Pawn p,Wallet w,bool onlyShards=false)
         {
             foreach(var key in onlyShards ? w.shardUpgrades.Keys : w.UpgradeKeys)
             {
+                // Keep drawbacks and reservations intact while the benefits are suspended.
+                if(ChallengeActive("mortal") && w.shardUpgrades.ContainsKey(key)) continue;
                 var k=key.Split('/');
                 switch(k[0])
                 {
                     case "g":
+                        if(ChallengeActive("genes"))break;
                         var gene=DefDatabase<GeneDef>.GetNamedSilentFail(k[1]);
                         if (gene!=null && !Filters.Astrogene(gene) && p.genes!=null && !p.genes.HasEndogene(gene)) p.genes.AddGene(gene,false);
                         break;

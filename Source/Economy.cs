@@ -45,7 +45,7 @@ namespace RimRogue
         private void RecoverRP()
         {
             int day=(Now-started)/Day;
-            if(day<=lastRPDay) return;
+            if(day<=lastRPDay || ChallengeActive("road")) return;
             int cap=MP;
             long credit=rpHundredths+(long)(day-lastRPDay)*cap;
             lastRPDay=day;
@@ -86,6 +86,8 @@ namespace RimRogue
         private void ExposeEconomy()
         {
             SaveLife();
+            SaveShopCart();
+            SaveChallenges();
             SaveTrialHistory();
             Scribe_Values.Look(ref lastRPDay,"lastRPDay",-1,true);
             Scribe_Values.Look(ref rpHundredths,"rpHundredths");
@@ -115,6 +117,7 @@ namespace RimRogue
             if (hero == null || hero.Dead || memory != null || wallet == null) return;
             int tick = Find.TickManager.TicksGame;
             RecoverRP();
+            MatureChallenges();
             if (tick % 60 == 0 && parcels.Count > 0 && hero.Spawned) Deliver();
             if (tick % 250 != 0)
             {
@@ -132,9 +135,10 @@ namespace RimRogue
 
         internal bool Buy(ShopCart cart)
         {
-            if (TrialShopLocked || !Here || cart.Cost < 1 || cart.Cost > RP || cart.Count == 0) return false;
+            if (TrialShopLocked || !Here || !cart.Valid || cart.Cost < 1 || cart.Cost > RP || cart.Count == 0) return false;
             if(Running("wealth") is TrialState wealth) wealth.wealth+=(float)cart.Silver;
             wallet.rp -= cart.Cost;
+            foreach(var row in cart.rows) RememberPurchase(row.item);
             cart.TransferTo(parcels);
             Deliver();
             return true;

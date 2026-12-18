@@ -98,6 +98,9 @@ namespace RimRogue
         }
         static void WorkStarted(Pawn ___pawn)
         {
+            if(___pawn.CurJob!=null && !___pawn.CurJob.playerForced && ___pawn.Faction==Faction.OfPlayer &&
+                RogueRun.Live is RogueRun run && run.ActiveCount>0)
+                run.WarnAutomaticJob(___pawn,___pawn.CurJob);
             if(___pawn.CurJob?.workGiverDef!=null) RogueRun.Live?.CheckWork(___pawn);
         }
         static void CombatAction(Verb __instance)
@@ -127,6 +130,7 @@ namespace RimRogue
             if (r == null) return;
             if(__state.alive && __instance.Dead)
             {
+                r.LegacyKill(__instance,__0);
                 if(__state.companion)r.CompanionDied(__instance);
                 r.DeathDuringTrial(__instance,__0,__state.loss);
             }
@@ -138,12 +142,17 @@ namespace RimRogue
         }
         static void Crafted(Thing __result, RecipeDef __1, Pawn __2)
         {
-            if(__2?.Faction==Faction.OfPlayer && __result!=null) RogueRun.Live?.TrialProduct(__result,__1);
+            if(__2?.Faction==Faction.OfPlayer && __result!=null && RogueRun.Live is RogueRun run)
+            {
+                run.TrialProduct(__result,__1);
+                run.LegacyCraft(__2,__result);
+            }
         }
         static void Rescued(JobCondition __0, Pawn ___pawn, Job ___curJob)
         {
             if (__0 != JobCondition.Succeeded || ___curJob?.def != JobDefOf.Rescue || !___pawn.IsFreeColonist) return;
             var p = ___curJob.targetA.Pawn;
+            RogueRun.Live?.LegacyRescue(___pawn,p);
             if (p != null && !p.Dead && p.RaceProps.Humanlike && p.Faction != Faction.OfPlayer && !p.IsPrisoner)
                 RogueRun.Live?.CommunityRescue(p);
         }

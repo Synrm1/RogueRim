@@ -111,6 +111,7 @@ namespace RimRogue
         {
             if(Live!=this) return;
             wallet.modVictories[id]=name;
+            wallet.cycle.Ending(name);
             int amount=EarnMP(ModEndings.Reward);
             Messages.Message(name+"  ·  +"+amount+" permanent MP.",MessageTypeDefOf.PositiveEvent,false);
             EndStoryLife(name);

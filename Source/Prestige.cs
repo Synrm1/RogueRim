@@ -59,6 +59,7 @@ namespace RimRogue
             if(!CanPrestige)return;
             int amount=Sacrifice;
             int credit=PrestigeCredit;
+            string cycle=CycleSummary();
             int miracles=MiracleGrant;
             wallet.prestigeBaseline=StoryGoal.All.ToDictionary(s=>s.name,s=>s.Wins(wallet));
             wallet.prestiges++;
@@ -72,12 +73,19 @@ namespace RimRogue
             wallet.passions.Clear();
             wallet.upgrades.Clear();
             wallet.contracts.Clear();
+            wallet.nextChallenges.Clear();
             wallet.deposit=0;
             wallet.scenario=wallet.biome=null;
             wallet.mp=500;
             wallet.rp=0;
-            wallet.history.Add("Prestige "+PrestigeCount+"  ·  "+amount.ToString("N0")+" Max Points sacrificed  ·  +"+MiracleReward(miracles)+"\n"+
-                Percent(credit)+" earned  ·  "+PrestigeBonus+" total MP earnings bonus");
+            string title="Prestige "+PrestigeCount+"  ·  Apotheosis";
+            string gains=Percent(credit)+" permanent MP earnings  ·  +"+MiracleReward(miracles);
+            string details=cycle+"\n\n"+amount.ToString("N0")+" Max Points sacrificed  ·  500 kept"+
+                "\nPermanent MP earnings bonus  "+PrestigeBonus+"\nMaximum Miracle Points  "+MaximumMiraclePoints;
+            wallet.history.Add(title+"\n"+gains+"\n"+details);
+            wallet.cycle=new PrestigeCycle();
+            if(Current.ProgramState==ProgramState.Playing && Current.Game==game)
+                Find.WindowStack.Add(new ApotheosisWindow(title,gains,details));
         }
 
         // Carry sub-point earnings so even small recurring rewards benefit from prestige.
@@ -88,13 +96,11 @@ namespace RimRogue
             remainder=(int)(extra%100000);
             return (int)Math.Min(int.MaxValue,amount+extra/100000);
         }
-        internal int PreviewMP(int amount) => Scaled(amount,wallet.mpFraction,out _);
+        internal int PreviewMP(int amount) => PreviewWithChallenges(Scaled(amount,wallet.mpFraction,out _));
         private int EarnMP(int amount)
         {
             int gain=Scaled(amount,wallet.mpFraction,out wallet.mpFraction);
-            wallet.mp+=gain;
-            earnedMP+=gain;
-            return gain;
+            return CreditMP(gain);
         }
 
     }

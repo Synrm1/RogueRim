@@ -11,6 +11,7 @@ namespace RimRogue
     {
         private static void ObserveTrials(Action<Type,string,string,string> watch)
         {
+            ObserveTrialWarnings(watch);
             watch(typeof(Frame),"CompleteConstruction",nameof(BuiltFrame),null);
             watch(typeof(Mineable),"DestroyMined",nameof(AfterMining),nameof(BeforeMining));
             watch(typeof(Pawn_RecordsTracker),"Increment",nameof(TamedAnimal),null);
@@ -97,7 +98,7 @@ namespace RimRogue
         static void AfterConversion(Pawn ___pawn,Ideo __0,Ideo __state)
         {
             var run=RogueRun.Live;
-            if(run==null || run.Running("convert")==null || __state==null || __state==__0 || __0==null ||
+            if(run==null || run.ResolvingInstantMiracle || run.Running("convert")==null || __state==null || __state==__0 || __0==null ||
                 ___pawn==run.Hero || ___pawn.Ideo!=__0 || __0!=run.Hero.Ideo || ___pawn.MapHeld==null)return;
             run.MarkTrial("convert",___pawn.thingIDNumber.ToString());
         }

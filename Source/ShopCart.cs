@@ -6,20 +6,36 @@ using Verse;
 
 namespace RimRogue
 {
-    internal sealed class CartRow
+    internal sealed class CartRow : IExposable
     {
-        public readonly List<Thing> stacks = new List<Thing>();
+        public List<Thing> stacks = new List<Thing>();
         public ThingDef item, material;
         public QualityCategory quality;
         public string label;
         public int quantity;
         public decimal silver;
+
+        public void ExposeData()
+        {
+            Scribe_Defs.Look(ref item,"item");
+            Scribe_Defs.Look(ref material,"material");
+            Scribe_Values.Look(ref quality,"quality",QualityCategory.Normal);
+            Scribe_Values.Look(ref label,"label");
+            Scribe_Collections.Look(ref stacks,"stacks",LookMode.Deep);
+        }
+
+        internal void Reprice()
+        {
+            quantity=stacks.Sum(t=>t.stackCount);
+            silver=stacks.Sum(t=>(decimal)t.MarketValue*t.stackCount);
+        }
     }
 
     internal sealed class ShopCart
     {
-        public readonly List<CartRow> rows = new List<CartRow>();
+        public List<CartRow> rows = new List<CartRow>();
         public int Count => rows.Count;
+        public bool Valid => rows.All(r=>r.item!=null && !Filters.Blocked(r.item));
         public decimal Silver => rows.Sum(r => r.silver);
         public int Cost => (int)decimal.Ceiling(Silver / 10m);
 
@@ -41,11 +57,28 @@ namespace RimRogue
         }
 
         public bool Add(ThingDef def, ThingDef stuff, QualityCategory quality, int quantity, int budget, out string report)
+            => Prepare(def,stuff,quality,quantity,10m*budget,false,out report);
+
+        public bool AddMaximum(ThingDef def, ThingDef stuff, QualityCategory quality, int budget, out string report)
+            => Prepare(def,stuff,quality,int.MaxValue,10m*budget,true,out report);
+
+        // Price the actual generated items, since books and similar goods can vary in value.
+        private bool Prepare(ThingDef def,ThingDef stuff,QualityCategory quality,int quantity,decimal budgetSilver,bool max,out string report)
         {
             report = "Enter a positive quantity.";
-            if (def == null || quantity < 1 || !Listed(def)) return false;
-            var row = new CartRow {item = def, material = stuff, quality = quality, quantity = quantity};
-            decimal remaining = 10m * budget - Silver;
+            if (quantity<1) return false;
+            if (def==null || !Listed(def))
+            {
+                report="This item is unavailable.";
+                return false;
+            }
+            var row = new CartRow {item = def, material = stuff, quality = quality};
+            decimal remaining = budgetSilver - Silver;
+            if(remaining<=0m)
+            {
+                report="No RP remaining for this order.";
+                return false;
+            }
             try
             {
                 int left = quantity;
@@ -61,9 +94,20 @@ namespace RimRogue
                         Discard(row);
                         return false;
                     }
+                    if (max)
+                    {
+                        int fit = (int)Math.Min(thing.stackCount,decimal.Floor((remaining-row.silver)/unit));
+                        if (fit<1)
+                        {
+                            row.stacks.RemoveAt(row.stacks.Count-1);
+                            if (thing.def.destroyable) thing.Destroy();
+                            break;
+                        }
+                        thing.stackCount=fit;
+                    }
                     // Check before preparing an arbitrarily large batch of unstackable items.
                     if (unit * thing.stackCount + row.silver > remaining ||
-                        (row.stacks.Count == 1 && !VariableValue(def) && unit * quantity > remaining))
+                        (!max && row.stacks.Count == 1 && !VariableValue(def) && unit * quantity > remaining))
                     {
                         report = "The order exceeds your RP balance.";
                         Discard(row);
@@ -71,7 +115,9 @@ namespace RimRogue
                     }
                     if (row.label == null) row.label = thing.LabelNoCount;
                     row.silver += unit * thing.stackCount;
+                    row.quantity+=thing.stackCount;
                     left -= thing.stackCount;
+                    if (max && (row.silver>=remaining || (!VariableValue(def) && remaining-row.silver<unit))) break;
                 }
             }
             catch (Exception ex)
@@ -81,6 +127,22 @@ namespace RimRogue
                 report = "This item could not be generated.";
                 return false;
             }
+            if (row.quantity==0)
+            {
+                report="No units fit your remaining RP.";
+                return false;
+            }
+            Merge(row);
+            report=max ? "Added "+row.quantity.ToString("N0")+" to cart." : "";
+            return true;
+        }
+
+        private void Merge(CartRow row)
+        {
+            var def=row.item;
+            var stuff=row.material;
+            var quality=row.quality;
+            int quantity=row.quantity;
             // Keep the generated items intact and combine only matching variants for display.
             var existing = rows.FirstOrDefault(r => r.item == def && r.material == stuff && r.quality == quality
                 && r.label == row.label && r.quantity <= int.MaxValue - quantity);
@@ -91,7 +153,55 @@ namespace RimRogue
                 existing.silver += row.silver;
                 existing.stacks.AddRange(row.stacks);
             }
-            report = "";
+        }
+
+        internal bool Resize(CartRow row,int quantity,int budget,out string report)
+        {
+            report="";
+            if(!rows.Contains(row) || quantity<1)return false;
+            if(quantity>row.quantity)
+                return Add(row.item,row.material,row.quality,quantity-row.quantity,budget,out report);
+            int cut=row.quantity-quantity;
+            while(cut>0)
+            {
+                var stack=row.stacks.Last();
+                if(stack.stackCount>cut)
+                {
+                    stack.stackCount-=cut;
+                    break;
+                }
+                cut-=stack.stackCount;
+                row.stacks.RemoveAt(row.stacks.Count-1);
+                if(stack.def.destroyable)stack.Destroy();
+            }
+            row.Reprice();
+            return true;
+        }
+
+        internal bool AddList(ShoppingList list,int budget,out string report)
+        {
+            report="";
+            var staged=new ShopCart();
+            decimal available=10m*budget-Silver;
+            foreach(var spec in list.goods)
+            {
+                var item=DefDatabase<ThingDef>.GetNamedSilentFail(spec.item);
+                var material=spec.material==null ? null : DefDatabase<ThingDef>.GetNamedSilentFail(spec.material);
+                if(item==null || !Listed(item) || (spec.material!=null && material==null) ||
+                    item.MadeFromStuff!=(material!=null) ||
+                    (material!=null && !GenStuff.AllowedStuffsFor(item,TechLevel.Archotech,false).Contains(material)))
+                {
+                    staged.Clear();
+                    report="Unavailable item or material · "+spec.item;
+                    return false;
+                }
+                if(!staged.Prepare(item,material,spec.quality,spec.quantity,available,false,out report))
+                {
+                    staged.Clear();
+                    return false;
+                }
+            }
+            foreach(var addition in staged.rows)Merge(addition);
             return true;
         }
 

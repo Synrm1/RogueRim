@@ -57,6 +57,7 @@ namespace RimRogue
         internal string MiracleBlock(Miracle power)
         {
             if(Live!=this || hero.Dead || openingPending)return "Unavailable";
+            if(ChallengeActive("forsaken"))return "Forsaken";
             if(MissingExpansion(power) is string dlc)return "Requires "+dlc;
             if(LocalMiracle(power) && Find.CurrentMap==null)return "Select a map";
             if(power==Miracle.DivineRevelation && (Find.IdeoManager.classicMode || hero.Ideo==null))return "No ideology";
@@ -86,11 +87,11 @@ namespace RimRogue
                 case Miracle.BountifulHarvest: changed=GrowCrops(map);break;
                 case Miracle.DivineInspiration: changed=InspireColony();break;
                 case Miracle.GoldenAge: changed=BeginGoldenAge();break;
-                case Miracle.AbsoluteLoyalty: changed=RecruitPrisoners();break;
+                case Miracle.AbsoluteLoyalty: changed=InstantMiracle(RecruitPrisoners);break;
                 case Miracle.Paradise: changed=StartParadise(map);break;
                 case Miracle.UniversalPeace: changed=MakePeace();break;
                 case Miracle.MachineAscension: changed=RestoreMechs(map);break;
-                case Miracle.DivineRevelation: changed=ConvertColony();break;
+                case Miracle.DivineRevelation: changed=InstantMiracle(ConvertColony);break;
                 case Miracle.CelestialVoyage: changed=ReadyGravship(map);break;
                 default:return false;
             }
@@ -159,7 +160,15 @@ namespace RimRogue
                 p.Faction==Faction.OfPlayer || p.MapHeld==null);
         }
 
-        private bool DismissRaid(Map map)
+        internal bool ResolvingInstantMiracle { get; private set; }
+        private bool InstantMiracle(Func<bool> apply)
+        {
+            ResolvingInstantMiracle=true;
+            try { return apply(); }
+            finally { ResolvingInstantMiracle=false; }
+        }
+
+        private HashSet<Pawn> DismissibleAttackers(Map map)
         {
             PruneRaidPawns();
             var attackers=new HashSet<Pawn>(raidPawns.Where(p=>p.MapHeld==map));
@@ -171,11 +180,37 @@ namespace RimRogue
                     job is LordJob_Kidnap || job is LordJob_Steal)
                     attackers.UnionWith(lord.ownedPawns);
             }
-            int count=0;
-            foreach(var p in attackers)
+            attackers.RemoveWhere(p=>p.MapHeld!=map || p.Dead || p.Downed || p.IsPrisoner || p.Faction==Faction.OfPlayer ||
+                !p.HostileTo(Faction.OfPlayer) || (!p.Spawned && p.holdingOwner==null));
+            return attackers;
+        }
+
+        internal string MiracleTrialWarning(Miracle power,Map map)
+        {
+            if(power==Miracle.DivineIntervention && map!=null)
             {
-                if(p.MapHeld!=map || p.Dead || p.Downed || p.IsPrisoner || p.Faction==Faction.OfPlayer ||
-                    !p.HostileTo(Faction.OfPlayer))continue;
+                var attackers=DismissibleAttackers(map);
+                var affected=board.active.Where(s=>s.raiders.Any(attackers.Contains)).Select(s=>Trial.Get(s.id).title).ToList();
+                if(affected.Count>0)return "Dismissing these attackers fails the following trials and forfeits their permanent MP rewards.\n"+string.Join(", ",affected);
+            }
+            if(power==Miracle.RewriteReality && HasCalamity)
+                return "Ending a required calamity early will fail the affected trials.";
+            if(power==Miracle.AbsoluteLoyalty)
+            {
+                var solo=Running("solo") ?? Running("last");
+                return "Miracle recruits do not count toward recruitment trials."+
+                    (solo==null ? "" : "\nRecruiting a colonist will fail "+Trial.Get(solo.id).title+".");
+            }
+            if(power==Miracle.DivineRevelation && Running("convert")!=null)
+                return "Miracle conversions do not count toward Holy Dominion.";
+            return null;
+        }
+
+        private bool DismissRaid(Map map)
+        {
+            var removed=new HashSet<Pawn>();
+            foreach(var p in DismissibleAttackers(map))
+            {
                 if(!p.Spawned)
                 {
                     // Raiders can still be inside an incoming drop pod.
@@ -188,10 +223,12 @@ namespace RimRogue
                         p.carryTracker.TryDropCarriedThing(p.Position,ThingPlaceMode.Near,out _);
                     p.ExitMap(false,Rot4.Invalid);
                 }
-                count++;
+                if(p.MapHeld!=map)removed.Add(p);
             }
+            foreach(var trial in board.active.Where(s=>s.raiders.Any(removed.Contains)).ToArray())
+                FinishTrial(trial,false,"Divine Intervention dismissed trial attackers");
             PruneRaidPawns();
-            return count>0;
+            return removed.Count>0;
         }
 
         private bool AwakenCompanions(Map map)
