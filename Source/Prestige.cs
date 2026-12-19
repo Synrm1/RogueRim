@@ -88,7 +88,9 @@ namespace RimRogue
             string title="Prestige "+PrestigeCount+"  ·  Apotheosis";
             string gains=Percent(credit)+" permanent MP earnings  ·  +"+MiracleReward(miracles);
             string details=cycle+"\n\n"+amount.ToString("N0")+" Max Points sacrificed  ·  500 kept"+
-                "\nPermanent MP earnings bonus  "+PrestigeBonus+"\nMaximum Miracle Points  "+MaximumMiraclePoints;
+                "\nPermanent MP earnings bonus  "+PrestigeBonus+
+                "\nDaily RP recovery  "+RecoveryPercent(wallet.prestigeMP-credit)+" → "+RecoveryPercent(wallet.prestigeMP)+
+                "\nMaximum Miracle Points  "+MaximumMiraclePoints;
             wallet.history.Add(title+"\n"+gains+"\n"+details);
             wallet.cycle=new PrestigeCycle();
             if(Current.ProgramState==ProgramState.Playing && Current.Game==game)

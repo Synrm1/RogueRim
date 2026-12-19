@@ -22,7 +22,8 @@ namespace RimRogue
             bool stopped=planning ? wallet.nextChallenges.Contains("road") : ChallengeActive("road");
             if(stopped) return text+"\nThe Long Road   ·   Daily RP recovery disabled";
             int cap=MP;
-            text+="\n\nDaily recovery   "+(cap/100m).ToString("0.##")+" RP  (1%)";
+            decimal daily=DailyRP(cap);
+            text+="\n\nDaily recovery   "+daily.ToString("0.####")+" RP  ("+RecoveryPercent(wallet.prestigeMP)+")";
             if(planning)return text+"\nStarting RP   "+cap.ToString("N0");
             if(cap<=0)return text+"\nEarn permanent MP to unlock RP recovery.";
             if(RP>=cap)return text+"\nRP is full.";
@@ -30,8 +31,7 @@ namespace RimRogue
             int until=Day-Math.Max(0,Now-started)%Day;
             string WaitFor(int amount)
             {
-                long need=(long)amount*100-rpHundredths;
-                long days=(need+cap-1)/cap;
+                int days=(int)Math.Ceiling((amount-PartialRP)/daily);
                 double left=days-1+until/(double)Day;
                 return left<1 ? Math.Ceiling(left*24)+"h" : (Math.Ceiling(left*10)/10).ToString("0.#")+"d";
             }

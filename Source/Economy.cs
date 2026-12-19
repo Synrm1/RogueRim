@@ -40,7 +40,13 @@ namespace RimRogue
         private List<Thing> parcels = new List<Thing>();
         private bool openingPending;
         private int genePurchases;
-        private int lastRPDay, rpHundredths;
+        private int lastRPDay, rpTenThousandths;
+
+        // Prestige credits only complete hundreds of MP. Each one adds one basis point.
+        private static decimal RecoveryRate(long creditedMP) => 1m + (creditedMP / 100) / 100m;
+        private static string RecoveryPercent(long creditedMP) => RecoveryRate(creditedMP).ToString("0.##")+"%";
+        private decimal DailyRP(int cap) => cap * RecoveryRate(wallet.prestigeMP) / 100m;
+        private decimal PartialRP => rpTenThousandths / 10000m;
 
         // Count elapsed days in this world. No credit for time at full capacity.
         private void RecoverRP()
@@ -48,10 +54,10 @@ namespace RimRogue
             int day=(Now-started)/Day;
             if(day<=lastRPDay || ChallengeActive("road")) return;
             int cap=MP;
-            long credit=rpHundredths+(long)(day-lastRPDay)*cap;
+            decimal credit=PartialRP+(day-lastRPDay)*DailyRP(cap);
             lastRPDay=day;
-            wallet.rp=(int)Math.Min(cap,wallet.rp+credit/100);
-            rpHundredths=wallet.rp==cap ? 0 : (int)(credit%100);
+            wallet.rp=(int)Math.Min(cap,wallet.rp+credit);
+            rpTenThousandths=wallet.rp==cap ? 0 : (int)((credit%1m)*10000m);
         }
 
         public Pawn Hero => hero;
@@ -92,7 +98,12 @@ namespace RimRogue
             SaveChallenges();
             SaveTrialHistory();
             Scribe_Values.Look(ref lastRPDay,"lastRPDay",-1,true);
-            Scribe_Values.Look(ref rpHundredths,"rpHundredths");
+            Scribe_Values.Look(ref rpTenThousandths,"rpTenThousandths",-1);
+            if (Scribe.mode==LoadSaveMode.LoadingVars && rpTenThousandths<0)
+            {
+                Scribe_Values.Look(ref rpTenThousandths,"rpHundredths");
+                rpTenThousandths*=100;
+            }
             Scribe_Deep.Look(ref board,"rogueTrials");
             if(board==null) board=new TrialBoard();
             Scribe_Values.Look(ref openingPending, "openingImprint");

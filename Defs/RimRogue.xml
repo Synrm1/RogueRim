@@ -10,7 +10,7 @@
   <ScenarioDef ParentName="ScenarioBase">
     <defName>RimRogue</defName>
     <label>Rim Rogue</label>
-    <description>You remember dying. You remember how to build a fire. Above you, the stars are unfamiliar.\n\nChoose one protagonist. Your first life starts naked and alone, with no supplies. At the start of every life, your RP fills to your available MP. Each day restores 1% of your available MP as RP. Story quests and Rogue Trials grant permanent MP for future lives.\n\nWhen you die, this colony stays behind. Carry your skills, passions, traits and permanent MP into a new life on another world.</description>
+    <description>You remember dying. You remember how to build a fire. Above you, the stars are unfamiliar.\n\nChoose one protagonist. Your first life starts naked and alone, with no supplies. At the start of every life, your RP fills to your available MP. Daily RP recovery starts at 1% of available MP and rises with prestige. Story quests and Rogue Trials grant permanent MP for future lives.\n\nWhen you die, this colony stays behind. Carry your skills, passions, traits and permanent MP into a new life on another world.</description>
     <scenario>
       <summary>A lone colonist starts again on a fresh planet after every death.</summary>
       <parts>

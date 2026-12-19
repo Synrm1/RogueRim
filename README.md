@@ -15,7 +15,7 @@ Disclaimer: Yes this is AI coded by Astra 6.2 and 6.3
 
 Your first life starts with **0 MP**. Earn **permanent MP** from Rogue Trials, Colony Legacy, story quests, Corruption Contracts and supported Vanilla Quests Expanded campaigns. It carries across lives until prestige. **Each prestige leaves you with 500 MP** before reservations. Drawbacks grant **temporary MP** only while selected and contribute nothing to prestige.
 
-Each life starts with **RP equal to available MP** after reservations. With no drawbacks selected, you begin your first life with **0 RP**. After each full day, you recover **1% of available MP as RP**, up to your current limit. Fractional points accumulate until you can receive a whole RP. At 150 MP you recover 3 RP every two days. Time at full RP gives no extra credit. Unspent RP expires at reincarnation.
+Each life starts with **RP equal to available MP** after reservations. With no drawbacks selected, you begin your first life with **0 RP**. Daily RP recovery starts at **1% of available MP** and increases permanently with prestige. You recover RP after each full day. Fractional points carry over. At the starting rate, 150 available MP restores 3 RP every two days. Recovery stops at full RP and unspent RP expires at reincarnation.
 
 Hover over the **RP / MP** balance to see permanent MP, temporary drawback MP, reservations, the scenario deposit and your RP limit. During a life it also shows daily recovery and the time until your next RP when you are below the limit.
 
@@ -429,10 +429,10 @@ Other mod endings are optional for prestige and grant no trait or quest slots. R
 Complete each required story ending available with your enabled expansions once. **Quests → Story quests** shows which endings still count toward this cycle. Between lives, open **Legacy → Prestige** to review the exact exchange and confirm. You can wait and earn more MP before prestiging.
 
 - Prestige refunds every MP purchase, including passions, traits and purchased endogenes. Prestige removes drawback traits and their temporary MP, and cancels unfinished contracts. Completed contracts contribute their permanent MP to the sacrifice. Scenario and biome choices reset. This gives you the full underlying MP balance.
-- Keep **500 MP**. Every full 100 MP sacrificed permanently adds **0.1%** to MP earnings. RP refills to your available MP when you start your next life.
-- For example, 8,259 MP after refunds leaves 7,759 MP to sacrifice, adding **7.7%**. A later 1,199 MP sacrifice adds 1.1%, bringing the total to **8.8%**.
+- Keep **500 MP**. Every full 100 MP sacrificed permanently adds **0.1% to MP earnings** and **0.01 percentage points to daily RP recovery**. The recovery rate has no cap. Your RP balance still stops at your available MP.
+- For example, 8,259 MP after refunds leaves 7,759 MP to sacrifice. That raises the permanent MP earnings bonus to **+7.7%** and daily RP recovery from **1% to 1.77%**. Sacrificing 1,199 MP at a later prestige brings those totals to **+8.8%** and **1.88%**.
 - Milestones, extra trait and quest slots, vault contents, Shards and Shard purchases persist. You keep the protagonist's own progress. Every required ending must be completed again after prestige. Extra completions from previous cycles do not count.
-- Prestige only boosts permanent MP earnings. Refunds and temporary MP adjustments earn no bonus.
+- Refunds and temporary MP adjustments earn no bonus.
 
 After you prestige, **Apotheosis** summarizes the cycle you just finished. It shows lives, elapsed years, companions recruited and lost, peak population, permanent MP earned, the highest-earning colony, endings and the rewards from prestige. Expand the entry in **History** to revisit it.
 
