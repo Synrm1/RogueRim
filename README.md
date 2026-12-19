@@ -78,7 +78,7 @@ Clicking **Quests** always opens **Rogue Trials** first. Select **Story quests**
 - On the world map, cart purchases go directly into the protagonist’s own caravan inventory, even if another caravan is selected. If the protagonist is outside a player-controlled caravan, return to their local map for normal delivery.
 - **Buy & install one** purchases a single compatible artificial part or implant for the protagonist, separately from the cart. The price is the single-item RP cost plus 20%, rounded up. Choose a location if prompted and confirm the purchase. Normal cart purchases still deliver the item without installing it.
 - Weather and random quests cost 50 RP, caravans 100, orbital traders 200 and psychic pulses 250. **Events → Random events** offers a positive event for 200 RP or a negative event for 100 RP. Only a successful event costs RP.
-- Story quests pay their full permanent MP reward on each new completion, including after a shop has unlocked. Void awakening awards 500 MP and 1 Shard each time and opens the Anomaly shop without ending the life. Ship Launch, Royal Ascent and Mechhive each award 1,000 MP. Archonexus awards 2,000 MP. These four endings start rebirth.
+- Story quests pay permanent MP on each new completion. Void Awakening and Mechhive each award **500 permanent MP** and let you keep playing. Void Awakening also awards 1 Shard and unlocks the Anomaly shop. Ship Launch and Royal Ascent each award 1,000 permanent MP. Archonexus awards 2,000 permanent MP. Those three endings start rebirth.
 - Spend Shards in **Anomaly** between lives. The shop includes creepjoiner powers from other mods. Anomaly traits never use regular trait slots. Refunding a Shard purchase returns its Shards without changing MP or RP. By default, Disturbing and Void Fascination grant MP while selected.
 - Royal Ascent opens temporary psylink upgrades at 500 RP per level. Vanilla psycasts cost 200 RP per level of the ability. RP purchases last for the current life. With Vanilla Psycasts Expanded, the configured level limit applies and individual psycasts are unavailable for purchase.
 - **Psycasts → Erase Heat** clears all of the protagonist’s neural heat for 1 RP per heat, rounded to the nearest whole RP with halves rounded up. You need enough RP for the full cost. This also works with Vanilla Psycasts Expanded.
@@ -410,6 +410,12 @@ The **Legacy** tab appears between lives after your first unlock. Each milestone
 - **Archonexus — Transcendence.** With Biotech, each completion adds **+1 permanent metabolic efficiency** to the protagonist. The first completion also unlocks archogenes. Implants and artificial parts last only for the current life.
 - **Void Awakening — Beyond Humanity.** Each completion grants **1 Shard**. Unspent Shards carry over between lives. Sign Corruption Contracts between lives. Survive 60 days in a single life to lift their colony-wide penalties and earn permanent MP. You can sign them again between lives.
 
+### Void Universe
+
+With [DLC Collaboration – Void Universe](https://steamcommunity.com/sharedfiles/filedetails/?id=3587277884), trigger Void Awakening on the Cerebrex core’s map and finish the combined finale. Your colony continues, so you can use any alliance benefits you earned.
+
+The combined finale counts as **Void Awakening and Mechhive** for prestige. Each pays 500 permanent MP before bonuses, for 1,000 permanent MP total. You earn the normal Shard, Mechhive milestones and any first-win slots still available for those two endings. Defeating the same core separately, before or after resolving the Void, pays the Mechhive portion only once. Starting the finale or choosing an alliance earns nothing by itself.
+
 ### Modded endings
 
 **Quests → Story quests** lists detected endings. All payouts below are permanent MP before your prestige bonus and repeat on each victory.
@@ -418,11 +424,12 @@ The **Legacy** tab appears between lives after your first unlock. Each milestone
 | --- | ---: | --- |
 | Vanilla Factions Expanded – Empire (Royal Parade) | 1,000 | +3 permanent psylink levels |
 | Vanilla Factions Expanded – Deserters (destroy the flagship) | 3,000 | +1 permanent psylink level |
-| Other detected mod victories | 1,000 | None |
+| Other detected mod victories that continue the current life | 500 | None |
+| Other detected mod victories that end the current life | 1,000 | None |
 
 Either Expanded branch completes Royal Ascent for the current prestige cycle. They share one first-win trait slot and one first-win quest slot. Each level above the vanilla cap of 6 becomes one random permanent psycast without repeats while powers remain. At level 5, Empire gives one level and two permanent psycasts. With Vanilla Psycasts Expanded, both branches grant levels only, including beyond level 6.
 
-Other mod endings are optional for prestige and grant no trait or quest slots. Rim Rogue discovers standard endgame quest nodes and generated endgame parts. Mods that directly start a custom victory countdown or show winning credits can appear on first victory. Mods with entirely private victory screens need individual support. Ordinary quest completions and opening the credits from a menu do not qualify.
+Other mod endings are optional for prestige and grant no trait or quest slots. Rim Rogue discovers standard endgame quest nodes and generated endgame parts. Mods that directly start a custom victory countdown or show winning credits can appear on first victory. If the credits return you to play and the protagonist remains alive in the world, you keep playing. A forced exit or the protagonist departing triggers rebirth. Cancelled countdowns, ordinary quest completions and menu credits give no rewards. Mods with private victory screens or custom transitions may need individual support.
 
 ### Prestige
 

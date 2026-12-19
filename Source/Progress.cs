@@ -20,7 +20,7 @@ namespace RimRogue
             new StoryGoal("Ship launch","Launch a ship with colonists aboard.",1000,w=>w.shipLaunches),
             new StoryGoal("Royal ascent","Leave the planet with the Imperial court.",1000,w=>w.royalAscents),
             new StoryGoal("Archonexus","Activate the Archonexus core.",2000,w=>w.archonexusWins),
-            new StoryGoal("Mechhive","Destroy or scavenge the Cerebrex core in the orbital mechhive.",1000,w=>w.mechhiveWins)
+            new StoryGoal("Mechhive","Destroy or scavenge the Cerebrex core in the orbital mechhive.",500,w=>w.mechhiveWins,false)
         };
         internal bool Enabled => name=="Mechhive" ? ModsConfig.OdysseyActive : name=="Void awakening" ? ModsConfig.AnomalyActive :
             name=="Royal ascent" ? ModsConfig.RoyaltyActive : name!="Archonexus" || ModsConfig.IdeologyActive;
@@ -133,6 +133,8 @@ namespace RimRogue
             Scribe_Values.Look(ref started,"arrival",-1);
             Scribe_Values.Look(ref earnedMP,"earnedMP");
             Scribe_Values.Look(ref outcome,"lifeOutcome");
+            Scribe_Values.Look(ref combinedAwakening,"voidUniverseAwakening",-1);
+            Scribe_Values.Look(ref combinedHive,"voidUniverseHive",-1);
         }
 
         private void Archive()
@@ -169,6 +171,11 @@ namespace RimRogue
         {
             if (memory!=null || q.State!=QuestState.EndedSuccess) return;
             if(settled.Contains(q.id))return;
+            if(q.id==combinedAwakening && VoidUniverseActive)
+            {
+                CompleteVoidUniverse();
+                return;
+            }
             if(VqeLine.For(q) is VqeLine line)
             {
                 CompleteExpandedQuest(q,line);

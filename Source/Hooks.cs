@@ -46,11 +46,18 @@ namespace RimRogue
             Watch(typeof(Verb),"TryCastNextBurstShot",null,nameof(CombatAction));
             Watch(typeof(QuestManager),"Notify_PawnBorn",nameof(Born));
             Watch(typeof(Quest),"End",nameof(Finished));
+            if(RogueRun.VoidUniverseActive)
+            {
+                Watch(typeof(GameComponent_Anomaly),"TriggerVoidAwakening",nameof(CombinedStart));
+                Watch(typeof(RimWorld.Utility.VoidAwakeningUtility),"EmbraceTheVoid",nameof(CombinedFinish));
+                Watch(typeof(RimWorld.Utility.VoidAwakeningUtility),"DisruptTheLink",nameof(CombinedFinish));
+            }
             Watch(typeof(ArchonexusCountdown),"EndGame",nameof(Archonexus));
             Watch(typeof(QuestPart_EndGame),"Notify_QuestSignalReceived",nameof(Finale),nameof(BeforeFinale));
             Watch(typeof(Screen_Credits),"PreOpen",nameof(Credits));
+            Watch(typeof(ShipCountdown),"CancelCountdown",nameof(CancelModCountdown));
             h.Patch(AccessTools.Method(typeof(ShipCountdown),"InitiateCountdown",new[]{typeof(string)}),
-                postfix:new HarmonyMethod(typeof(ModEndings),nameof(ModEndings.DirectVictory)));
+                postfix:new HarmonyMethod(typeof(Hooks),nameof(ModCountdown)));
             if (ModsConfig.BiotechActive)
             {
                 Watch(typeof(StatPart_MetabolismTotal),"CurveXGetter",nameof(MetabolicStat));
@@ -166,12 +173,14 @@ namespace RimRogue
             => __state=__instance.inSignal==__0.tag && !ShipCountdown.CountingDown;
         static void Finale(QuestPart_EndGame __instance,bool __state)
         {
-            if(__state && ShipCountdown.CountingDown) ModEndings.Signal(RogueRun.Live,__instance.quest?.root);
+            if(__state && ShipCountdown.CountingDown) ModEndings.Signal(RogueRun.Live,__instance.quest);
         }
+        static void ModCountdown() => ModEndings.DirectVictory(null);
+        static void CancelModCountdown() => RogueRun.Live?.ClearModCountdown();
         static void Credits(Screen_Credits __instance)
         {
             if(!__instance.wonGame) return;
-            ModEndings.DirectVictory();
+            ModEndings.DirectVictory(__instance);
             if(Current.Game?.GetComponent<RogueRun>()?.EndingLife==true) __instance.exitToMainMenu=false;
         }
     }

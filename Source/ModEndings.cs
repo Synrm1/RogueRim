@@ -12,7 +12,7 @@ namespace RimRogue
     internal static class ModEndings
     {
         internal const string Empire="VFEE_Parade", Deserters="VFED_DeserterEndgame";
-        internal const int Reward=1000, DeserterReward=3000;
+        internal const int ContinuingReward=500, Reward=1000, DeserterReward=3000;
         internal static bool HasEmpire => ModsConfig.RoyaltyActive && DefDatabase<QuestScriptDef>.GetNamedSilentFail(Empire)!=null;
         internal static bool HasDeserters => ModsConfig.RoyaltyActive && DefDatabase<QuestScriptDef>.GetNamedSilentFail(Deserters)!=null;
         internal static bool Branch(string id) => id==Empire || id==Deserters;
@@ -56,26 +56,34 @@ namespace RimRogue
             return known.Concat(wallet.modVictories.Where(x=>!known.ContainsKey(x.Key))).OrderBy(x=>x.Value);
         }
 
-        internal static void Signal(RogueRun run,QuestScriptDef d)
+        internal static void Signal(RogueRun run,Quest quest)
         {
+            var d=quest?.root;
             if(run==null || d==null) return;
             if(d.defName=="EndGame_RoyalAscent") run.Story("Royal ascent");
             else if(Branch(d.defName)) run.Story(d.defName);
-            else if(Optional(d)) run.ModVictory(Remember(d),known[d.defName]);
+            else if(Optional(d)) run.TrackModCountdown(Remember(d),known[d.defName],quest.id);
         }
 
         // Some code-only victories have neither a quest nor an EndGame node.
         // Only attribute a direct call from a loaded mod. Stop at a vanilla
         // countdown or quest part, even if a mod initiated the surrounding tick.
-        internal static void DirectVictory()
+        internal static void DirectVictory(Screen_Credits credits)
         {
             var run=RogueRun.Live;
             if(run==null) return;
             foreach(var frame in new StackTrace(false).GetFrames())
             {
-                var method=frame.GetMethod();
+                // Harmony wrappers can otherwise hide the vanilla victory handler and
+                // make a mod calling it look like an additional, unrelated ending.
+                var method=HarmonyLib.Harmony.GetOriginalMethodFromStackframe(frame) ?? frame.GetMethod();
                 var type=method?.DeclaringType;
-                if(type==typeof(ShipCountdown) && method.Name=="InitiateCountdown") continue;
+                if(type==typeof(ShipCountdown))
+                {
+                    if(method.Name=="InitiateCountdown") continue;
+                    if(method.Name=="CountdownEnded" && credits!=null) run.FinishModCountdown(credits);
+                    return;
+                }
                 if(type==null || type.Assembly==typeof(ModEndings).Assembly || type==typeof(Screen_Credits) ||
                     type==typeof(WindowStack) || type==typeof(Window) || type==typeof(GameVictoryUtility)) continue;
                 if(type.Assembly==typeof(Quest).Assembly) return;
@@ -83,7 +91,12 @@ namespace RimRogue
                 if(mod==null) return;
                 if(type.FullName=="VFED.MapComponent_FlagshipFight" && method.Name=="DamageFlagship")
                     run.Story(Deserters);
-                else run.ModVictory(mod.PackageId+"/"+type.FullName+"/"+method.Name,mod.Name);
+                else
+                {
+                    string id=mod.PackageId+"/"+type.FullName+"/"+method.Name;
+                    if(credits==null) run.TrackModCountdown(id,mod.Name);
+                    else run.ModVictory(id,mod.Name,credits.exitToMainMenu);
+                }
                 return;
             }
         }
@@ -107,14 +120,44 @@ namespace RimRogue
         internal IEnumerable<KeyValuePair<string,string>> OptionalEndings => ModEndings.Discover(wallet);
         internal bool WonOptional(string id) => wallet.modVictories.ContainsKey(id);
 
-        internal void ModVictory(string id,string name)
+        // A custom ship countdown is transient, just like ShipCountdown itself.
+        // Wait for winning credits so a cancelled countdown pays nothing.
+        private string pendingModId, pendingModName;
+        private int pendingModQuest=-1;
+
+        internal void TrackModCountdown(string id,string name,int questId=-1)
+        {
+            // QuestPart_EndGame increments this same counter for departing passengers.
+            launchesSeen=Find.StoryWatcher.statsRecord.colonistsLaunched;
+            pendingModId=id;
+            pendingModName=name;
+            pendingModQuest=questId;
+        }
+
+        internal void ClearModCountdown()
+        {
+            pendingModName=pendingModId=null;
+            pendingModQuest=-1;
+        }
+
+        internal void FinishModCountdown(Screen_Credits credits)
+        {
+            string id=pendingModId, name=pendingModName;
+            int questId=pendingModQuest;
+            ClearModCountdown();
+            if(id==null || (questId>=0 && !settled.Add(questId))) return;
+            ModVictory(id,name,credits.exitToMainMenu);
+        }
+
+        internal void ModVictory(string id,string name,bool exitToMenu)
         {
             if(Live!=this) return;
+            bool endsLife=exitToMenu || hero.Dead || hero.Destroyed;
             wallet.modVictories[id]=name;
             wallet.cycle.Ending(name);
-            int amount=EarnMP(ModEndings.Reward);
+            int amount=EarnMP(endsLife ? ModEndings.Reward : ModEndings.ContinuingReward);
             Messages.Message(name+"  ·  +"+amount+" permanent MP.",MessageTypeDefOf.PositiveEvent,false);
-            EndStoryLife(name);
+            if(endsLife) EndStoryLife(name);
         }
 
         private void EndStoryLife(string name)

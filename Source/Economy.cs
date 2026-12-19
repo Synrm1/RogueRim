@@ -85,6 +85,7 @@ namespace RimRogue
             {
                 InitProgress();
                 ReleaseRemovedPowers();
+                if(VoidUniverseActive && combinedAwakening<0 && memory==null) TrackVoidUniverse();
                 if(lastRPDay<0) lastRPDay=Math.Max(0,(Now-started)/Day);
             }
             if (Active && wallet == null) InitializeEconomy();

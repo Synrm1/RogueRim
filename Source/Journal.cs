@@ -111,7 +111,11 @@ namespace RimRogue
                     continue;
                 }
                 Price(y+4,story.reward);
-                RogueUI.Label(new Rect(12,y+27,row.width-24,23),story.objective,Color.white);
+                string objective=story.objective;
+                if(RogueRun.VoidUniverseActive && (story.name=="Mechhive" || story.name=="Void awakening"))
+                    objective+="  ·  Void Universe’s combined finale counts for both endings.";
+                RogueUI.Label(new Rect(12,y+27,row.width-24,23),objective.Truncate(row.width-24),Color.white);
+                TooltipHandler.TipRegion(row,objective);
                 string unlock=story.Unlock(owner);
                 string fate=story.endsLife ? "Begins a new life" : "Current life continues";
                 RogueUI.Label(new Rect(12,y+50,row.width-24,23),fate+(unlock==""?"":"  ·  "+unlock),RogueUI.Muted);
@@ -121,8 +125,9 @@ namespace RimRogue
             {
                 Widgets.DrawBoxSolid(new Rect(0,y,full.width,56),RogueUI.Panel);
                 RogueUI.Label(new Rect(12,y+4,full.width-218,24),entry.Value.Truncate(full.width-230),RogueUI.Cyan);
-                Price(y+4,ModEndings.Reward);
-                RogueUI.Label(new Rect(12,y+27,full.width-24,23),"Optional  ·  No trait or quest slots  ·  Begins a new life"+
+                RogueUI.Label(new Rect(full.width-212,y+4,198,23),"Optional  ·  No extra slots",RogueUI.Muted,GameFont.Small,TextAnchor.MiddleRight);
+                RogueUI.Label(new Rect(12,y+27,full.width-24,23),"Continues  +"+owner.PreviewMP(ModEndings.ContinuingReward).ToString("N0")+
+                    " permanent MP  ·  Rebirth  +"+owner.PreviewMP(ModEndings.Reward).ToString("N0")+" permanent MP"+
                     (owner.WonOptional(entry.Key) ? "  ·  Completed" : ""),RogueUI.Muted);
                 y+=60;
             }
