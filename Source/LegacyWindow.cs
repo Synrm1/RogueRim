@@ -27,7 +27,7 @@ namespace RimRogue
                 if(!tabs.Contains(legacyPage)) legacyPage=tabs[0];
                 float cell=Math.Min(190,area.width/tabs.Count);
                 for(int i=0;i<tabs.Count;i++)
-                    if(RogueUI.Button(new Rect(area.x+i*cell,area.y,cell-3,32),tabs[i],selected:legacyPage==tabs[i]))
+                    if(RogueUI.Tab(new Rect(area.x+i*cell,area.y,cell-3,32),tabs[i],selected:legacyPage==tabs[i]))
                     { legacyPage=tabs[i]; legacyScroll=Vector2.zero; }
                 var body=new Rect(area.x,area.y+40,area.width,area.height-40);
                 string title,quote;
@@ -40,7 +40,9 @@ namespace RimRogue
                     case "Prestige": title="Apotheosis"; quote="What will you give up to carry more into every life?"; break;
                     default: title="Beyond Humanity"; quote="Something followed you through the darkness. It recognizes you now."; break;
                 }
-                RogueUI.Label(new Rect(body.x,body.y,body.width,24),title+"    /    "+quote,RogueUI.Cyan);
+                RogueUI.Label(new Rect(body.x,body.y,body.width,24),title+"    /    "+quote,
+                    legacyPage=="Contracts" ? RogueUI.Crimson :
+                    legacyPage=="Prestige" || legacyPage=="Challenges" ? RogueUI.Amber : RogueUI.Cyan);
                 var content=new Rect(body.x,body.y+30,body.width,body.height-30);
                 switch (legacyPage)
                 {
@@ -114,15 +116,15 @@ namespace RimRogue
 
             private void Contracts(Rect r)
             {
-                RogueUI.Label(new Rect(0,r.y,r.width,50),"Every colonist shares the penalty. Survive 60 days in one life to lift it and earn permanent MP once per contract. Early death restarts the timer.",RogueUI.Gold);
+                RogueUI.Label(new Rect(0,r.y,r.width,50),"Every colonist shares the penalty. Survive 60 days in one life to lift it and earn permanent MP once per contract. Early death restarts the timer.",RogueUI.Crimson);
                 Rows(Below(r,56),Contract.All.Length,78,(i,row)=>{
                     var c=Contract.All[i];
                     bool signed=run.Signed(c);
-                    RogueUI.Label(new Rect(12,row.y+3,row.width-220,24),c.name+"  ·  "+Contract.Days+" days  ·  +"+run.NextContractReward(c.reward)+" permanent MP",RogueUI.Cyan);
+                    RogueUI.Label(new Rect(12,row.y+3,row.width-220,24),c.name+"  ·  "+Contract.Days+" days  ·  +"+run.NextContractReward(c.reward)+" permanent MP",RogueUI.Crimson);
                     RogueUI.Label(new Rect(12,row.y+25,row.width-220,22),c.effect,Color.white);
                     RogueUI.Label(new Rect(12,row.y+47,row.width-220,22),signed?"Signed  ·  Starts next life":"Available  ·  Repeatable between lives",RogueUI.Muted);
                     TooltipHandler.TipRegion(row.LeftPart(.65f),c.Def.description);
-                    if(RogueUI.Button(new Rect(row.xMax-195,row.y+17,188,38),signed?"Cancel contract":"Sign contract",true,signed))
+                    if(RogueUI.Button(new Rect(row.xMax-195,row.y+17,188,38),signed?"Cancel contract":"Sign contract",true,signed,accent:RogueUI.Crimson))
                         run.ToggleContract(c);
                 });
             }

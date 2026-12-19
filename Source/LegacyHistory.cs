@@ -69,7 +69,7 @@ namespace RimRogue
             float y=0;
             void Row(string text,Color color,bool heading=false,int key=-1)
             {
-                float height=Math.Max(34,Text.CalcHeight(text,width-24)+14);
+                float height=Math.Max(key>=0 ? 50 : 34,Text.CalcHeight(text,width-(key>=0 ? 74 : 24))+14);
                 rows.Add((new Rect(0,y,width,height),text,key,heading,color));
                 y+=height+4;
             }
@@ -92,9 +92,9 @@ namespace RimRogue
                 string entry=list[i];
                 int first=entry.IndexOf('\n');
                 int details=first<0 ? -1 : entry.IndexOf('\n',first+1);
-                if(details<0) { Row(entry,Color.white);continue; }
+                if(details<0) { Row(entry,RogueUI.Muted,false,i);continue; }
                 bool open=expandedLife==i;
-                Row((open ? "−  " : "+  ")+entry.Substring(0,details),RogueUI.Cyan,true,i);
+                Row((open ? "−  " : "+  ")+entry.Substring(0,details),RogueUI.Muted,true,i);
                 if(open)Row(entry.Substring(details+1),Color.white);
             }
             Widgets.BeginScrollView(r,ref journal,new Rect(0,0,width,Math.Max(r.height,y)));
@@ -102,7 +102,13 @@ namespace RimRogue
             {
                 if(row.box.yMax<journal.y || row.box.y>journal.y+r.height)continue;
                 Widgets.DrawBoxSolid(row.box,row.heading ? RogueUI.Surface : RogueUI.Panel);
-                RogueUI.Label(row.box.ContractedBy(10,5),row.text,row.color);
+                var caption=row.box.ContractedBy(10,5);
+                if(row.key>=0)
+                {
+                    DrawRecord(row.box,row.key);
+                    caption.xMin+=50;
+                }
+                RogueUI.Label(caption,row.text,row.color);
                 if(!row.heading)continue;
                 Widgets.DrawHighlightIfMouseover(row.box);
                 if(!Widgets.ButtonInvisible(row.box))continue;

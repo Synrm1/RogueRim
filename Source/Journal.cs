@@ -75,7 +75,7 @@ namespace RimRogue
             var full=new Rect(0,0,area.width-18,Math.Max(area.height,stories.Count*82+42+extra+contracts.Count*40+optional.Count*60+expanded.Count*60+(challenge==null ? 0 : 52)));
             Widgets.BeginScrollView(area,ref storyScroll,full);
             RogueUI.Label(new Rect(0,0,full.width,36),"Prestige "+owner.PrestigeCount+"   ·   "+owner.PrestigeBonus+" permanent MP earnings   ·   "+owner.CycleProgress+
-                (owner.CycleComplete?"   ·   Ready between lives in Legacy":"   ·   Complete each required ending"),RogueUI.Gold);
+                (owner.CycleComplete?"   ·   Ready between lives in Legacy":"   ·   Complete each required ending"),RogueUI.Amber);
             void Price(float top,int amount) => RogueUI.Label(new Rect(full.width-200,top,186,24),
                 "+"+owner.PreviewMP(amount).ToString("N0")+" permanent MP",RogueUI.Gold,GameFont.Small,TextAnchor.MiddleRight);
             float y=40;
@@ -92,19 +92,20 @@ namespace RimRogue
                 bool royal=story.name=="Royal ascent" && (empire || deserters);
                 var row=new Rect(0,y,full.width,78+(royal ? extra : 0));
                 Widgets.DrawBoxSolid(row,RogueUI.Panel);
-                RogueUI.Label(new Rect(12,y+4,row.width-218,24),story.name+(owner.WonThisCycle(story) ? "  ·  Complete" : "  ·  Needed")+
+                RogueUI.Insignia(new Rect(8,row.center.y-17,34,34),story.name,owner.HasEnding(story));
+                RogueUI.Label(new Rect(50,y+4,row.width-256,24),story.name+(owner.WonThisCycle(story) ? "  ·  Complete" : "  ·  Needed")+
                     (owner.HasEnding(story) ? "  ·  Trait and quest slots earned" : "  ·  First win gives +1 trait slot and +1 quest slot"),RogueUI.Cyan);
                 if(royal)
                 {
-                    RogueUI.Label(new Rect(12,y+27,row.width-218,23),empire ?
+                    RogueUI.Label(new Rect(50,y+27,row.width-256,23),empire ?
                         "Empire  ·  Royal Parade  ·  "+owner.BranchPreview(true) : story.Unlock(owner),Color.white);
                     Price(y+27,story.reward);
                     if(deserters)
                     {
-                        RogueUI.Label(new Rect(12,y+50,row.width-218,23),"Deserters  ·  Destroy the flagship  ·  "+owner.BranchPreview(false),Color.white);
+                        RogueUI.Label(new Rect(50,y+50,row.width-256,23),"Deserters  ·  Destroy the flagship  ·  "+owner.BranchPreview(false),Color.white);
                         Price(y+50,ModEndings.DeserterReward);
                     }
-                    RogueUI.Label(new Rect(12,y+50+extra,row.width-24,23),deserters ?
+                    RogueUI.Label(new Rect(50,y+50+extra,row.width-62,23),deserters ?
                         "Either branch begins a new life and counts for prestige. Both share the same slot rewards." :
                         "Begins a new life  ·  Permanent psylink level "+owner.LinkLevel,RogueUI.Muted);
                     y+=82+extra;
@@ -114,19 +115,20 @@ namespace RimRogue
                 string objective=story.objective;
                 if(RogueRun.VoidUniverseActive && (story.name=="Mechhive" || story.name=="Void awakening"))
                     objective+="  ·  Void Universe’s combined finale counts for both endings.";
-                RogueUI.Label(new Rect(12,y+27,row.width-24,23),objective.Truncate(row.width-24),Color.white);
+                RogueUI.Label(new Rect(50,y+27,row.width-62,23),objective.Truncate(row.width-62),Color.white);
                 TooltipHandler.TipRegion(row,objective);
                 string unlock=story.Unlock(owner);
                 string fate=story.endsLife ? "Begins a new life" : "Current life continues";
-                RogueUI.Label(new Rect(12,y+50,row.width-24,23),fate+(unlock==""?"":"  ·  "+unlock),RogueUI.Muted);
+                RogueUI.Label(new Rect(50,y+50,row.width-62,23),fate+(unlock==""?"":"  ·  "+unlock),RogueUI.Muted);
                 y+=82;
             }
             foreach(var entry in optional)
             {
                 Widgets.DrawBoxSolid(new Rect(0,y,full.width,56),RogueUI.Panel);
-                RogueUI.Label(new Rect(12,y+4,full.width-218,24),entry.Value.Truncate(full.width-230),RogueUI.Cyan);
+                RogueUI.Insignia(new Rect(8,y+11,34,34),null,owner.WonOptional(entry.Key));
+                RogueUI.Label(new Rect(50,y+4,full.width-256,24),entry.Value.Truncate(full.width-268),RogueUI.Cyan);
                 RogueUI.Label(new Rect(full.width-212,y+4,198,23),"Optional  ·  No extra slots",RogueUI.Muted,GameFont.Small,TextAnchor.MiddleRight);
-                RogueUI.Label(new Rect(12,y+27,full.width-24,23),"Continues  +"+owner.PreviewMP(ModEndings.ContinuingReward).ToString("N0")+
+                RogueUI.Label(new Rect(50,y+27,full.width-62,23),"Continues  +"+owner.PreviewMP(ModEndings.ContinuingReward).ToString("N0")+
                     " permanent MP  ·  Rebirth  +"+owner.PreviewMP(ModEndings.Reward).ToString("N0")+" permanent MP"+
                     (owner.WonOptional(entry.Key) ? "  ·  Completed" : ""),RogueUI.Muted);
                 y+=60;
@@ -137,10 +139,11 @@ namespace RimRogue
                 Widgets.DrawBoxSolid(row,RogueUI.Panel);
                 int count=line.stages.Count(owner.CompletedStage);
                 int earned=line.stages.Where(owner.CompletedStage).Sum(s=>s.reward);
+                RogueUI.Insignia(new Rect(8,y+11,34,34),null,count==line.stages.Length);
                 string progress=count==line.stages.Length ? "Complete" : count+" / "+line.stages.Length;
-                RogueUI.Label(new Rect(12,y+4,full.width-265,24),line.name+"  ·  "+progress,RogueUI.Cyan);
+                RogueUI.Label(new Rect(50,y+4,full.width-303,24),line.name+"  ·  "+progress,RogueUI.Cyan);
                 RogueUI.Label(new Rect(full.width-252,y+4,238,24),earned+" / 250 base permanent MP",RogueUI.Gold,GameFont.Small,TextAnchor.MiddleRight);
-                RogueUI.Label(new Rect(12,y+27,full.width-24,23),"Vanilla Quests Expanded  ·  Optional  ·  Hover for stage rewards",RogueUI.Muted);
+                RogueUI.Label(new Rect(50,y+27,full.width-62,23),"Vanilla Quests Expanded  ·  Optional  ·  Hover for stage rewards",RogueUI.Muted);
                 string stages=string.Join("\n",line.stages.Select(s=>(owner.CompletedStage(s) ? "Complete  ·  " : "")+
                     s.label+"  +"+s.reward+" permanent MP"));
                 TooltipHandler.TipRegion(row,stages+"\n\nBase rewards before prestige. Each stage pays once this life. Side quests grant no MP.");
@@ -148,7 +151,7 @@ namespace RimRogue
             }
             foreach(var c in contracts)
             {
-                RogueUI.Label(new Rect(10,y,full.width-20,36),c.name+"  ·  All colonists  ·  "+c.effect+"  ·  "+owner.ContractProgress(c),RogueUI.Gold);
+                RogueUI.Label(new Rect(10,y,full.width-20,36),c.name+"  ·  All colonists  ·  "+c.effect+"  ·  "+owner.ContractProgress(c),RogueUI.Crimson);
                 y+=40;
             }
             Widgets.EndScrollView();
@@ -157,8 +160,8 @@ namespace RimRogue
         private void DrawQuests(float width,float height)
         {
             float tab=width/2;
-            if(RogueUI.Button(new Rect(0,0,tab-3,35),"Rogue Trials",selected:showTrials)) showTrials=true;
-            if(RogueUI.Button(new Rect(tab,0,tab,35),"Story quests",selected:!showTrials)) showTrials=false;
+            if(RogueUI.Tab(new Rect(0,0,tab-3,35),"Rogue Trials",selected:showTrials)) showTrials=true;
+            if(RogueUI.Tab(new Rect(tab,0,tab,35),"Story quests",selected:!showTrials)) showTrials=false;
             var area=new Rect(0,45,width,height-45);
             if(showTrials) DrawTrials(area);
             else DrawStories(area);

@@ -51,7 +51,7 @@ namespace RimRogue
             {
                 GeneDef gene = foundGenes[i];
                 var row = new Rect(0, i * 46, inside.width, 42);
-                Widgets.DrawBoxSolid(row, i % 2 == 0 ? RogueUI.Panel : RogueUI.Surface);
+                RogueUI.GeneRow(row, i);
                 ShopFilters.GeneIcon(new Rect(5, row.y + 3, 36, 36), gene);
                 RogueUI.Label(new Rect(48, row.y, row.width - 302, 42), ShopFilters.GeneName(gene).Truncate(row.width - 302), Color.white);
                 RogueUI.Label(new Rect(row.xMax - 245, row.y, 102, 42), gene.biostatCpx + " complexity", RogueUI.Muted);

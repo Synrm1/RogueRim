@@ -97,11 +97,12 @@ namespace RimRogue
 
         internal static void GeneIcon(Rect r, GeneDef def)
         {
+            RogueUI.Icon(r.ExpandedBy(2),RogueUI.Glyph.Hex,RogueUI.Cyan);
             var original = GUI.color;
             try
             {
                 GUI.color = def.IconColor;
-                Widgets.DrawTextureFitted(r,def.Icon,1f);
+                Widgets.DrawTextureFitted(r.ContractedBy(5),def.Icon,1f);
             }
             finally { GUI.color = original; }
             var color = def.skinColorOverride ?? def.skinColorBase ?? def.hairColorOverride;

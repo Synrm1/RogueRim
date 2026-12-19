@@ -87,8 +87,10 @@ namespace RimRogue
             Scribe_Values.Look(ref biome, "biomeChoice");
             Scribe_Collections.Look(ref upgrades, "upgrades", LookMode.Value, LookMode.Value);
             Scribe_Collections.Look(ref history, "history", LookMode.Value);
+            Scribe_Collections.Look(ref engravings, "historyEngravings", LookMode.Value, LookMode.Value);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
+                engravings = engravings ?? new Dictionary<int,string>();
                 history = history ?? new List<string>();
                 upgrades = upgrades ?? new Dictionary<string,int>();
                 shardUpgrades = shardUpgrades ?? new Dictionary<string,int>();
@@ -105,6 +107,7 @@ namespace RimRogue
         private int started = -1, earnedMP;
         internal string outcome;
         internal List<string> History => wallet.history;
+        internal IReadOnlyDictionary<int,string> Engravings => wallet.engravings;
         private int Now => Find.TickManager.TicksGame;
 
         internal static RogueRun Live

@@ -38,6 +38,7 @@ namespace RimRogue
         public override void DoWindowContents(Rect rect)
         {
             if (owner == null || owner != Current.Game.GetComponent<RogueRun>()) return;
+            RogueUI.Backdrop(rect);
             RogueUI.Header(new Rect(0, 0, rect.width, 80), owner, "RIM ROGUE  /  ARCHOTECH IMPRINT");
             if(!VisibleSection(page)) Select(Section.Overview);
             int count = sections.Count(VisibleSection);
@@ -46,7 +47,7 @@ namespace RimRogue
             foreach (var section in sections)
             {
                 if (!VisibleSection(section)) continue;
-                if (RogueUI.Button(new Rect(index++ * cell, 88, cell - 3, 34), section.ToString(), selected: page == section)) Select(section);
+                if (RogueUI.Tab(new Rect(index++ * cell, 88, cell - 3, 34), section.ToString(), selected: page == section)) Select(section);
             }
             var viewport = new Rect(0, 132, rect.width, rect.height - 132);
             bool compact = viewport.height < 340 || viewport.width < 540;
@@ -104,9 +105,7 @@ namespace RimRogue
                 RogueUI.PassionIcon(new Rect(row.xMax-32-numberWidth,row.center.y-13,20,20),skill.passion);
                 RogueUI.Label(new Rect(row.xMax-13-numberWidth,y,numberWidth,row.height-6),skill.Level.ToString(),RogueUI.Gold,GameFont.Small,TextAnchor.MiddleRight);
                 var bar=new Rect(x+12,row.yMax-7,column-24,3);
-                Widgets.DrawBoxSolid(bar,RogueUI.Surface);
-                bar.width*=Mathf.Clamp01(skill.Level/20f);
-                Widgets.DrawBoxSolid(bar,skill.Level>20 ? RogueUI.Gold : RogueUI.Cyan);
+                RogueUI.SkillBar(bar,skill.Level);
             }
             Widgets.EndScrollView();
 

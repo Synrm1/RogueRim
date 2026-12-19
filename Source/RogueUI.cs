@@ -8,14 +8,13 @@ using Verse;
 namespace RimRogue
 {
     [StaticConstructorOnStartup]
-    internal static class RogueUI
+    internal static partial class RogueUI
     {
-        internal static readonly Color Panel = new Color32(27, 39, 45, 255);
-        internal static readonly Color Surface = new Color32(37, 54, 60, 255);
-        internal static readonly Color Cyan = new Color32(123, 224, 211, 255);
-        internal static readonly Color Gold = new Color32(246, 201, 131, 255);
-        internal static readonly Color Muted = new Color32(195, 207, 207, 255);
-        private static readonly Texture2D horizon = ContentFinder<Texture2D>.Get("RimRogue/Horizon");
+        internal static readonly Color Panel = new Color32(20, 30, 45, 227);
+        internal static readonly Color Surface = new Color32(32, 46, 64, 235);
+        internal static readonly Color Cyan = new Color32(100, 224, 255, 255);
+        internal static readonly Color Gold = new Color32(250, 214, 148, 255);
+        internal static readonly Color Muted = new Color32(187, 202, 222, 255);
         private static readonly Texture2D mark = ContentFinder<Texture2D>.Get("RimRogue/Imprint");
 
         internal static List<T> OrderedSkills<T>(IEnumerable<T> skills, Func<T,SkillDef> definition) =>
@@ -36,49 +35,47 @@ namespace RimRogue
             GUI.color = previousColor;
         }
 
-        internal static void Header(Rect r, RogueRun run, string caption)
+        internal static void Header(Rect r, RogueRun run, string caption, Sky sky = Sky.Living)
         {
-            GUI.DrawTexture(r, horizon, ScaleMode.StretchToFill);
-            Widgets.DrawBoxSolid(new Rect(r.x, r.y, 3, r.height), Cyan);
+            Banner(r, sky);
             var portrait = new Rect(r.x + 14, r.y + 9, 62, 62);
             Widgets.DrawBoxSolid(portrait, Panel);
             if (run.Hero != null)
-                GUI.DrawTexture(portrait, PortraitsCache.Get(run.Hero, portrait.size, Rot4.South));
+                GUI.DrawTexture(portrait, Portrait(run.Hero));
             else GUI.DrawTexture(portrait.ContractedBy(9), mark);
+            Frame(portrait, Steel, .6f, 14);
+
             float left = portrait.xMax + 12;
-            string balance = run.RP + " RP / " + run.MP + " MP";
-            // A tooltip or another control may have left a different font active.
-            // Measure with the drawing fonts and keep ordinary balance changes inside a stable badge.
-            const GameFont balanceFont = GameFont.Small;
+            string rp = run.RP + " RP", mp = run.MP + " MP";
+            // Use the drawing fonts regardless of which tooltip was active last frame.
             var previousFont = Text.Font;
-            float walletWidth, nameWidth;
+            float walletWidth, rpWidth, mpWidth, nameWidth;
             string name;
             try
             {
-                Text.Font = balanceFont;
-                walletWidth = Math.Max(176f, Mathf.Ceil(Text.CalcSize(balance).x) + 24f);
-                nameWidth = r.xMax - walletWidth - left - 16;
+                Text.Font = GameFont.Small;
+                rpWidth = Mathf.Ceil(Text.CalcSize(rp).x);
+                mpWidth = Mathf.Ceil(Text.CalcSize(mp).x);
+                walletWidth = Math.Max(206f, rpWidth + mpWidth + 88f);
+                nameWidth = Math.Max(1, r.xMax - walletWidth - left - 20);
                 Text.Font = GameFont.Medium;
                 name = run.ProtagonistName.Truncate(nameWidth);
             }
             finally { Text.Font = previousFont; }
-            Label(new Rect(left, r.y + 7, nameWidth, 19), caption, Cyan, GameFont.Tiny);
+            Label(new Rect(left, r.y + 7, nameWidth, 19), caption, sky == Sky.Prestige ? Amber : sky == Sky.Between ? Shard : Cyan, GameFont.Tiny);
             Label(new Rect(left, r.y + 23, nameWidth, 29), name, Color.white, GameFont.Medium);
             Label(new Rect(left, r.y + 53, nameWidth, 21), "Life " + run.Life, Muted);
             var wallet = new Rect(r.xMax - walletWidth - 14, r.y + 20, walletWidth, 40);
-            Widgets.DrawBoxSolid(wallet, Panel);
-            Label(wallet, balance, Gold, balanceFont, TextAnchor.MiddleCenter);
-            if(Mouse.IsOver(wallet)) TooltipHandler.TipRegion(wallet, run.BalanceTooltip());
-        }
-
-        internal static bool Button(Rect r, string label, bool active = true, bool selected = false, string hint = null)
-        {
-            Widgets.DrawBoxSolid(r, selected ? new Color32(45, 83, 83, 255) : active ? Surface : Panel);
-            if (selected) Widgets.DrawBoxSolid(new Rect(r.x, r.yMax - 3, r.width, 3), Cyan);
-            if (active) Widgets.DrawHighlightIfMouseover(r);
-            Label(r.ContractedBy(2), label, selected ? Cyan : active ? Color.white : new Color32(151, 163, 168, 255), GameFont.Small, TextAnchor.MiddleCenter);
-            if (!string.IsNullOrEmpty(hint)) TooltipHandler.TipRegion(r, hint);
-            return active && Widgets.ButtonInvisible(r);
+            Widgets.DrawBoxSolid(wallet, Alpha(Midnight, .86f));
+            Frame(wallet, Steel, .54f, 12);
+            float x = Mathf.Floor(wallet.center.x - (rpWidth + mpWidth + 64) / 2);
+            Icon(new Rect(x, wallet.y + 10, 20, 20), Glyph.Rogue, Cyan);
+            Label(new Rect(x + 24, wallet.y, rpWidth + 2, 40), rp, Cyan);
+            x += rpWidth + 24;
+            Label(new Rect(x, wallet.y, 16, 40), "/", Muted, GameFont.Small, TextAnchor.MiddleCenter);
+            Icon(new Rect(x + 16, wallet.y + 10, 20, 20), Glyph.Max, Gold);
+            Label(new Rect(x + 40, wallet.y, mpWidth + 2, 40), mp, Gold);
+            if (Mouse.IsOver(wallet)) TooltipHandler.TipRegion(wallet, run.BalanceTooltip());
         }
 
         internal const string EfficiencyRule = "At −5 metabolic efficiency or lower, all gene purchases are locked. A purchase cannot take you below −5. Each Archonexus ending permanently adds +1.";
@@ -94,6 +91,7 @@ namespace RimRogue
         {
             var rect = new Rect(right - ArchogeneWidth, y, ArchogeneWidth, 30);
             Widgets.DrawBoxSolid(rect, Surface);
+            Frame(rect, run.Archogenes ? Cyan : Gold, .35f, 9);
             Widgets.DrawHighlightIfMouseover(rect);
             Label(rect, run.Archogenes ? "Archogenes unlocked" : "Archogenes locked  ?",
                 run.Archogenes ? Cyan : Gold, GameFont.Small, TextAnchor.MiddleCenter);

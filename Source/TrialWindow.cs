@@ -69,8 +69,7 @@ namespace RimRogue
             var state=owner.Running(t.id);
             bool active=state!=null;
             var tint=tierColors[(int)t.tier];
-            Widgets.DrawBoxSolid(card,RogueUI.Panel);
-            Widgets.DrawBoxSolid(new Rect(0,card.y,4,card.height),tint);
+            RogueUI.TrialFrame(card,tint,(int)t.tier);
             float width=card.width-194;
             var title=new Rect(15,card.y+4,width,25);
             RogueUI.Label(title,t.title+"   ·   "+t.group+"   /   "+t.tier,tint);

@@ -93,10 +93,13 @@ namespace RimRogue
         }
         public override void DoWindowContents(Rect r)
         {
-            Widgets.DrawBoxSolid(new Rect(0,0,r.width,3),RogueUI.Cyan);
-            RogueUI.Label(new Rect(0,9,r.width,38),title,RogueUI.Gold,GameFont.Medium,TextAnchor.MiddleCenter);
+            RogueUI.Backdrop(r,RogueUI.Sky.Prestige);
+            var banner=new Rect(0,0,r.width,80);
+            RogueUI.Banner(banner,RogueUI.Sky.Prestige);
+            Widgets.DrawBoxSolid(banner.ContractedBy(1),new Color32(8,10,17,149));
+            RogueUI.Label(new Rect(0,9,r.width,38),title,RogueUI.Amber,GameFont.Medium,TextAnchor.MiddleCenter);
             RogueUI.Label(new Rect(0,49,r.width,28),"The universe forgets. You do not.",RogueUI.Muted,GameFont.Small,TextAnchor.MiddleCenter);
-            RogueUI.Label(new Rect(0,84,r.width,42),gains,RogueUI.Cyan,GameFont.Small,TextAnchor.MiddleCenter);
+            RogueUI.Label(new Rect(0,84,r.width,42),gains,RogueUI.Grace,GameFont.Small,TextAnchor.MiddleCenter);
             var box=new Rect(0,132,r.width,r.height-183);
             Widgets.DrawBoxSolid(box,RogueUI.Panel);
             var area=box.ContractedBy(12);
@@ -104,7 +107,7 @@ namespace RimRogue
             Widgets.BeginScrollView(area,ref scroll,inner);
             RogueUI.Label(inner,summary,Color.white,GameFont.Small,TextAnchor.UpperLeft);
             Widgets.EndScrollView();
-            if(RogueUI.Button(new Rect(r.center.x-112,r.height-41,224,40),"Continue",selected:true))Close();
+            if(RogueUI.Button(new Rect(r.center.x-112,r.height-41,224,40),"Continue",selected:true,accent:RogueUI.Amber))Close();
         }
     }
 }

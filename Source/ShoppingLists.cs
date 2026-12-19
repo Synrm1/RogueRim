@@ -150,7 +150,7 @@ namespace RimRogue
                 {
                     if(cart.AddList(list,run.RP,out notice))Close();
                 }
-                if(Widgets.ButtonText(new Rect(row.xMax-41,row.y+7,34,34),"×"))
+                if(RogueUI.Button(new Rect(row.xMax-41,row.y+7,34,34),"×"))
                     Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("Delete saved list "+list.name+"?",()=>lists.Remove(list)));
             }
             Widgets.EndScrollView();

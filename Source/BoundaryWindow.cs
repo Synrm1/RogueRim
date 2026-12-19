@@ -30,7 +30,12 @@ namespace RimRogue
             public override void DoWindowContents(Rect r)
             {
                 bool first = run.memory == null;
-                RogueUI.Header(new Rect(0, 0, r.width, 80), run, first ? "RIM ROGUE  /  ARCHOTECH IMPRINT" : "RIM ROGUE  /  BETWEEN LIVES");
+                var sky = first ? RogueUI.Sky.Living :
+                    page == "Legacy" && (legacyPage == "Prestige" || legacyPage == "Challenges")
+                        ? RogueUI.Sky.Prestige : RogueUI.Sky.Between;
+                RogueUI.Backdrop(r, sky);
+                RogueUI.Header(new Rect(0, 0, r.width, 80), run, first ? "RIM ROGUE  /  ARCHOTECH IMPRINT" : "RIM ROGUE  /  BETWEEN LIVES", sky);
+                if (!first) CaptureEngraving();
                 string intro = page=="Guide" ? "A note in your own handwriting, dated three hundred years from now." :
                     first ? "Choose what your soul will carry. Reserved MP lowers your RP limit." :
                     (run.outcome ?? "Life ended")+"  ·  "+(run.wallet.scenario==null?"Solo start":DefDatabase<ScenarioDef>.GetNamedSilentFail(run.wallet.scenario)?.label)+
@@ -46,7 +51,7 @@ namespace RimRogue
                 }
                 float cell=r.width/pages.Count;
                 for(int j=0;j<pages.Count;j++)
-                    if(RogueUI.Button(new Rect(j*cell,121,cell-3,34),pages[j],true,page==pages[j]))
+                    if(RogueUI.Tab(new Rect(j*cell,121,cell-3,34),pages[j],page==pages[j]))
                     { page=pages[j]; options=null; query=""; scroll=Vector2.zero; }
                 var area=new Rect(0,166,r.width,r.height-220);
                 if(page=="Guide") Guide(area);
@@ -65,11 +70,20 @@ namespace RimRogue
                 }
                 else if(RogueUI.Button(new Rect(r.width-220,r.yMax-39,220,38), first ? "Enter colony" : "Begin life "+(run.Life+1), selected:true))
                 {
-                    Close(false);
-                    if(first) run.EnterColony();
-                    else run.BeginNextLife();
+                    if(first)
+                    {
+                        Close(false);
+                        run.EnterColony();
+                    }
+                    else StartRebirth();
                 }
             }
+            private void StartRebirth()
+            {
+                if (run.IdeologyFileReady() && !Find.WindowStack.IsOpen<RebirthVeil>())
+                    Find.WindowStack.Add(new RebirthVeil(this, run));
+            }
+
             private void Guide(Rect area)
             {
                 var entries = new[]
@@ -90,10 +104,14 @@ namespace RimRogue
                 {
                     bool warning=i==3;
                     var row=new Rect(0,y,width,heights[i]);
-                    Color ink=warning ? RogueUI.Gold : RogueUI.Cyan;
+                    Color ink=warning || i==2 ? RogueUI.Gold : RogueUI.Cyan;
                     Widgets.DrawBoxSolid(row,warning ? new Color32(58,47,35,255) : RogueUI.Panel);
                     Widgets.DrawBoxSolid(new Rect(0,y,3,row.height),ink);
-                    RogueUI.Label(new Rect(15,y,left-23,row.height),entries[i].Item1,ink);
+                    bool currency=i==1 || i==2;
+                    if(currency) RogueUI.Icon(new Rect(10,row.center.y-10,20,20),
+                        i==1 ? RogueUI.Glyph.Rogue : RogueUI.Glyph.Max,ink);
+                    float inset=currency ? 33 : 15;
+                    RogueUI.Label(new Rect(inset,y,left-inset-4,row.height),entries[i].Item1,ink);
                     RogueUI.Label(new Rect(left,y,body,row.height),entries[i].Item2,Color.white);
                     y+=row.height+6;
                 }

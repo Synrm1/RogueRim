@@ -126,7 +126,9 @@ namespace RimRogue
                     if(genes) RogueUI.Label(note,"200 MP / complexity + 500 / arc",RogueUI.Muted);
                     else
                     {
-                        RogueUI.Label(note,run.Shards+" / "+run.wallet.awakenings+" Shards available  ·  Traits use no slots",RogueUI.Cyan);
+                        RogueUI.Icon(new Rect(note.x,note.y+4,22,22),RogueUI.Glyph.Shard,RogueUI.Shard);
+                        note.xMin+=26;
+                        RogueUI.Label(note,run.Shards+" / "+run.wallet.awakenings+" Shards available  ·  Traits use no slots",RogueUI.Shard);
                         TooltipHandler.TipRegion(note,"Every Void Awakening grants 1 Shard. Refund a selection to recover its original cost. Adjust prices in Rim Rogue settings.");
                     }
                 }
@@ -157,7 +159,9 @@ namespace RimRogue
                     int delta=run.Delta(o);
                     string block=run.Block(o);
                     Rect row=new Rect(0,i*45,full.width,42);
-                    Widgets.DrawBoxSolid(row,i%2==0?RogueUI.Panel:RogueUI.Surface);
+                    if(genes) RogueUI.GeneRow(row,i);
+                    else if(page=="Anomaly") RogueUI.VoidRow(row,i);
+                    else Widgets.DrawBoxSolid(row,i%2==0?RogueUI.Panel:RogueUI.Surface);
                     if(o.def is GeneDef g) ShopFilters.GeneIcon(new Rect(6,row.y+4,34,34),g);
                     float x=o.def is GeneDef?48:10;
                     RogueUI.Label(new Rect(x,row.y,row.width-x-270,42),o.name.Truncate(row.width-x-270),Color.white);
@@ -165,11 +169,11 @@ namespace RimRogue
                     int reserved=paid ? -delta : o.cost;
                     string Unit(int n)=>run.UsesShards(o) ? (n==1 ? " Shard" : " Shards") : " MP";
                     string price=reserved<0 ? "+"+Math.Abs(reserved)+" MP\nTemporary" : reserved+Unit(reserved);
-                    RogueUI.Label(new Rect(row.xMax-259,row.y,102,42),price,RogueUI.Gold);
+                    RogueUI.Label(new Rect(row.xMax-259,row.y,102,42),price,run.UsesShards(o) ? RogueUI.Shard : RogueUI.Gold);
                     int need=delta-run.Balance(o);
                     string label=block ?? (paid?(delta>0?"Return bonus":"Refund"):need>0?"Need "+need+Unit(need):"Select");
                     string hint=block=="At limit" || block=="Below -5" ? RogueUI.EfficiencyRule : o.info;
-                    if(RogueUI.Button(new Rect(row.xMax-154,row.y+4,149,34),label,block==null && need<=0,paid,hint))
+                    if(RogueUI.Button(new Rect(row.xMax-154,row.y+4,149,34),label,block==null && need<=0,paid,hint,run.UsesShards(o) ? RogueUI.Shard : RogueUI.Gold))
                     {
                         if(run.UsesShards(o)) run.Toggle(o);
                         else Confirm(delta,()=>run.Toggle(o));

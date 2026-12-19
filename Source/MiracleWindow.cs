@@ -17,12 +17,13 @@ namespace RimRogue
                 var box=new Rect(x,0,half,48);
                 Widgets.DrawBoxSolid(box,RogueUI.Panel);
                 Widgets.DrawBoxSolid(new Rect(x,0,3,48),tint);
-                RogueUI.Label(new Rect(x+12,0,half-74,48),label,RogueUI.Muted);
+                RogueUI.Icon(new Rect(x+10,10,28,28),RogueUI.Glyph.Grace,tint);
+                RogueUI.Label(new Rect(x+44,0,half-120,48),label,RogueUI.Muted);
                 RogueUI.Label(new Rect(x+half-74,0,62,48),value.ToString("N0"),tint,GameFont.Medium,TextAnchor.MiddleRight);
                 TooltipHandler.TipRegion(box,"Earn 1 Miracle Point per prestige and 1 more for every full 10,000 Max Points sacrificed. Miracle Points refill with each new life.");
             }
-            Balance(0,"Available Miracle Points",owner.MiraclePoints,RogueUI.Gold);
-            Balance(half+8,"Maximum Miracle Points",owner.MaximumMiraclePoints,RogueUI.Cyan);
+            Balance(0,"Available Miracle Points",owner.MiraclePoints,RogueUI.Grace);
+            Balance(half+8,"Maximum Miracle Points",owner.MaximumMiraclePoints,RogueUI.Grace);
 
             var areaList=new Rect(0,58,area.width,area.height-58);
             float step=area.width<720 ? 91 : 68;
@@ -39,12 +40,12 @@ namespace RimRogue
                 int cost=RogueRun.MiracleCost(power);
                 string price=cost==1 ? "1 Miracle Point" : cost+" Miracle Points";
                 string block=owner.MiracleBlock(power);
-                RogueUI.Label(new Rect(12,row.y+4,row.width-180,25),name,RogueUI.Cyan);
+                RogueUI.Label(new Rect(12,row.y+4,row.width-180,25),name,RogueUI.Grace);
                 RogueUI.Label(new Rect(12,row.y+30,row.width-180,row.height-30),detail,RogueUI.Muted,GameFont.Small,TextAnchor.UpperLeft);
                 var button=new Rect(row.xMax-158,row.center.y-19,148,38);
                 string label=block=="Insufficient points" ? price : block??price;
                 string hint=price+"\n"+detail+(block==null ? "" : "\n"+block);
-                if(RogueUI.Button(button,label,block==null,block==null,hint))
+                if(RogueUI.Button(button,label,block==null,block==null,hint,RogueUI.Grace))
                 {
                     var run=owner;
                     var map=Find.CurrentMap;
