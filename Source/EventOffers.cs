@@ -108,6 +108,7 @@ namespace RimRogue
                 }
             yield return Native("quest","Quests","Random quest offer",50,0,"CommsConsole",
                 "Request a new quest using the active storyteller and loaded quest definitions.","GiveQuest_Random");
+            foreach(var offer in ExpansionOffers(map))yield return offer;
             yield return Random("positive","Random Positive Event",200,0,Pool.Positive,"MealFine","Trigger one eligible beneficial event.");
             yield return Random("negative","Random Negative Event",100,0,Pool.Negative,"MeleeWeapon_Knife","Trigger one eligible harmful event, possibly a major threat.");
         }

@@ -43,6 +43,7 @@ namespace RimRogue
         private static string IncidentBlock(IncidentDef def,Map map,bool forced,Faction faction=null,TraderKindDef trader=null)
         {
             if(def?.category==null || def.targetTags==null)return "Event not installed";
+            if(expansions.ContainsKey(def.defName) && ExpansionBlock(def,map) is string unavailable)return unavailable;
             var p=Parameters(def,map,forced,faction,trader);
             if(!def.TargetAllowed(p.target))return "Unsupported map";
             if(faction!=null)
@@ -113,6 +114,7 @@ namespace RimRogue
                     if(pool==Pool.Void ? !(d.IsAnomalyIncident && d.category==IncidentCategoryDefOf.ThreatBig) :
                         !MatchesEvent(d,pool==Pool.Positive))continue;
                     if(d.targetTags==null || !d.TargetAllowed(map) || d.Worker.BaseChanceThisGame<=0f)continue;
+                    if(expansions.ContainsKey(d.defName) && ExpansionBlock(d,map)!=null)continue;
                     var p=StorytellerUtility.DefaultParmsNow(d.category,map);
                     if(d.Worker.CanFireNow(p) && (!execute || d.Worker.TryExecute(p)))return true;
                 }
@@ -126,6 +128,8 @@ namespace RimRogue
 
         private static bool MatchesEvent(IncidentDef def, bool positive)
         {
+            if(From(def,VeePackage) || From(def,LeoPackage))
+                return expansions.TryGetValue(def.defName,out var entry) && entry.pool==(positive?Pool.Positive:Pool.Negative);
             if (def.category == null || def.category == IncidentCategoryDefOf.Special ||
                 def.category == IncidentCategoryDefOf.GiveQuest) return false;
             if (def.letterDef == LetterDefOf.PositiveEvent) return positive;

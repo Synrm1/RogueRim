@@ -31,7 +31,7 @@ namespace RimRogue
 
     internal sealed class Trial
     {
-        internal readonly string id, title, objective;
+        internal readonly string id, title, objective, conditionIncident;
         internal readonly TrialGroup group;
         internal readonly TrialTier tier;
         internal readonly TrialRule rule;
@@ -92,15 +92,16 @@ namespace RimRogue
         // Offer weights and default deadlines depend on rarity. Tuning permanent MP
         // must not make an offer rarer or give it a different deadline.
         private Trial(TrialGroup group,TrialRule rule,TrialTier tier,string id,string title,string objective,
-            double baseMP,int target=0,int days=0,int maximum=0)
+            double baseMP,int target=0,int days=0,int maximum=0,string conditionIncident=null)
         {
             this.group=group; this.rule=rule; this.id=id; this.title=title; this.objective=objective;
+            this.conditionIncident=conditionIncident;
             this.tier=tier; this.target=target; this.maximum=maximum;
             mpTenths=TrialWealth.Round(baseMP*10);
             this.days=days==0 ? Terms[(int)tier] : days;
             survival=target==0 || id=="last" || id=="wrath" || id=="rebellion";
         }
-        internal static readonly Trial[] All={
+        internal static readonly Trial[] All=new Trial[]{
             new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Common,"feast","Feast of Kings","Cook {0} fine or better meals.",5,50,15,500),
             new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Uncommon,"armor","Blacksmith","Craft {0} pieces of armor of {2}.",8,5,20,35),
             new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Uncommon,"sales","Merchant Prince","Sell goods for {0:N0} silver.",10,1500,30,35000),
@@ -180,12 +181,16 @@ namespace RimRogue
             new Trial(TrialGroup.Calamity,TrialRule.Survive,TrialTier.Rare,"drone","Psychic Torment","Survive a severe psychic drone targeting the protagonist’s gender.",30,0,10),
             new Trial(TrialGroup.Calamity,TrialRule.Survive,TrialTier.Legendary,"flare","Technological Collapse","Survive an immediate solar flare.",50,0,15),
             new Trial(TrialGroup.Calamity,TrialRule.Survive,TrialTier.Legendary,"apocalypse","Apocalypse","Survive an eclipse, toxic fallout and a solar flare at once.",85,0,15),
+            new Trial(TrialGroup.Calamity,TrialRule.Survive,TrialTier.Rare,"veeDrought","Dust Bowl","Survive a drought for {1} days. Outdoor crops suffer and fires spread quickly.",25,days:10,conditionIncident:"VEE_Drought"),
+            new Trial(TrialGroup.Calamity,TrialRule.Survive,TrialTier.Uncommon,"leoDry","Parched Earth","Survive a dry spell for {1} days with clear skies and slower plant growth.",15,days:10,conditionIncident:"LE_DrySpell"),
+            new Trial(TrialGroup.Calamity,TrialRule.Survive,TrialTier.Rare,"leoJitter","Unstable Ground","Survive dimensional jitter for {1} days. Pawns can teleport without warning.",25,days:4,conditionIncident:"LE_DimensionalJitter"),
+            new Trial(TrialGroup.Calamity,TrialRule.Survive,TrialTier.Legendary,"leoEmbers","Rain of Fire","Survive ember fallout for {1} days. Shelter pawns, crops and flammable supplies.",45,days:5,conditionIncident:"LE_EmberFallout"),
 
             new Trial(TrialGroup.Mythical,TrialRule.Raid,TrialTier.Mythical,"last","The Last Man Standing","Remain solo for 60 days and defeat 5 raids, 10 days apart.",175,5),
             new Trial(TrialGroup.Mythical,TrialRule.Raid,TrialTier.Mythical,"wrath","Wrath of the System","Defeat 6 increasingly strong raids, 5 days apart.",140,6,30),
             new Trial(TrialGroup.Mythical,TrialRule.Quantity,TrialTier.Mythical,"migration","The Great Migration","Abandon this settlement. Found a new one at least 100 tiles away and reach {0:N0} wealth there.",125,100000),
             new Trial(TrialGroup.Mythical,TrialRule.Survive,TrialTier.Mythical,"mortal","True Mortal","Disable Rogue purchases, psycasts and purchased Anomaly powers for {1} days.",150)
-        };
+        }.Where(t=>t.conditionIncident==null || EventOffer.ExpansionIncident(t.conditionIncident)?.gameCondition?.defName==t.conditionIncident).ToArray();
         internal static Trial Get(string id) => id==null ? null : All.FirstOrDefault(t=>t.id==id);
         internal static int Reward(int amount,double percent) => (int)Math.Round(amount*percent/100d,MidpointRounding.AwayFromZero);
     }

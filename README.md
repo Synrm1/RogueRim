@@ -114,6 +114,61 @@ RP is deducted only when an event starts. Cooldowns use in-game days and reset w
 
 The shop uses RimWorld’s incident and quest systems. Compatible modded factions, traders, wildlife and incidents can appear through the same rules. Random events use loaded incident categories and letter types. Void Provocation checks for major incidents flagged as Anomaly threats. Availability can vary with the storyteller, map, biome, threat points and installed mods.
 
+### Optional event packs
+
+Enable [Vanilla Events Expanded](https://steamcommunity.com/sharedfiles/filedetails/?id=1938420742) with Vanilla Expanded Framework, [Leo - Events](https://steamcommunity.com/sharedfiles/filedetails/?id=3730168769), or both. In **Events**, select the mod in the category dropdown or search by event name or effect. The shop uses each mod’s own incident worker. A mod’s settings, expansions, starting day, storyteller and map can limit availability.
+
+**Benefits** and **threats** can also appear in their respective random draws. **Mixed** events require review and are available by direct selection only. The selection excludes world events, quest stages and incidents that need a prior trigger. Purchases spend RP and award no permanent MP. To earn permanent MP from these events, accept one of the optional [calamity trials](#calamity-trials).
+
+#### Vanilla Events Expanded
+
+| Event | RP | Cooldown | Outcome |
+| --- | ---: | ---: | --- |
+| Crop sprout | 100 | 5 days | Benefit — A patch of wild crops sprouts on suitable soil. |
+| Animal pod crash | 75 | 5 days | Benefit — A wounded animal crashes nearby. Treat it before it dies. |
+| Cargo pods (apparel) | 125 | 5 days | Benefit — Recover random worn clothing from a cargo pod. |
+| Cargo pods (weapon) | 225 | 10 days | Benefit — A cargo pod delivers random weapons in varying condition. |
+| Caravan animals wander in | 350 | 15 days | Benefit — Pack animals join the colony carrying goods from a lost caravan. |
+| Battle animals wander in | 275 | 10 days | Benefit — A group of combat animals joins. You must keep them fed. |
+| Wild men wander in | 175 | 10 days | Mixed — Several wild people enter the map. Taming them takes work. |
+| Hunting party | 75 | 5 days | Mixed — Visitors hunt local wildlife. They may take game you need. |
+| Meteorite shower | 325 | 15 days | Mixed — Several meteorites strike nearby. Impacts can kill pawns and damage buildings. |
+| Shuttle crash | 275 | 10 days | Mixed — A shuttle crashes with survivors, salvage and flammable fuel. Expect injuries and impact damage. |
+| Orbital ship crash | 300 | 15 days | Mixed — Wreckage from an orbital battle falls across the map. Watch for explosions and salvage. |
+| Psychic stimulation | 200 | 7 days | Benefit — A psychic wave fills recreation for one age group. |
+| Psychic overdrive | 300 | 10 days | Benefit — A psychic wave boosts work speed for one gender. |
+| Psychic hum | 75 | 5 days | Threat — A disturbing hum affects half the free colonists on this map. |
+| Manhunter animal | 40 | 5 days | Threat — A single manhunting animal enters the map. |
+| Earthquake | 75 | 10 days | Threat — An earthquake of unpredictable strength can damage your settlement. |
+| Drought | 75 | 10 days | Threat — Rain stops, outdoor crops struggle and fires spread faster. |
+
+#### Leo - Events
+
+| Event | RP | Cooldown | Outcome |
+| --- | ---: | ---: | --- |
+| Gift | 150 | 10 days | Benefit — A friendly faction sends supplies as a gift. |
+| Silver shower | 8+ | 10 days | Benefit — A shattered pod scatters silver across the map. The amount scales with threat points. |
+| Mass inspiration | 400 | 15 days | Benefit — Several eligible colonists receive inspirations at once. |
+| Nutrient rain | 200 | 10 days | Benefit — A brief rain immediately advances plant growth across the map. |
+| Vegetative spurt | 250 | 10 days | Benefit — Plants grow faster for the duration of the spurt. |
+| Research breakthrough | 325 | 15 days | Benefit — Advance a current research project by 10–20%. |
+| Sudden epiphany | 225 | 10 days | Benefit — A colonist gains a level in a randomly chosen eligible skill. |
+| Anima bloom | 300 | 15 days | Benefit — New anima grass sprouts around an existing anima tree. |
+| Gauranlen bloom | 225 | 15 days | Benefit — Gauranlen connections stop decaying and pruning speeds up. |
+| Psychic calm | 200 | 7 days | Benefit — Reduce social fights and prisoner unrest temporarily. |
+| Mechanoid throttling | 250 | 10 days | Mixed — Slow nearby mechanoids and weaken their aim and fire rate, including friendly mechs. |
+| Psychic echo | 100 | 7 days | Mixed — Double the effect of both good and bad mood thoughts. |
+| Predator pass | 75 | 5 days | Mixed — A group of hungry predators passes through your territory. |
+| Washed-up flotsam | 150 | 10 days | Mixed — River debris brings supplies, remains and possible survivors. |
+| Ship crash | 225 | 15 days | Mixed — Orbital wreckage and an escape pod strike the map. Be ready for a threat. |
+| Rat infestation | 50 | 5 days | Threat — Rats swarm your stored food. |
+| Psychic aggression | 50 | 5 days | Threat — Inflame social conflict and prisoner resistance. |
+| Dry spell | 50 | 10 days | Threat — Clear skies persist and plants grow more slowly. |
+| Dimensional jitter | 75 | 10 days | Threat — Pawns can teleport short distances without warning. |
+| Ember fallout | 75 | 10 days | Threat — Falling embers burn exposed pawns and can ignite unroofed crops, items and structures. |
+
+Silver Shower costs 8 RP or the current storyteller threat points divided by 50, rounded to the nearest RP, whichever is higher. That gives you a 20% discount from the usual silver price for collecting the scattered drops.
+
 ### Vanilla Quests Expanded
 
 Each enabled campaign pays **250 permanent MP** in stages before the usual prestige bonus. Open **Quests → Story quests** and hover over a campaign for its breakdown. Progress is saved for this life. Each new life starts fresh and keeps the permanent MP already earned. The campaigns are optional and grant no RP, slots or prestige credit. Finishing one continues the current life.
@@ -130,7 +185,7 @@ The Cryptoforge stern and bow pay equally in either order. Deadlife pays for the
 
 ## Rogue Trials
 
-Browse all **77 trials** by category.
+Browse **77 standard trials** and up to **4 optional calamity trials** from [event packs](#optional-event-packs).
 
 [Wealth scaling](#wealth-scaling) · [Task targets](#task-targets-by-wealth) · [Combat](#combat-trials) · [Production](#production-trials) · [Colony](#colony-trials) · [Restriction](#restriction-trials) · [Calamity](#calamity-trials) · [Mythical](#mythical-trials) · [Community](#community-trials) · [Exploration](#exploration-trials) · [DLC](#dlc-trials)
 
@@ -158,7 +213,7 @@ Active trials keep their progress, pins, deadlines, difficulty and permanent MP 
 
 ### Wealth scaling
 
-All 77 trials use RimWorld’s storyteller wealth curve. **Offers adjust as your colony grows. Accepting a trial locks in its objective, deadline, raid budget and wealth bonus.** Later gains and losses leave accepted trials unchanged.
+All trials use RimWorld’s storyteller wealth curve. **Offers adjust as your colony grows. Accepting a trial locks in its objective, deadline, raid budget and wealth bonus.** Later gains and losses leave accepted trials unchanged.
 
 Rim Rogue combines the storyteller wealth of all player homes. Under normal settings, items and pawns count at full value and buildings count at half value. With wealth-independent progress mode enabled, RimWorld supplies a time-based estimate instead.
 
@@ -325,6 +380,12 @@ The listed conditions begin immediately. Survive the full time limit with the co
 | Psychic Torment | Rare | Survive a severe psychic drone targeting the protagonist’s gender. | Survival | 10 days | 30 |
 | Technological Collapse | Legendary | Survive a solar flare. | Survival | 15 days | 50 |
 | Apocalypse | Legendary | Survive an eclipse, toxic fallout and a solar flare at once. | Survival | 15 days | 85 |
+| Dust Bowl | Rare | Survive a drought that threatens outdoor crops and increases fire risk (Vanilla Events Expanded). | Survival | 10 days | 25 |
+| Parched Earth | Uncommon | Survive clear skies and slow plant growth during a dry spell (Leo - Events). | Survival | 10 days | 15 |
+| Unstable Ground | Rare | Survive dimensional jitter and unpredictable short-range teleports (Leo - Events). | Survival | 4 days | 25 |
+| Rain of Fire | Legendary | Survive ember fallout that burns exposed pawns and ignites unroofed supplies (Leo - Events). | Survival | 5 days | 45 |
+
+The four optional trials use the installed mod’s conditions. Accepting one starts the hazard for free. Buying the same event in **Events** cannot complete the trial or start a second copy. The full survival period is required to earn the listed permanent MP, adjusted for wealth, prestige and challenges.
 
 ### Mythical trials
 

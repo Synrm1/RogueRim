@@ -10,6 +10,7 @@ namespace RimRogue
     {
         private static IEnumerable<GameConditionDef> Conditions(Trial t)
         {
+            if(t.conditionIncident!=null)yield return EventOffer.ExpansionIncident(t.conditionIncident)?.gameCondition;
             if(t.id=="longwinter") yield return GameConditionDefOf.ColdSnap;
             if(t.id=="longwinter" || t.id=="night" || t.id=="apocalypse") yield return GameConditionDefOf.Eclipse;
             if(t.id=="longwinter" || t.id=="winter") yield return GameConditionDefOf.VolcanicWinter;
@@ -20,6 +21,7 @@ namespace RimRogue
 
         private static string ConditionRequirement(Trial t,Map map)
         {
+            if(t.conditionIncident!=null && EventOffer.ExpansionTrialBlock(t.conditionIncident,map) is string blocked)return blocked;
             var active=new List<GameCondition>();
             map.gameConditionManager.GetAllGameConditionsAffectingMap(map,active);
             foreach(var d in Conditions(t))
@@ -34,20 +36,32 @@ namespace RimRogue
 
         private bool StartConditions(Trial t,Map map,TrialState trials)
         {
-            foreach(var def in Conditions(t))
+            try
             {
-                // Allow one polling interval for the trial to settle before natural expiration.
-                var condition=GameConditionMaker.MakeCondition(def,TrialTime(trials)+251);
-                if(condition is GameCondition_PsychicEmanation drone)
+                // The destination after a gravship flight can have different rules.
+                if(t.conditionIncident!=null && ConditionRequirement(t,map)!=null)return false;
+                foreach(var def in Conditions(t))
                 {
-                    drone.gender=hero.gender;
-                    drone.level=PsychicDroneLevel.BadHigh;
+                    // Allow one polling interval for the trial to settle before natural expiration.
+                    var condition=GameConditionMaker.MakeCondition(def,TrialTime(trials)+251);
+                    if(condition is GameCondition_PsychicEmanation drone)
+                    {
+                        drone.gender=hero.gender;
+                        drone.level=PsychicDroneLevel.BadHigh;
+                    }
+                    // RegisterCondition adds to the map before running a mod's Init.
+                    // Track it first so the caller can clean up a failed start.
+                    trials.conditions.Add(condition.uniqueID);
+                    map.gameConditionManager.RegisterCondition(condition);
+                    if(!map.gameConditionManager.ActiveConditions.Contains(condition))return false;
                 }
-                map.gameConditionManager.RegisterCondition(condition);
-                if(!map.gameConditionManager.ActiveConditions.Contains(condition))return false;
-                trials.conditions.Add(condition.uniqueID);
+                return ConditionsIntact(map,trials);
             }
-            return ConditionsIntact(map,trials);
+            catch(Exception ex) when(t.conditionIncident!=null)
+            {
+                EventOffer.Report(t.conditionIncident,ex);
+                return false;
+            }
         }
 
         private static bool ConditionsIntact(Map map,TrialState trials) => map!=null && map.IsPlayerHome && EffectsActive(map,trials);
