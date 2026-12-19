@@ -9,7 +9,7 @@ namespace RimRogue
     {
         private const int LegacyPassionCost = 25;
         private Dictionary<SkillDef, Passion> priorPassions = new Dictionary<SkillDef, Passion>();
-        private static int PassionPrice(Passion tier) => tier == Passion.Major ? 500 : tier == Passion.Minor ? 100 : 0;
+        private static int PassionPrice(Passion tier) => tier == Passion.Major ? 100 : tier == Passion.Minor ? 25 : 0;
 
         private int Reserved(SkillDef def) => wallet.passions.Contains(def) ? LegacyPassionCost :
             wallet.purchased.TryGetValue(def, out var tier) ? PassionPrice(tier) : 0;
