@@ -39,7 +39,9 @@ To end a run early, open **Rim Rogue → Overview → Force reincarnate**. Confi
 
 With the optional [[NL] Facial Animation - WIP](https://steamcommunity.com/sharedfiles/filedetails/?id=1635901197) mod, the protagonist keeps their current head shape, eyes, eyelids, eyebrows, mouth, skin details and colors across death and forced reincarnation. Each eye can keep a different color. Keep any face packs you used enabled so their features remain available.
 
-The game saves a checkpoint before replacing the world. Load it to retry selection or generation.
+The game saves a checkpoint before replacing the world. Load it to retry selection or generation. By default, each reincarnation creates a separate checkpoint.
+
+To save disk space, enable **Options → Mod settings → Rim Rogue → Overwrite reincarnation saves**. The next reincarnation creates a **Rim Rogue - Reincarnation** checkpoint for that playthrough. Each later reincarnation replaces it, including forced reincarnations. Other playthroughs have their own checkpoints. Existing numbered saves, manual saves and autosaves stay untouched. Turn the setting off to resume separate saves. RimWorld may keep its usual backup in commitment mode.
 
 ### Colony Legacy
 

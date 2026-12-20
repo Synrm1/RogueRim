@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Xml;
 using RimWorld;
 using RimWorld.Planet;
 using Verse;
@@ -136,19 +137,36 @@ namespace RimRogue
             Find.WindowStack.Add(boundary);
         }
 
+        private const string StampTag = "rimRogueCheckpointStamp";
+        private string checkpointStamp;
+
+        // SaveGame catches write failures. A file left by the previous life is not
+        // evidence that this save succeeded, even when retrying the very same life.
+        private static bool HasStamp(FileInfo file, string stamp)
+        {
+            using var input = file.OpenRead();
+            using var xml = XmlReader.Create(input, new XmlReaderSettings { XmlResolver = null });
+            return xml.ReadToFollowing(StampTag) && xml.ReadElementContentAsString() == stamp;
+        }
+
         private bool SaveCheckpoint(out string checkpoint)
         {
-            string name = "Rim Rogue - Life " + life + " - " + Guid.NewGuid().ToString("N").Substring(0, 10);
+            bool overwrite = RogueMod.Settings?.overwriteReincarnationSave == true;
+            string name = overwrite
+                ? "Rim Rogue - Reincarnation - " + wallet.checkpointId.Substring(0, 16)
+                : "Rim Rogue - Life " + life + " - " + Guid.NewGuid().ToString("N").Substring(0, 10);
             checkpoint = name;
             try
             {
+                if (overwrite) checkpointStamp = Guid.NewGuid().ToString("N");
+                // RimWorld stages replacements and handles rollback and commitment backups.
                 GameDataSaveLoader.SaveGame(name);
                 // RimSaves prefixes the physical filename with the active virtual folder.
-                // Match the complete unique name in that folder, including its random suffix.
                 foreach (var file in GenFilePaths.AllSavedGameFiles)
                 {
                     string actual = Path.GetFileNameWithoutExtension(file.Name);
                     if (!actual.EndsWith(name, StringComparison.Ordinal) || !file.Exists || file.Length == 0) continue;
+                    if (overwrite && !HasStamp(file, checkpointStamp)) continue;
                     checkpoint = actual;
                     return true;
                 }
@@ -157,6 +175,7 @@ namespace RimRogue
             {
                 Log.Error("[Rim Rogue] Could not save or verify checkpoint " + name + ".\n" + ex);
             }
+            finally { checkpointStamp = null; }
             return false;
         }
 
@@ -245,6 +264,8 @@ namespace RimRogue
 
         public override void ExposeData()
         {
+            if (Scribe.mode == LoadSaveMode.Saving && checkpointStamp != null)
+                Scribe_Values.Look(ref checkpointStamp, StampTag);
             ExposeEconomy();
             SaveMiracles();
             Scribe_References.Look(ref hero, "protagonist");

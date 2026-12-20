@@ -9,6 +9,7 @@ namespace RimRogue
 {
     public sealed class Filters : ModSettings
     {
+        internal bool overwriteReincarnationSave;
         internal HashSet<string> hidden = new HashSet<string>();
         private HashSet<string> enabledDefaults = new HashSet<string>();
         private Dictionary<string,int> shardPrices = new Dictionary<string,int>();
@@ -55,6 +56,7 @@ namespace RimRogue
         }
         public override void ExposeData()
         {
+            Scribe_Values.Look(ref overwriteReincarnationSave,"overwriteReincarnationSave",false);
             Scribe_Collections.Look(ref hidden,"excluded",LookMode.Value);
             Scribe_Collections.Look(ref enabledDefaults,"enabledDefaultItems",LookMode.Value);
             Scribe_Collections.Look(ref shardPrices,"anomalyShardPrices",LookMode.Value,LookMode.Value);
@@ -83,6 +85,10 @@ namespace RimRogue
         public override string SettingsCategory() => "Rim Rogue";
         public override void DoSettingsWindowContents(Rect r)
         {
+            var saves=new Rect(r.x,r.y,r.width,30);
+            Widgets.CheckboxLabeled(saves,"Overwrite reincarnation saves (one checkpoint per playthrough)",ref Settings.overwriteReincarnationSave);
+            TooltipHandler.TipRegion(saves,"Each new life replaces this playthrough’s previous rolling checkpoint. Existing numbered checkpoints, manual saves and autosaves are kept. Turn this off to keep a separate checkpoint for each life.");
+            r.yMin+=40;
             var names=new List<string>{"Items","Traits","Scenarios"};
             if(ModsConfig.BiotechActive) names.Add("Genes");
             if(ModsConfig.AnomalyActive) names.Add("Anomaly");

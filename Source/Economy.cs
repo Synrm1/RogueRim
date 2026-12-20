@@ -9,11 +9,14 @@ namespace RimRogue
 {
     public sealed partial class Wallet : IExposable
     {
+        // The wallet follows the protagonist across new worlds, saves and prestige.
+        internal string checkpointId = Guid.NewGuid().ToString("N");
         public int rp, mp;
         public Dictionary<SkillDef, Passion> purchased = new Dictionary<SkillDef, Passion>();
         public List<SkillDef> passions = new List<SkillDef>();
         public void ExposeData()
         {
+            Scribe_Values.Look(ref checkpointId, "reincarnationCheckpointId");
             SaveProgress();
             SavePrestige();
             // Older saves omitted these values when they equaled the original defaults.
@@ -23,6 +26,8 @@ namespace RimRogue
             Scribe_Collections.Look(ref passions, "reservedPassions", LookMode.Def);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
+                if (!Guid.TryParseExact(checkpointId, "N", out _))
+                    checkpointId = Guid.NewGuid().ToString("N");
                 if (purchased == null) purchased = new Dictionary<SkillDef, Passion>();
                 if (passions == null) passions = new List<SkillDef>();
                 passions.RemoveAll(d => d == null);
