@@ -61,6 +61,8 @@ namespace RimRogue
             public override void DoWindowContents(Rect r)
             {
                 bool first = run.memory == null;
+                bool showAnomaly = ModsConfig.AnomalyActive && run.VoidShop;
+                if (page == "Anomaly" && !showAnomaly) page = first ? "Guide" : "Passions";
                 var ideologyRow = new Rect(0,r.yMax-39,r.width-232,38);
                 var sky = HeaderSky(first, ideologyRow);
                 RogueUI.Backdrop(r, first ? Sky.Living : Sky.Between);
@@ -72,7 +74,7 @@ namespace RimRogue
                     (run.BiomesUnlocked ? "  ·  "+run.LandingSummary : "  ·  Scenario MP returns after this life.");
                 RogueUI.Label(new Rect(0,84,r.width,32),intro,RogueUI.Muted);
                 var pages = new[]{"Passions","Traits","Endogenes","Anomaly","Scenario"}
-                    .Where(p=>(p!="Scenario" || !first) && (p!="Anomaly" || ModsConfig.AnomalyActive) && (p!="Endogenes" || ModsConfig.BiotechActive)).ToList();
+                    .Where(p=>(p!="Scenario" || !first) && (p!="Anomaly" || showAnomaly) && (p!="Endogenes" || ModsConfig.BiotechActive)).ToList();
                 if (first) pages.Insert(0,"Guide");
                 else
                 {

@@ -106,7 +106,6 @@ namespace RimRogue
             }
             private void Upgrades(Rect area)
             {
-                if(page=="Anomaly" && !run.VoidShop) { RogueUI.Label(area,"Each Void Awakening earns 1 Shard. Spend Shards here between lives to unlock Anomaly traits and abilities.",RogueUI.Muted); return; }
                 bool genes=page=="Endogenes";
                 float available=area.width-(genes ? RogueUI.ArchogeneWidth+12 : 0);
                 float searchWidth=genes ? Math.Max(130,available-255) : area.width*.4f;
