@@ -88,8 +88,15 @@ namespace RimRogue
         }
 
         internal IEnumerable<GeneDef> Genes => endogenes ?? Enumerable.Empty<GeneDef>();
-        internal IEnumerable<TraitDef> Traits => traits.Where(t=>t.Def != null && !t.FromGene).Select(t=>t.Def);
         internal bool HasPower(AbilityDef d) => powers?.Contains(d) == true;
+        internal void RestoreInnateTraits(Wallet w)
+        {
+            // Events can give vanilla traits and the shop can sell modded traits.
+            // Only the original and growth traits belong here. ApplyUpgrades
+            // restores the selected MP and Shard traits independently.
+            traits.RemoveAll(t=>!t.FromGene);
+            traits.AddRange(w.innateTraits);
+        }
         internal void Prepare(Wallet w)
         {
             age = w.firstAge;
@@ -97,6 +104,7 @@ namespace RimRogue
             stage = w.firstStage;
             var paid = new HashSet<string>(w.UpgradeKeys);
             endogenes?.RemoveAll(g=>g != null && paid.Contains("g/"+g.defName));
+            RestoreInnateTraits(w);
             traits.RemoveAll(t=>t.Purchased(paid));
             powers?.RemoveAll(a=>paid.Contains("a/"+a.defName) || (a.defName=="VoidTerror" && touched));
             if (paid.Contains("v/VoidTouched")) touched = false;
@@ -116,8 +124,6 @@ namespace RimRogue
             touched|=prior.touched;
             if(prior.powers!=null)
                 powers=(powers ?? new List<AbilityDef>()).Concat(prior.powers).Where(d=>d!=null).Distinct().ToList();
-            foreach(var t in prior.traits.Where(t=>t.AnomalyBenefit))
-                if(!traits.Any(other=>other.Def==t.Def)) traits.Add(t);
         }
 
         public Pawn CreateSuccessor(bool naked = true, Ideo startingIdeo = null) =>
@@ -148,6 +154,9 @@ namespace RimRogue
             p.story.Childhood = childhood;
             p.story.Adulthood = adulthood;
 
+            // Removing a gene-granted trait also removes its source gene. Clear
+            // the generated pawn's traits before restoring inherited endogenes.
+            foreach (var trait in p.story.traits.allTraits.ToList()) p.story.traits.RemoveTrait(trait);
             if (endogenes != null && p.genes != null)
             {
                 foreach (var gene in p.genes.GenesListForReading.ToList())
@@ -156,7 +165,6 @@ namespace RimRogue
                 p.genes.xenotypeName = xenotypeName;
                 foreach (var gene in endogenes.Where(g => g != null)) p.genes.AddGene(gene, false);
             }
-            foreach (var trait in p.story.traits.allTraits.ToList()) p.story.traits.RemoveTrait(trait);
             foreach (var memory in traits) if(!powersPaused || !memory.AnomalyBenefit) memory.Apply(p);
             p.Notify_DisabledWorkTypesChanged();
             foreach (var memory in skills) memory.Apply(p,skillsPaused);
@@ -273,6 +281,7 @@ namespace RimRogue
         public void Apply(Pawn p)
         {
             if (def == null || (gene != null && p.genes?.GetGene(gene) == null)) return;
+            if (gene != null && p.story.traits.allTraits.Any(t=>t.def==def && t.sourceGene?.def==gene)) return;
             var trait = new Trait(def, degree, forced);
             if (gene != null) trait.sourceGene = p.genes?.GetGene(gene);
             p.story.traits.GainTrait(trait, true);

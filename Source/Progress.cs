@@ -63,6 +63,8 @@ namespace RimRogue
         internal string scenario;
         internal string biome;
         internal List<string> history = new List<string>();
+        // Inherent traits are separate from the MP and Shard shops and survive prestige.
+        internal List<RememberedTrait> innateTraits = new List<RememberedTrait>();
         internal Dictionary<string,int> upgrades = new Dictionary<string,int>();
         private void SaveProgress()
         {
@@ -87,12 +89,15 @@ namespace RimRogue
             Scribe_Values.Look(ref scenario, "scenarioChoice");
             Scribe_Values.Look(ref biome, "biomeChoice");
             Scribe_Collections.Look(ref upgrades, "upgrades", LookMode.Value, LookMode.Value);
+            Scribe_Collections.Look(ref innateTraits, "innateTraits", LookMode.Deep);
             Scribe_Collections.Look(ref history, "history", LookMode.Value);
             Scribe_Collections.Look(ref engravings, "historyEngravings", LookMode.Value, LookMode.Value);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 engravings = engravings ?? new Dictionary<int,string>();
                 history = history ?? new List<string>();
+                innateTraits ??= new List<RememberedTrait>();
+                innateTraits.RemoveAll(t=>t?.Def==null);
                 upgrades = upgrades ?? new Dictionary<string,int>();
                 shardUpgrades = shardUpgrades ?? new Dictionary<string,int>();
                 permanentCasts = permanentCasts ?? new List<AbilityDef>();

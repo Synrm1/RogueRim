@@ -75,7 +75,7 @@ namespace RimRogue
                     var count=new Rect(searchWidth+12,area.y,area.width-searchWidth-12,32);
                     string used=run.PermanentTraits().Count(UsesSlot)+" / "+run.Slots+" slots";
                     RogueUI.Label(count,used+"  ·  +"+run.wallet.EndingSlots+" from endings",RogueUI.Cyan);
-                    TooltipHandler.TipRegion(count,"Each required story ending adds one permanent slot on its first completion. Royal Ascent branches share one slot. Anomaly traits use no slots. Drawbacks grant temporary MP while selected.");
+                    TooltipHandler.TipRegion(count,"Each required story ending adds one permanent slot on its first completion. Royal Ascent branches share one slot. Anomaly traits use no slots. Selected drawbacks grant temporary MP. Event traits last one life, grant no MP and use no permanent slots.");
                 }
                 else
                 {

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Xml;
@@ -47,6 +48,7 @@ namespace RimRogue
             hero = game.InitData.startingAndOptionalPawns[0];
             InitializeEconomy();
             openingPending = life == 1;
+            if (openingPending) RememberInnateTraits(hero.story.traits.allTraits);
             if (!openingPending)
             {
                 wallet.rp = MP;
@@ -57,6 +59,16 @@ namespace RimRogue
             wallet.miraclePoints=wallet.maximumMiraclePoints;
             EnsureTrials();
             if (biomeNotice!=null) Messages.Message(biomeNotice,MessageTypeDefOf.NeutralEvent,false);
+        }
+
+        internal void RememberInnateTraits(IEnumerable<Trait> traits)
+        {
+            foreach(var trait in traits)
+            {
+                if(trait.sourceGene!=null || wallet.innateTraits.Any(t=>t.Def==trait.def)) continue;
+                if(wallet.UpgradeKeys.Any(k=>k.StartsWith("t/"+trait.def.defName+"/"))) continue;
+                wallet.innateTraits.Add(new RememberedTrait(trait));
+            }
         }
 
         private void FillStartingNeeds()

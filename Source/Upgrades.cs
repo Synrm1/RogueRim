@@ -122,7 +122,7 @@ namespace RimRogue
         }
         private IEnumerable<TraitDef> PermanentTraits()
         {
-            var existing = memory!=null ? memory.Traits : hero.story.traits.allTraits.Where(t=>t.sourceGene==null).Select(t=>t.def);
+            var existing = wallet.innateTraits.Select(t=>t.Def);
             return existing.Concat(wallet.UpgradeKeys.Where(k=>k.StartsWith("t/"))
                 .Select(k=>DefDatabase<TraitDef>.GetNamedSilentFail(k.Split('/')[1]))).Where(d=>d!=null);
         }

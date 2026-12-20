@@ -60,9 +60,27 @@ namespace RimRogue
                 postfix:new HarmonyMethod(typeof(Hooks),nameof(ModCountdown)));
             if (ModsConfig.BiotechActive)
             {
+                Watch(typeof(ChoiceLetter_GrowthMoment),"MakeChoices",nameof(AfterGrowth),nameof(BeforeGrowth));
+                Watch(typeof(Pawn_AgeTracker),"BirthdayBiological",nameof(AfterGrowth),nameof(BeforeBirthday));
                 Watch(typeof(StatPart_MetabolismTotal),"CurveXGetter",nameof(MetabolicStat));
                 Watch(typeof(GeneUIUtility),"RecacheGenes",nameof(MetabolicDisplay));
             }
+        }
+        // Track only traits added by a growth moment. Existing event traits on the
+        // same pawn must not become permanent when the player chooses a growth trait.
+        static void BeforeBirthday(Pawn ___pawn,int __0,out Trait[] __state)
+        {
+            __state=null;
+            if(GrowthUtility.IsGrowthBirthday(__0)) BeforeGrowth(___pawn,out __state);
+        }
+        static void BeforeGrowth(Pawn ___pawn,out Trait[] __state)
+        {
+            __state=___pawn!=null && RogueRun.Live?.Hero==___pawn ? ___pawn.story.traits.allTraits.ToArray() : null;
+        }
+        static void AfterGrowth(Pawn ___pawn,Trait[] __state)
+        {
+            if(__state!=null && RogueRun.Live is RogueRun run && run.Hero==___pawn)
+                run.RememberInnateTraits(___pawn.story.traits.allTraits.Except(__state));
         }
         static int ArchonexusBonus(Thing thing)
         {

@@ -94,6 +94,8 @@ namespace RimRogue
             if (wallet != null)
             {
                 InitProgress();
+                // A checkpoint from before trait tracking may contain event traits.
+                memory?.RestoreInnateTraits(wallet);
                 ReleaseRemovedPowers();
                 if(VoidUniverseActive && combinedAwakening<0 && memory==null) TrackVoidUniverse();
                 if(lastRPDay<0) lastRPDay=Math.Max(0,(Now-started)/Day);

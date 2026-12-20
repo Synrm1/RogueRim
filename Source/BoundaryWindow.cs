@@ -130,7 +130,7 @@ namespace RimRogue
                     ("RP  /  Rogue Points", "Each life begins with full RP. Spend it on supplies, events and upgrades. Daily recovery starts at 1% of available MP and rises with prestige."),
                     ("MP  /  Max Points", "Your first life starts with 0 MP. Earn permanent MP from Rogue Trials and story quests. Each prestige leaves you with 500 MP."),
                     ("Before you spend", "Each available MP gives you 1 starting RP. Upgrades reserve MP. Drawbacks grant temporary MP only while selected."),
-                    ("When you die", "You leave this world, your gear and your companions behind. Your skills, passions and traits survive. Change your upgrades, choose a new start and wake under another sky.")
+                    ("When you die", "Your skills, passions and chosen traits survive. Event traits fade and grant no MP. Leave your gear and companions behind, choose a new start and wake under another sky.")
                 };
                 float width=area.width-18;
                 float left=Math.Min(180,width*.28f);
