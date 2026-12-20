@@ -89,6 +89,10 @@ Clicking **Quests** always opens **Rogue Trials** first. Select **Story quests**
 
 Open **Events** on the protagonist’s map. Search across categories by name, faction or effect. Star an event to pin it at the top and keep it in **Favorites** between lives. Combine **Affordable** with **Available** to show events you can start now. Hover over an icon’s row for the full description, requirements and cooldown. **Review** opens a confirmation before a dangerous event starts.
 
+Each event has its own icon. **Trading caravan** shows one row for all factions. Choose a faction in the upper dropdown, then choose one of its trader types below. **Orbital trader**, **Change weather**, **Targeted Provocation**, **Psychic soothe** and **Psychic drone** each have a single variation picker. Changing a selection is free. **Call** or a confirmed **Review** starts the selected event.
+
+Search and filters narrow the choices inside each row. A star saves the exact variation, including the caravan’s faction and trader type. If only one choice matches, it appears as a label. Clear the filters to see all choices again.
+
 RP is deducted only when an event starts. Cooldowns use in-game days and reset with each life. All variants of Targeted Provocation share one cooldown. Purchased events give no direct MP. Purchased raids never replace required trial waves. The usual restrictions on Rogue purchases still apply.
 
 | Event | RP | Cooldown | Effect |

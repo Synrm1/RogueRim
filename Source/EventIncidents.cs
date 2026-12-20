@@ -9,7 +9,7 @@ namespace RimRogue
     internal sealed partial class EventOffer
     {
         private static IncidentDef FindDef(string key) => DefDatabase<IncidentDef>.GetNamedSilentFail(key);
-        private static EventOffer Native(string key,string group,string name,int price,int days,string icon,string text,
+        private static EventOffer Native(string key,string group,string name,int price,int days,EventGlyph icon,string text,
             string incident,bool risky=false,Faction faction=null,TraderKindDef trader=null)
         {
             var def=FindDef(incident);
@@ -19,7 +19,7 @@ namespace RimRogue
                 {
                     var p=Parameters(def,m,forced,faction,trader);
                     return def.Worker.CanFireNow(p) && def.Worker.TryExecute(p);
-                },risky,faction!=null ? FactionKey(faction)+"/"+trader?.defName : trader?.defName,faction);
+                },risky,faction!=null ? FactionKey(faction)+"/"+trader?.defName : trader?.defName,faction,trader);
         }
 
         // Keep faction preferences across worlds without confusing different factions
@@ -94,7 +94,7 @@ namespace RimRogue
         }
 
         internal enum Pool { Positive, Negative, Void }
-        private static EventOffer Random(string key,string name,int price,int days,Pool pool,string icon,string text) =>
+        private static EventOffer Random(string key,string name,int price,int days,Pool pool,EventGlyph icon,string text) =>
             new EventOffer(key,pool==Pool.Void?"Anomaly":"Random events",name,price,days,icon,text,
                 m=>PoolBlock(m,pool),m=>DrawIncident(m,pool,true),pool!=Pool.Positive);
 

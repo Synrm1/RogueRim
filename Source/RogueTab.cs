@@ -57,6 +57,8 @@ namespace RimRogue
             cart = null;
             offers = null;
             offerMap = null;
+            eventRows = null;
+            reasons.Clear();
             owner = null;
             base.PostClose();
         }
