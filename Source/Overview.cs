@@ -18,7 +18,7 @@ namespace RimRogue
             {
                 case Section.Dev: return Prefs.DevMode;
                 case Section.Xenogenes: return ModsConfig.BiotechActive;
-                case Section.Psycasts: return ModsConfig.RoyaltyActive;
+                case Section.Psycasts: return ModsConfig.RoyaltyActive && owner.RoyalShop;
                 case Section.Vault: return owner.VaultOpen;
                 case Section.Miracle: return owner.PrestigeFeaturesUnlocked;
                 default: return true;
