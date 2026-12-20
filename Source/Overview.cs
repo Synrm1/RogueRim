@@ -38,9 +38,17 @@ namespace RimRogue
         public override void DoWindowContents(Rect rect)
         {
             if (owner == null || owner != Current.Game.GetComponent<RogueRun>()) return;
-            RogueUI.Backdrop(rect);
-            RogueUI.Header(new Rect(0, 0, rect.width, 80), owner, "RIM ROGUE  /  ARCHOTECH IMPRINT");
             if(!VisibleSection(page)) Select(Section.Overview);
+            var sky = page switch
+            {
+                Section.Psycasts => RogueUI.Sky.Royalty,
+                Section.Xenogenes => RogueUI.Sky.Biotech,
+                Section.Events when ModsConfig.AnomalyActive && owner.Here &&
+                    eventGroup=="Anomaly" && string.IsNullOrWhiteSpace(eventSearch) => RogueUI.Sky.Anomaly,
+                _ => RogueUI.Sky.Living
+            };
+            RogueUI.Backdrop(rect);
+            RogueUI.Header(new Rect(0, 0, rect.width, 80), owner, "RIM ROGUE  /  ARCHOTECH IMPRINT", sky);
             int count = sections.Count(VisibleSection);
             float cell = rect.width / count;
             int index = 0;

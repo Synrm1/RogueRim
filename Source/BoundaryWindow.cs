@@ -3,6 +3,7 @@ using System.Linq;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using Sky = RimRogue.RogueUI.Sky;
 
 namespace RimRogue
 {
@@ -27,13 +28,42 @@ namespace RimRogue
                 layer = run.memory==null ? WindowLayer.Super : WindowLayer.Dialog;
             }
 
+            private Sky HeaderSky(bool first, Rect ideologyRow)
+            {
+                // Ideology uses the footer and RimWorld's own picker, without a separate tab.
+                if (!first && ModsConfig.IdeologyActive &&
+                    (Mouse.IsOver(ideologyRow) || Find.WindowStack.IsOpen<Dialog_IdeoList_Load>()))
+                    return Sky.Ideology;
+                if (page == "Endogenes" && ModsConfig.BiotechActive) return Sky.Biotech;
+                if (page == "Anomaly" && ModsConfig.AnomalyActive) return Sky.Anomaly;
+                if (first) return Sky.Living;
+                if (page == "Scenario")
+                {
+                    var source = preview?.def.modContentPack?.PackageId;
+                    if (source == ModContentPack.BiotechModPackageId) return Sky.Biotech;
+                    if (source == ModContentPack.AnomalyModPackageId) return Sky.Anomaly;
+                    if (source == ModContentPack.OdysseyModPackageId) return Sky.Odyssey;
+                    if (source == ModContentPack.RoyaltyModPackageId) return Sky.Royalty;
+                    if (source == ModContentPack.IdeologyModPackageId) return Sky.Ideology;
+                }
+                if (page != "Legacy") return Sky.Between;
+                return legacyPage switch
+                {
+                    "Imperial" when ModsConfig.RoyaltyActive => Sky.Royalty,
+                    "Contracts" when ModsConfig.AnomalyActive => Sky.Anomaly,
+                    "Mechanitor" when ModsConfig.OdysseyActive => Sky.Odyssey,
+                    "Mechanitor" when ModsConfig.BiotechActive => Sky.Biotech,
+                    "Prestige" or "Challenges" => Sky.Prestige,
+                    _ => Sky.Between
+                };
+            }
+
             public override void DoWindowContents(Rect r)
             {
                 bool first = run.memory == null;
-                var sky = first ? RogueUI.Sky.Living :
-                    page == "Legacy" && (legacyPage == "Prestige" || legacyPage == "Challenges")
-                        ? RogueUI.Sky.Prestige : RogueUI.Sky.Between;
-                RogueUI.Backdrop(r, sky);
+                var ideologyRow = new Rect(0,r.yMax-39,r.width-232,38);
+                var sky = HeaderSky(first, ideologyRow);
+                RogueUI.Backdrop(r, first ? Sky.Living : Sky.Between);
                 RogueUI.Header(new Rect(0, 0, r.width, 80), run, first ? "RIM ROGUE  /  ARCHOTECH IMPRINT" : "RIM ROGUE  /  BETWEEN LIVES", sky);
                 if (!first) CaptureEngraving();
                 string intro = page=="Guide" ? "A note in your own handwriting, dated three hundred years from now." :
@@ -61,7 +91,7 @@ namespace RimRogue
                 else if(page!="Passions") Upgrades(area);
                 else Passions(r,first);
                 if (!first && ModsConfig.IdeologyActive)
-                    IdeologyChoice(new Rect(0,r.yMax-39,r.width-232,38));
+                    IdeologyChoice(ideologyRow);
                 if (page=="Guide")
                 {
                     RogueUI.Label(new Rect(0,r.yMax-39,r.width-230,38),"Choose upgrades before you enter the colony.",RogueUI.Muted);

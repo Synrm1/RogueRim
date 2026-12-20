@@ -62,7 +62,7 @@ namespace RimRogue
                 name = run.ProtagonistName.Truncate(nameWidth);
             }
             finally { Text.Font = previousFont; }
-            Label(new Rect(left, r.y + 7, nameWidth, 19), caption, sky == Sky.Prestige ? Amber : sky == Sky.Between ? Shard : Cyan, GameFont.Tiny);
+            Label(new Rect(left, r.y + 7, nameWidth, 19), caption, SkyTint(sky), GameFont.Tiny);
             Label(new Rect(left, r.y + 23, nameWidth, 29), name, Color.white, GameFont.Medium);
             Label(new Rect(left, r.y + 53, nameWidth, 21), "Life " + run.Life, Muted);
             var wallet = new Rect(r.xMax - walletWidth - 14, r.y + 20, walletWidth, 40);

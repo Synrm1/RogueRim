@@ -6,7 +6,8 @@ namespace RimRogue
 {
     internal static partial class RogueUI
     {
-        internal enum Sky { Living, Between, Prestige }
+        // ExpansionSkies rows follow the expansion order here.
+        internal enum Sky { Living, Between, Prestige, Royalty, Ideology, Biotech, Anomaly, Odyssey }
 
         // Top two rows of Filigree are 32px cells. Keep the currency symbols distinct
         // even at small scales and when accent colours are hard to distinguish.
@@ -25,6 +26,7 @@ namespace RimRogue
         private static readonly Color Steel = new Color32(130, 160, 191, 255);
         private static readonly Color Midnight = new Color32(10, 16, 26, 255);
         private static readonly Texture2D skies = ContentFinder<Texture2D>.Get("RimRogue/Celestial");
+        private static readonly Texture2D expansionSkies = ContentFinder<Texture2D>.Get("RimRogue/ExpansionSkies");
         private static readonly Texture2D sheet = ContentFinder<Texture2D>.Get("RimRogue/Filigree");
         private static readonly System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
         internal static double Seconds => clock.Elapsed.TotalSeconds;
@@ -39,7 +41,7 @@ namespace RimRogue
         private static float Wave(double rate, double phase = 0) =>
             (float)(0.5 + 0.5 * Math.Sin(Seconds * rate + phase));
 
-        // Both atlases are 1024x512. Pixel coordinates are measured from the top left.
+        // All atlases are 1024x512. Pixel coordinates are measured from the top left.
         private static void Paint(Rect r, int x, int y, int w, int h, Color tint, Texture texture = null)
         {
             if (!Painting || r.width <= 0 || r.height <= 0) return;
@@ -85,11 +87,26 @@ namespace RimRogue
             Frame(r, Steel, .25f, 14);
         }
 
+        private static Color SkyTint(Sky sky) => sky switch
+        {
+            Sky.Between => Shard,
+            Sky.Prestige => Amber,
+            Sky.Royalty => new Color32(255, 218, 120, 255),
+            Sky.Ideology => new Color32(255, 150, 137, 255),
+            Sky.Biotech => new Color32(113, 238, 232, 255),
+            Sky.Anomaly => new Color32(204, 227, 146, 255),
+            Sky.Odyssey => new Color32(204, 171, 255, 255),
+            _ => Cyan
+        };
+
         internal static void Banner(Rect r, Sky sky)
         {
             if (!Painting) return;
-            Color tint = sky == Sky.Living ? Cyan : sky == Sky.Between ? Shard : Amber;
-            Paint(r, 0, (int)sky * 96, 1024, 96, Color.white, skies);
+            Color tint = SkyTint(sky);
+            int row = (int)sky - (int)Sky.Royalty;
+            // The expansion strips have three pixels of bleed above and below each sky.
+            if (row >= 0) Paint(r, 0, 3 + row * 102, 1024, 96, Color.white, expansionSkies);
+            else Paint(r, 0, (int)sky * 96, 1024, 96, Color.white, skies);
             float cx = r.x + .6f * r.width;
             Glow(new Rect(cx - 88, r.y + 1, 176, r.height - 2), Alpha(tint, .05f + .12f * Wave(.86)));
             for (int i = 0; i < 2; i++)

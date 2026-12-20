@@ -11,6 +11,8 @@ Disclaimer: Yes this is AI coded by Astra 6.2 and 6.3
 3. Enable **Rim Rogue** after Core and your expansions. Start a new colony with the **Rim Rogue** scenario. The first life is a solo naked start. All Rim Rogue candidates and rerolls start without traits or passions. You choose upgrades in the opening shop.
 4. Open the **Rim Rogue** tab on the bottom bar. **Options → Mod settings → Rim Rogue** controls item, trait, gene and scenario exclusions, Anomaly prices and exclusions, and starting mechanoid prices.
 
+The [celestial banners](Textures/RimRogue/ExpansionSkies.png) follow the open tab. Royalty appears on Psycasts and Imperial, Biotech on both gene shops, Anomaly on the Anomaly shop, Contracts and the Anomaly event filter, and Odyssey on the Mechhive's Mechanitor page. Hover over the ideology controls between lives to see the Ideology sky. Official scenario previews use their expansion's sky. General screens and prestige keep their original artwork.
+
 ## Lives and points
 
 Your first life starts with **0 MP**. Earn **permanent MP** from Rogue Trials, Colony Legacy, story quests, Corruption Contracts and supported Vanilla Quests Expanded campaigns. It carries across lives until prestige. **Each prestige leaves you with 500 MP** before reservations. Drawbacks grant **temporary MP** only while selected and contribute nothing to prestige.
