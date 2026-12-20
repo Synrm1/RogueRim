@@ -14,7 +14,7 @@ namespace RimRogue
             private string legacyPage;
             private Vector2 legacyScroll;
 
-            private void Legacy(Rect area)
+            private List<string> LegacyTabs()
             {
                 var tabs=new List<string>();
                 if(run.VaultOpen) tabs.Add("Vault");
@@ -23,8 +23,15 @@ namespace RimRogue
                 if(run.MechanitorUnlocked) tabs.Add("Mechanitor");
                 if(run.VaultOpen) tabs.Add("Prestige");
                 if(run.PrestigeFeaturesUnlocked) tabs.Add("Challenges");
+                if(!tabs.Contains(legacyPage)) legacyPage=tabs.FirstOrDefault();
+                return tabs;
+            }
+
+            private void Legacy(Rect area, List<string> tabs)
+            {
+                // A click can select Legacy after this frame's header was drawn.
+                tabs ??= LegacyTabs();
                 if(tabs.Count==0) return;
-                if(!tabs.Contains(legacyPage)) legacyPage=tabs[0];
                 float cell=Math.Min(190,area.width/tabs.Count);
                 for(int i=0;i<tabs.Count;i++)
                     if(RogueUI.Tab(new Rect(area.x+i*cell,area.y,cell-3,32),tabs[i],selected:legacyPage==tabs[i]))

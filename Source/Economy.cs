@@ -45,24 +45,29 @@ namespace RimRogue
         private List<Thing> parcels = new List<Thing>();
         private bool openingPending;
         private int genePurchases;
-        private int lastRPDay, rpTenThousandths;
+        // Half of one prestige basis point on 1 MP is exactly 1/20,000 RP.
+        private const int RPUnits = 20000;
+        private int lastRPDay, rpFractionUnits;
 
         // Prestige credits only complete hundreds of MP. Each one adds one basis point.
-        private static decimal RecoveryRate(long creditedMP) => 1m + (creditedMP / 100) / 100m;
-        private static string RecoveryPercent(long creditedMP) => RecoveryRate(creditedMP).ToString("0.##")+"%";
-        private decimal DailyRP(int cap) => cap * RecoveryRate(wallet.prestigeMP) / 100m;
-        private decimal PartialRP => rpTenThousandths / 10000m;
+        private static decimal RecoveryRate(long creditedMP, bool longRoad=false) =>
+            (1m + (creditedMP / 100) / 100m) * (longRoad ? 0.5m : 1m);
+        private static string RecoveryPercent(long creditedMP, bool longRoad=false) =>
+            RecoveryRate(creditedMP,longRoad).ToString("0.###")+"%";
+        private bool LongRoad => memory!=null || openingPending ? wallet.nextChallenges.Contains("road") : ChallengeActive("road");
+        private decimal DailyRP(int cap) => cap * RecoveryRate(wallet.prestigeMP,LongRoad) / 100m;
+        private decimal PartialRP => rpFractionUnits / (decimal)RPUnits;
 
         // Count elapsed days in this world. No credit for time at full capacity.
         private void RecoverRP()
         {
             int day=(Now-started)/Day;
-            if(day<=lastRPDay || ChallengeActive("road")) return;
+            if(day<=lastRPDay) return;
             int cap=MP;
             decimal credit=PartialRP+(day-lastRPDay)*DailyRP(cap);
             lastRPDay=day;
             wallet.rp=(int)Math.Min(cap,wallet.rp+credit);
-            rpTenThousandths=wallet.rp==cap ? 0 : (int)((credit%1m)*10000m);
+            rpFractionUnits=wallet.rp==cap ? 0 : (int)((credit%1m)*RPUnits);
         }
 
         public Pawn Hero => hero;
@@ -104,11 +109,18 @@ namespace RimRogue
             SaveChallenges();
             SaveTrialHistory();
             Scribe_Values.Look(ref lastRPDay,"lastRPDay",-1,true);
-            Scribe_Values.Look(ref rpTenThousandths,"rpTenThousandths",-1);
-            if (Scribe.mode==LoadSaveMode.LoadingVars && rpTenThousandths<0)
+            Scribe_Values.Look(ref rpFractionUnits,"rpFractionUnits",-1);
+            if (Scribe.mode==LoadSaveMode.LoadingVars && rpFractionUnits<0)
             {
-                Scribe_Values.Look(ref rpTenThousandths,"rpHundredths");
-                rpTenThousandths*=100;
+                Scribe_Values.Look(ref rpFractionUnits,"rpTenThousandths",-1);
+                if (rpFractionUnits<0)
+                {
+                    Scribe_Values.Look(ref rpFractionUnits,"rpHundredths");
+                    rpFractionUnits*=100;
+                }
+                rpFractionUnits*=RPUnits/10000;
+                // Older Long Road saves never advanced the daily clock. Start at load.
+                if(challenges?.Contains("road")==true) lastRPDay=-1;
             }
             Scribe_Deep.Look(ref board,"rogueTrials");
             if(board==null) board=new TrialBoard();

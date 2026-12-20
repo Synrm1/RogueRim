@@ -19,7 +19,7 @@ namespace RimRogue
             new Challenge("sealed","Sealed Vault",10,"You cannot store or withdraw items. Everything inside stays safe."),
             new Challenge("forsaken","Forsaken",15,"You cannot use miracles. Miracle Points refill as usual in the next life."),
             new Challenge("genes","Genetic Purity",15,"Suspend purchased endogenes and disable xenogene purchases. MP stays reserved."),
-            new Challenge("road","The Long Road",25,"Start with full RP. Daily RP recovery stops for the entire life."),
+            new Challenge("road","The Long Road",25,"Start with full RP. Recover half your normal daily RP, including prestige bonuses."),
             new Challenge("mortal","A True Mortal",30,"Suspend inherited psylinks, psycasts, Anomaly powers, beneficial Anomaly traits and Void touched.")
         };
         internal bool Available => id=="genes" ? ModsConfig.BiotechActive :

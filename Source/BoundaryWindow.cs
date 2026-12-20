@@ -34,9 +34,12 @@ namespace RimRogue
                 if (!first && ModsConfig.IdeologyActive &&
                     (Mouse.IsOver(ideologyRow) || Find.WindowStack.IsOpen<Dialog_IdeoList_Load>()))
                     return Sky.Ideology;
-                if (page == "Endogenes" && ModsConfig.BiotechActive) return Sky.Biotech;
+                if (page == "Guide") return Sky.Guide;
+                if (page == "Passions") return Sky.Passions;
+                if (page == "Traits") return Sky.Between;
+                if (page == "Endogenes" && ModsConfig.BiotechActive) return RogueUI.GeneSky(run);
                 if (page == "Anomaly" && ModsConfig.AnomalyActive) return Sky.Anomaly;
-                if (first) return Sky.Living;
+                if (page == "Biome") return Sky.Biome;
                 if (page == "Scenario")
                 {
                     var source = preview?.def.modContentPack?.PackageId;
@@ -45,16 +48,17 @@ namespace RimRogue
                     if (source == ModContentPack.OdysseyModPackageId) return Sky.Odyssey;
                     if (source == ModContentPack.RoyaltyModPackageId) return Sky.Royalty;
                     if (source == ModContentPack.IdeologyModPackageId) return Sky.Ideology;
+                    return Sky.Scenario;
                 }
                 if (page != "Legacy") return Sky.Between;
                 return legacyPage switch
                 {
                     "Imperial" when ModsConfig.RoyaltyActive => Sky.Royalty,
-                    "Contracts" when ModsConfig.AnomalyActive => Sky.Anomaly,
-                    "Mechanitor" when ModsConfig.OdysseyActive => Sky.Odyssey,
-                    "Mechanitor" when ModsConfig.BiotechActive => Sky.Biotech,
-                    "Prestige" or "Challenges" => Sky.Prestige,
-                    _ => Sky.Between
+                    "Contracts" => Sky.Contracts,
+                    "Mechanitor" => Sky.Mechanitor,
+                    "Prestige" => Sky.Prestige,
+                    "Challenges" => Sky.Challenges,
+                    _ => Sky.LegacyVault
                 };
             }
 
@@ -63,6 +67,7 @@ namespace RimRogue
                 bool first = run.memory == null;
                 bool showAnomaly = ModsConfig.AnomalyActive && run.VoidShop;
                 if (page == "Anomaly" && !showAnomaly) page = first ? "Guide" : "Passions";
+                var legacyTabs = page == "Legacy" ? LegacyTabs() : null;
                 var ideologyRow = new Rect(0,r.yMax-39,r.width-232,38);
                 var sky = HeaderSky(first, ideologyRow);
                 RogueUI.Backdrop(r, first ? Sky.Living : Sky.Between);
@@ -87,7 +92,7 @@ namespace RimRogue
                     { page=pages[j]; options=null; query=""; scroll=Vector2.zero; }
                 var area=new Rect(0,166,r.width,r.height-220);
                 if(page=="Guide") Guide(area);
-                else if(page=="Legacy") Legacy(area);
+                else if(page=="Legacy") Legacy(area, legacyTabs);
                 else if(page=="Scenario") Scenarios(area);
                 else if(page=="Biome") Biomes(area);
                 else if(page!="Passions") Upgrades(area);

@@ -41,10 +41,22 @@ namespace RimRogue
             if(!VisibleSection(page)) Select(Section.Overview);
             var sky = page switch
             {
-                Section.Psycasts => RogueUI.Sky.Royalty,
-                Section.Xenogenes => RogueUI.Sky.Biotech,
+                Section.Items => itemView switch
+                {
+                    ItemView.Favorites => RogueUI.Sky.Favorites,
+                    ItemView.Recent => RogueUI.Sky.Recent,
+                    _ => RogueUI.Sky.Items
+                },
+                Section.Psycasts => RogueUI.Sky.Psycasts,
+                Section.Xenogenes => RogueUI.GeneSky(owner),
                 Section.Events when ModsConfig.AnomalyActive && owner.Here &&
                     eventGroup=="Anomaly" && string.IsNullOrWhiteSpace(eventSearch) => RogueUI.Sky.Anomaly,
+                Section.Events => RogueUI.Sky.Events,
+                Section.Vault => RogueUI.Sky.Vault,
+                Section.Miracle => RogueUI.Sky.Miracle,
+                Section.Quests => showTrials ? RogueUI.Sky.Trials : RogueUI.Sky.Stories,
+                Section.History => RogueUI.Sky.History,
+                Section.Dev => RogueUI.Sky.Dev,
                 _ => RogueUI.Sky.Living
             };
             RogueUI.Backdrop(rect);

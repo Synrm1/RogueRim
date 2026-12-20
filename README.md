@@ -11,7 +11,7 @@ Disclaimer: Yes this is AI coded by Astra 6.2 and 6.3
 3. Enable **Rim Rogue** after Core and your expansions. Start a new colony with the **Rim Rogue** scenario. The first life is a solo naked start. All Rim Rogue candidates and rerolls start without traits or passions. You choose upgrades in the opening shop.
 4. Open the **Rim Rogue** tab on the bottom bar. **Options → Mod settings → Rim Rogue** controls item, trait, gene and scenario exclusions, Anomaly prices and exclusions, and starting mechanoid prices.
 
-The [celestial banners](Textures/RimRogue/ExpansionSkies.png) follow the open tab. Royalty appears on Psycasts and Imperial, Biotech on both gene shops, Anomaly on the Anomaly shop, Contracts and the Anomaly event filter, and Odyssey on the Mechhive's Mechanitor page. Hover over the ideology controls between lives to see the Ideology sky. Official scenario previews use their expansion's sky. General screens and prestige keep their original artwork.
+Every Rim Rogue tab has a celestial banner, including the subtabs under Items, Quests and Legacy. Overview keeps the blue planet, Traits keeps the purple planet and Prestige keeps the golden eclipse. Xenogenes and Endogenes share the Biotech helix, which gains an archotech core when you unlock archogenes. The ideology controls, Anomaly event filter and official expansion scenarios also show their [DLC artwork](Textures/RimRogue/ExpansionSkies.png).
 
 ## Lives and points
 
@@ -546,7 +546,7 @@ For example, with a +25% challenge, earning 200 permanent MP in the first 30 day
 | Sealed Vault | +10% | No deposits or withdrawals. Stored items stay safe. |
 | Forsaken | +15% | Miracles are unavailable. |
 | Genetic Purity | +15% | Suspend purchased endogenes and close the xenogene shop. Gene reservations stay in place. Requires Biotech. |
-| The Long Road | +25% | Begin with full RP and lose daily RP recovery. |
+| The Long Road | +25% | Begin with full RP. Daily RP recovery is halved after prestige bonuses. At the base rate, 100 available MP restores 1 RP every two days. |
 | A True Mortal | +30% | Suspend inherited psylinks, psycasts, Anomaly powers, beneficial Anomaly traits and Void touched. Requires Royalty or Anomaly. Miracles remain available unless you take Forsaken. |
 
 ### Miracle Points

@@ -6,8 +6,14 @@ namespace RimRogue
 {
     internal static partial class RogueUI
     {
-        // ExpansionSkies rows follow the expansion order here.
-        internal enum Sky { Living, Between, Prestige, Royalty, Ideology, Biotech, Anomaly, Odyssey }
+        // Each group is ordered from the top of its texture to the bottom.
+        internal enum Sky
+        {
+            Living, Between, Prestige,
+            Royalty, Ideology, Biotech, Anomaly, Odyssey,
+            Items, Favorites, Recent, Events, Psycasts, Vault, Miracle, Trials, Stories, History,
+            Dev, Guide, Passions, Scenario, Biome, LegacyVault, Contracts, Mechanitor, Challenges, Archogenes
+        }
 
         // Top two rows of Filigree are 32px cells. Keep the currency symbols distinct
         // even at small scales and when accent colours are hard to distinguish.
@@ -27,6 +33,8 @@ namespace RimRogue
         private static readonly Color Midnight = new Color32(10, 16, 26, 255);
         private static readonly Texture2D skies = ContentFinder<Texture2D>.Get("RimRogue/Celestial");
         private static readonly Texture2D expansionSkies = ContentFinder<Texture2D>.Get("RimRogue/ExpansionSkies");
+        private static readonly Texture2D colonySkies = ContentFinder<Texture2D>.Get("RimRogue/ColonySkies");
+        private static readonly Texture2D legacySkies = ContentFinder<Texture2D>.Get("RimRogue/LegacySkies");
         private static readonly Texture2D sheet = ContentFinder<Texture2D>.Get("RimRogue/Filigree");
         private static readonly System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
         internal static double Seconds => clock.Elapsed.TotalSeconds;
@@ -41,8 +49,8 @@ namespace RimRogue
         private static float Wave(double rate, double phase = 0) =>
             (float)(0.5 + 0.5 * Math.Sin(Seconds * rate + phase));
 
-        // All atlases are 1024x512. Pixel coordinates are measured from the top left.
-        private static void Paint(Rect r, int x, int y, int w, int h, Color tint, Texture texture = null)
+        // All atlases are 1024 pixels wide. Pixel coordinates start at the top left.
+        private static void Paint(Rect r, int x, int y, int w, int h, Color tint, Texture texture = null, float atlasHeight = 512f)
         {
             if (!Painting || r.width <= 0 || r.height <= 0) return;
             Color old = GUI.color;
@@ -50,7 +58,7 @@ namespace RimRogue
             try
             {
                 GUI.DrawTextureWithTexCoords(r, texture ?? sheet,
-                    new Rect(x / 1024f, 1f - (y + h) / 512f, w / 1024f, h / 512f));
+                    new Rect(x / 1024f, 1f - (y + h) / atlasHeight, w / 1024f, h / atlasHeight));
             }
             finally { GUI.color = old; }
         }
@@ -87,6 +95,8 @@ namespace RimRogue
             Frame(r, Steel, .25f, 14);
         }
 
+        internal static Sky GeneSky(RogueRun run) => run.Archogenes ? Sky.Archogenes : Sky.Biotech;
+
         private static Color SkyTint(Sky sky) => sky switch
         {
             Sky.Between => Shard,
@@ -96,6 +106,18 @@ namespace RimRogue
             Sky.Biotech => new Color32(113, 238, 232, 255),
             Sky.Anomaly => new Color32(204, 227, 146, 255),
             Sky.Odyssey => new Color32(204, 171, 255, 255),
+            Sky.Items or Sky.History => new Color32(255, 187, 129, 255),
+            Sky.Favorites or Sky.Stories => Gold,
+            Sky.Recent or Sky.Psycasts => new Color32(245, 166, 255, 255),
+            Sky.Events => new Color32(161, 189, 255, 255),
+            Sky.Vault or Sky.Guide => Cyan,
+            Sky.Miracle => Grace,
+            Sky.Trials or Sky.Contracts => Crimson,
+            Sky.Dev or Sky.Mechanitor => Nano,
+            Sky.Passions or Sky.Challenges => new Color32(255, 155, 86, 255),
+            Sky.Scenario => new Color32(255, 196, 170, 255),
+            Sky.Biome or Sky.Archogenes => new Color32(169, 255, 172, 255),
+            Sky.LegacyVault => Shard,
             _ => Cyan
         };
 
@@ -103,10 +125,15 @@ namespace RimRogue
         {
             if (!Painting) return;
             Color tint = SkyTint(sky);
-            int row = (int)sky - (int)Sky.Royalty;
-            // The expansion strips have three pixels of bleed above and below each sky.
-            if (row >= 0) Paint(r, 0, 3 + row * 102, 1024, 96, Color.white, expansionSkies);
-            else Paint(r, 0, (int)sky * 96, 1024, 96, Color.white, skies);
+            // Keep the original three skies intact. The other sheets pad each strip by 3px.
+            if (sky < Sky.Royalty)
+                Paint(r, 0, (int)sky * 96, 1024, 96, Color.white, skies);
+            else
+            {
+                Sky first = sky >= Sky.Dev ? Sky.Dev : sky >= Sky.Items ? Sky.Items : Sky.Royalty;
+                var texture = first == Sky.Dev ? legacySkies : first == Sky.Items ? colonySkies : expansionSkies;
+                Paint(r, 0, 3 + (sky - first) * 102, 1024, 96, Color.white, texture, first == Sky.Royalty ? 512f : 1024f);
+            }
             float cx = r.x + .6f * r.width;
             Glow(new Rect(cx - 88, r.y + 1, 176, r.height - 2), Alpha(tint, .05f + .12f * Wave(.86)));
             for (int i = 0; i < 2; i++)
