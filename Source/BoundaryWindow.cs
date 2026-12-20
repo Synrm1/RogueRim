@@ -20,6 +20,7 @@ namespace RimRogue
             {
                 this.run = run;
                 if (run.memory == null) page = "Guide";
+                else if (run.wallet.scenario=="NakedBrutality") run.Choose(null);
                 forcePause = true;
                 absorbInputAroundWindow = true;
                 closeOnAccept = false;

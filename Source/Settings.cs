@@ -108,7 +108,7 @@ namespace RimRogue
                 IEnumerable<Def> source;
                 if(page==0) source=DefDatabase<ThingDef>.AllDefs.Where(ShopCart.Eligible);
                 else if(page==1) source=DefDatabase<TraitDef>.AllDefs;
-                else if(page==2) source=DefDatabase<ScenarioDef>.AllDefs.Where(d=>d.defName!="RimRogue");
+                else if(page==2) source=DefDatabase<ScenarioDef>.AllDefs.Where(Start.Selectable);
                 else source=DefDatabase<GeneDef>.AllDefs.Where(g=>!Filters.Astrogene(g));
                 entries=source.Where(d=>Name(d).IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0).OrderBy(Name).ToList();
             }

@@ -314,6 +314,10 @@ namespace RimRogue
             "VolcanicAsh","VolcanicDebris","LavaFlow","DarkenedSkies","DroughtInitial","Drought","HeatVentHeat",
             "DeepFreeze","GillRot","Planetkiller"
         };
+        internal static bool HarmfulCondition(GameConditionDef def) =>
+            HarmfulConditions.Contains(def.defName) || def.letterDef==LetterDefOf.NegativeEvent ||
+            def.letterDef==LetterDefOf.ThreatBig || def.letterDef==LetterDefOf.ThreatSmall;
+
         private static bool RemoveConditions(Map map)
         {
             var conditions=new List<GameCondition>();
@@ -321,9 +325,7 @@ namespace RimRogue
             int count=0;
             foreach(var c in conditions.Distinct())
             {
-                if(c.Expired || c.gameConditionManager==null ||
-                    (!HarmfulConditions.Contains(c.def.defName) && c.def.letterDef!=LetterDefOf.NegativeEvent &&
-                    c.def.letterDef!=LetterDefOf.ThreatBig && c.def.letterDef!=LetterDefOf.ThreatSmall))continue;
+                if(c.Expired || c.gameConditionManager==null || !HarmfulCondition(c.def))continue;
                 c.End();
                 count++;
             }

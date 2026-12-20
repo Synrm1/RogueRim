@@ -33,7 +33,19 @@ From life 2 onward, the protagonist skips random starting health conditions such
 
 Every reincarnation fills the protagonist’s visible needs once, including mood, food and rest. Companions keep their usual starting needs. Loading a save does not refill them.
 
-After a life ends, preview a scenario or keep the free solo start. Scenario MP returns when that life ends. The estimate sums the normal market value of defined starting and scattered goods, fixed animals and mechs, divides by ten and rounds up. Colonists, random pets, research and custom scripted assets have no fixed price in this estimate. The picker reads scenario definitions with standard starting pawn configuration. Custom scenarios requiring their own setup pages may need separate compatibility work.
+**Scenario pricing.** Between lives, keep the free **Solo start** or preview a scenario and its price breakdown. Solo start already gives you the naked, lone-survivor start, so Rim Rogue hides Naked Brutality in its picker and settings. The vanilla new-game menu is unchanged. A scenario temporarily reserves MP for one life. Switching choices releases the previous reservation, and the full reservation returns when the life ends.
+
+| Starting advantage or drawback | Effect on the temporary MP reservation |
+| --- | --- |
+| Starting pawns | The protagonist is free. Each extra starting pawn adds 100 MP. Candidates left behind cost nothing. |
+| Silver and supplies | Add starting and scattered silver to the market value of defined goods, fixed animals and mechs. Use the specified material and quality. Divide the total by 10 and round up. |
+| Faction technology | Each tech level above Solo adds 50 MP. Each level below Solo subtracts 50 MP. |
+| Starting research | Compare the total research points with Solo. Each 25 points above or below Solo adds or subtracts 1 MP, rounded to the nearest whole MP. Faction projects, scenario grants and prerequisites count once each. |
+| Scenario modifiers | Benefits increase the reservation and drawbacks reduce it. For example, a starting gravship adds 250 MP and pursuing mechanoids subtract 150 MP. Required implants use their market value divided by 10. |
+
+The minimum price is **0 MP**. Modifiers include forced health conditions, companion traits and needs, common stat changes, building restrictions, recognized incidents and game conditions. Pawn effects scale with their chance and the number of affected starters. For example, Crashlanded with three pawns, 800 silver and 8,561.4 silver worth of supplies costs **1,128 MP** after adding 200 MP for companions and deducting 9 MP for possible cryptosleep sickness.
+
+Modded scenarios using standard scenario parts follow the same rules. Random pets, effects with unclear benefits and custom scripts have no fixed price. Scenarios that require custom setup pages may need separate compatibility work.
 
 **Overview** and the **Passions** picker use RimWorld’s skill order, including the display positions set by mods. Read down the left column of Overview, then the right. The order stays the same as skills level up. Between lives, **Passions** shows the saved level beside each skill, before temporary modifiers.
 

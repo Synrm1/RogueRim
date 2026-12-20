@@ -1,60 +1,18 @@
 using System;
 using System.Linq;
 using System.Collections.Generic;
-using HarmonyLib;
 using RimWorld;
 using UnityEngine;
 using Verse;
 
 namespace RimRogue
 {
-    internal class Start
-    {
-        internal ScenarioDef def;
-        internal int price, people;
-        internal string info;
-        static T Read<T>(ScenPart p,string field) => (T)AccessTools.Field(p.GetType(),field).GetValue(p);
-        internal static List<Start> Available()
-        {
-            var result=new List<Start>();
-            foreach(var d in DefDatabase<ScenarioDef>.AllDefs)
-            {
-                if (d.scenario==null || d.defName=="RimRogue" || d.defName=="Tutorial" || Filters.Blocked(d)) continue;
-                try
-                {
-                    var parts=d.scenario.AllParts.ToList();
-                    var setup=parts.OfType<ScenPart_ConfigPage_ConfigureStartingPawnsBase>().FirstOrDefault();
-                    if (setup==null) continue;
-                    int pawns=(int)AccessTools.Property(setup.GetType(),"TotalPawnCount").GetValue(setup);
-                    if (pawns<1) continue;
-                    double wealth=0;
-                    foreach(var p in parts)
-                    {
-                        if (p is ScenPart_ThingCount && (p is ScenPart_StartingThing_Defined || p is ScenPart_ScatterThings))
-                        {
-                            var thing=Read<ThingDef>(p,"thingDef");
-                            if (thing==null) continue;
-                            var material=Read<ThingDef>(p,"stuff") ?? (thing.MadeFromStuff ? GenStuff.DefaultStuffFor(thing) : null);
-                            wealth+=Math.Max(0,Read<int>(p,"count"))*StatDefOf.MarketValue.Worker.GetValue(StatRequest.For(thing,material,QualityCategory.Normal),true);
-                        }
-                        if (p is ScenPart_StartingAnimal) wealth+=(Read<PawnKindDef>(p,"animalKind")?.race.BaseMarketValue ?? 0)*Math.Max(0,Read<int>(p,"count"));
-                        if (p is ScenPart_StartingMech) wealth+=Read<PawnKindDef>(p,"mechKind")?.race.BaseMarketValue ?? 0;
-                    }
-                    int cost=(int)Math.Min(int.MaxValue,Math.Ceiling(Math.Max(0,wealth)/10));
-                    result.Add(new Start{def=d,people=pawns,price=cost,info=pawns+" starting colonist"+(pawns==1?"":"s")+
-                        "  ·  "+wealth.ToString("N1")+" silver ÷ 10  ·  "+cost+" MP\n\n"+d.scenario.GetFullInformationText()});
-                }
-                catch(Exception e) { Log.Warning("[Rim Rogue] Cannot preview "+d.defName+" — "+e.Message); }
-            }
-            return result.OrderBy(s=>s.price).ToList();
-        }
-    }
-
     public sealed partial class RogueRun
     {
         internal void Choose(Start choice)
         {
-            if (memory==null || changingWorld || (choice!=null && (Filters.Blocked(choice.def) || choice.price>MP+wallet.deposit))) return;
+            if (memory==null || changingWorld || (choice!=null &&
+                (!Start.Selectable(choice.def) || Filters.Blocked(choice.def) || choice.price>MP+wallet.deposit))) return;
             wallet.scenario=choice?.def.defName;
             wallet.deposit=choice?.price ?? 0;
             wallet.rp=Math.Min(wallet.rp,MP);

@@ -126,7 +126,7 @@ namespace RimRogue
         internal static void Report(string key,Exception error) =>
             Log.WarningOnce("[Rim Rogue] Event "+key+" is unavailable. "+error,GenText.StableStringHash("RimRogue.Event."+key));
 
-        private static bool MatchesEvent(IncidentDef def, bool positive)
+        internal static bool MatchesEvent(IncidentDef def, bool positive)
         {
             if(From(def,VeePackage) || From(def,LeoPackage))
                 return expansions.TryGetValue(def.defName,out var entry) && entry.pool==(positive?Pool.Positive:Pool.Negative);
