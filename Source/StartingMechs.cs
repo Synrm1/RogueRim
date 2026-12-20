@@ -7,7 +7,7 @@ using Verse;
 
 namespace RimRogue
 {
-    internal enum MechTier { Basic=1, Standard=2, High=3, Ultra=4, Custom=5 }
+    internal enum MechTier { Basic=0, Standard=1, High=2, Ultra=3, Custom=4 }
 
     internal sealed class StarterMech
     {

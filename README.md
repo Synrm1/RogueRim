@@ -485,14 +485,14 @@ The **Legacy** tab appears between lives after your first unlock. Each milestone
 
 After your first Mechhive win, open **Legacy → Mechanitor** between lives and enable **Start each life with a mechlink**. Use **+** to reserve a mech for every new life. You can select multiple copies. Use **−** to remove one copy and recover exactly what you paid for it. Turning the mechlink off pauses deployment and keeps your selections.
 
-Each mech costs its **bandwidth + research level** in NanoMachine Points by default. A Militor costs **2** (1 bandwidth + 1 Basic), so you can start with one after two victories.
+Each mech costs its **bandwidth + research level** in NanoMachine Points by default, with a minimum of 1 point per mech. A Militor costs **1** (1 bandwidth + 0 Basic), so you can start with one after your first victory.
 
 | Research tier | Added cost |
 | --- | ---: |
-| Basic | 1 |
-| Standard | 2 |
-| High | 3 |
-| Ultra | 4 |
+| Basic | 0 |
+| Standard | 1 |
+| High | 2 |
+| Ultra | 3 |
 | Custom or unrecognized | 1 |
 
 Rim Rogue reads the research requirements on mech gestation recipes, including those from mods. Search by mech, tier or mod. Hover over a mech to see the calculation. **Options → Mod settings → Rim Rogue → Mechanoids** lets you change both multipliers, edit each tier or set a price for a specific model. **Formula** restores that model’s calculated price. Changes apply to future purchases.

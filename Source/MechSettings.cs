@@ -18,12 +18,15 @@ namespace RimRogue
 
         internal bool HasMechCosts => mechCosts.Count>0;
         internal void ResetMechCosts() => mechCosts.Clear();
+        // Research can add zero. Multipliers and complete mech prices stay positive.
+        internal static int MechMinimum(string key) =>
+            key=="bandwidth" || key=="level" || key.StartsWith("mech/",StringComparison.Ordinal) ? 1 : 0;
         internal int MechRate(string key,int fallback) =>
-            mechCosts.TryGetValue(key,out int value) && value>0 ? value : fallback;
+            mechCosts.TryGetValue(key,out int value) && value>=MechMinimum(key) ? value : fallback;
 
         internal void SetMechRate(string key,int value,int fallback)
         {
-            if(value<1 || value==fallback)mechCosts.Remove(key);
+            if(value<MechMinimum(key) || value==fallback)mechCosts.Remove(key);
             else mechCosts[key]=value;
         }
 
@@ -32,7 +35,7 @@ namespace RimRogue
         internal int FormulaPrice(StarterMech mech)
         {
             long cost=(long)mech.bandwidth*MechRate("bandwidth",1)+(long)MechLevel(mech.tier)*MechRate("level",1);
-            return (int)Math.Min(int.MaxValue,cost);
+            return (int)Math.Clamp(cost,1L,int.MaxValue);
         }
 
         internal bool HasOverride(StarterMech mech) => mechCosts.ContainsKey(mech.PriceKey);
@@ -51,7 +54,7 @@ namespace RimRogue
             RogueUI.Label(new Rect(rect.x+5,rect.y,rect.width-10,21),title,ink,GameFont.Tiny,TextAnchor.MiddleCenter);
             float width=Math.Min(30,rect.width*.27f);
             float y=rect.y+23;
-            if(RogueUI.Button(new Rect(rect.x+3,y,width,25),"−",value>1,accent:ink))
+            if(RogueUI.Button(new Rect(rect.x+3,y,width,25),"−",value>Filters.MechMinimum(key),accent:ink))
                 Settings.SetMechRate(key,value-1,standard);
             if(RogueUI.Button(new Rect(rect.xMax-width-3,y,width,25),"+",value<int.MaxValue,accent:ink))
                 Settings.SetMechRate(key,value+1,standard);
@@ -100,11 +103,11 @@ namespace RimRogue
                 float y=row.y+9;
                 if(RogueUI.Button(new Rect(left,y,34,32),"−",price>1,accent:ink))
                     Settings.SetMechRate(model.PriceKey,price-1,standard);
-                RogueUI.Label(new Rect(left+34,y,96,32),price+" pts",Settings.HasOverride(model)?RogueUI.Gold:ink,GameFont.Small,TextAnchor.MiddleCenter);
+                RogueUI.Label(new Rect(left+34,y,96,32),price==1?"1 pt":price+" pts",Settings.HasOverride(model)?RogueUI.Gold:ink,GameFont.Small,TextAnchor.MiddleCenter);
                 if(RogueUI.Button(new Rect(left+130,y,34,32),"+",price<int.MaxValue,accent:ink))
                     Settings.SetMechRate(model.PriceKey,price+1,standard);
                 if(RogueUI.Button(new Rect(left+172,y,108,32),"Formula",Settings.HasOverride(model),
-                    hint:"Use the calculated price of "+standard+" NanoMachine Points for this mech.",accent:ink))
+                    hint:"Use the calculated price of "+RogueUI.NanoPrice(standard)+" for this mech.",accent:ink))
                     Settings.SetMechRate(model.PriceKey,standard,standard);
             }
             if(filteredMechs.Count==0)RogueUI.Label(new Rect(8,0,inner.width-16,40),"No matching mechanoids.",RogueUI.Muted);

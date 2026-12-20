@@ -17,6 +17,8 @@ namespace RimRogue
             GUI.DrawTexture(r,nanoSymbol);
         }
 
+        internal static string NanoPrice(int amount) => amount+" NanoMachine Point"+(amount==1?"":"s");
+
         internal static void MechLabel(Rect r,StarterMech model)
         {
             var icon=new Rect(r.x+7,r.center.y-18,36,36);
@@ -28,10 +30,12 @@ namespace RimRogue
             float width=r.width-60;
             Label(new Rect(r.x+52,r.y+2,width,24),model.Name.Truncate(width),Color.white);
             Label(new Rect(r.x+52,r.y+25,width,21),detail.Truncate(width),Muted,GameFont.Tiny);
-            string math=model.bandwidth+" bandwidth × "+settings.MechRate("bandwidth",1)+" + "+
-                settings.MechLevel(model.tier)+" research × "+settings.MechRate("level",1)+" = "+settings.FormulaPrice(model);
-            string tip=model.Name+"  ·  "+source+"\n"+model.research+"\n"+math+" NanoMachine Points"+
-                (settings.HasOverride(model)?"\nCustom price   "+model.Price+" NanoMachine Points":"");
+            int level=settings.MechLevel(model.tier);
+            string math=model.bandwidth==0 && level==0 ? "Minimum price   " :
+                model.bandwidth+" bandwidth × "+settings.MechRate("bandwidth",1)+" + "+
+                level+" research × "+settings.MechRate("level",1)+" = ";
+            string tip=model.Name+"  ·  "+source+"\n"+model.research+"\n"+math+NanoPrice(settings.FormulaPrice(model))+
+                (settings.HasOverride(model)?"\nCustom price   "+NanoPrice(model.Price):"");
             TooltipHandler.TipRegion(r,tip+"\n\n"+model.race.description);
         }
     }
@@ -104,7 +108,7 @@ namespace RimRogue
                         RogueUI.Label(new Rect(info.xMax+34,row.y,priceWidth-35,row.height),price,ink);
                     }
                     if(RogueUI.Button(new Rect(controls,y,39,34),"−",count>0,hint:count>0 ?
-                        "Remove one and recover "+refund+" NanoMachine Point(s).":null,accent:ink))
+                        "Remove one and recover "+RogueUI.NanoPrice(refund)+".":null,accent:ink))
                     {
                         run.RemoveStartingMech(id);
                         if(model==null && count==1)refresh=true;
@@ -112,7 +116,7 @@ namespace RimRogue
                     RogueUI.Label(new Rect(controls+39,y,75,34),"× "+count,count>0?ink:RogueUI.Muted,GameFont.Small,TextAnchor.MiddleCenter);
                     string block=model==null ? "This mech is unavailable. Remove it to recover the points." :
                         !run.wallet.startWithMechlink ? "Enable the starting mechlink first." :
-                        cost>remaining ? "Short "+(cost-remaining)+" NanoMachine Point(s)." : null;
+                        cost>remaining ? "Short "+RogueUI.NanoPrice(cost-remaining)+"." : null;
                     if(RogueUI.Button(new Rect(controls+114,y,39,34),"+",block==null,hint:block??
                         "Add one "+model?.Name+" to your starting squad.",accent:ink))
                         run.AddStartingMech(model);
