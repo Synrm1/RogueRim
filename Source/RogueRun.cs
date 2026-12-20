@@ -42,6 +42,15 @@ namespace RimRogue
 
         public RogueRun(Game game) { this.game = game; }
 
+        internal void RecordSkillPeak(SkillDef def,int level) => wallet.RecordPeak(def,level);
+
+        // Catch starting levels and mods that edit the raw field outside SkillRecord's methods.
+        private void TrackSkillPeaks()
+        {
+            if(wallet==null || memory!=null || hero?.skills?.skills==null) return;
+            foreach(var skill in hero.skills.skills) RecordSkillPeak(skill.def,skill.levelInt);
+        }
+
         public override void StartedNewGame()
         {
             if (wallet == null && !game.Scenario.AllParts.Any(part => part is RebirthPart)) return;
@@ -129,6 +138,7 @@ namespace RimRogue
             memory = new LifeMemory(dead);
             memory.Prepare(wallet);
             memory.RestoreSuppressed(protectedMemory,ChallengeActive("skills"),ChallengeActive("mortal"));
+            memory.RestorePeakLevels(wallet);
             protectedMemory=null;
             Archive();
             foreach (var kv in priorPassions) memory.RemoveImprint(kv.Key, kv.Value, AppliedPassion(kv.Key, kv.Value));
@@ -277,6 +287,7 @@ namespace RimRogue
 
         public override void ExposeData()
         {
+            if (Scribe.mode == LoadSaveMode.Saving) TrackSkillPeaks();
             if (Scribe.mode == LoadSaveMode.Saving && checkpointStamp != null)
                 Scribe_Values.Look(ref checkpointStamp, StampTag);
             ExposeEconomy();

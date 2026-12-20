@@ -80,6 +80,10 @@ namespace RimRogue
 
         internal IEnumerable<SkillDef> Skills => skills.Select(s => s.Def).Where(d => d != null);
         internal int SkillLevel(SkillDef def) => skills.First(s => s.Def == def).Level;
+        internal void RestorePeakLevels(Wallet w)
+        {
+            foreach(var skill in skills) skill.RestorePeak(w);
+        }
         internal Passion BasePassion(SkillDef def) => skills.First(s => s.Def == def).Passion;
         internal void RemoveImprint(SkillDef skill, Passion prior, Passion applied)
         {
@@ -239,6 +243,14 @@ namespace RimRogue
             if(level>previous.level || (level==previous.level && xp>=previous.xp))return;
             level=previous.level;
             xp=previous.xp;
+        }
+        internal void RestorePeak(Wallet w)
+        {
+            int peak=w.RecordPeak(def,level);
+            if(peak<=level) return;
+            // Partial XP belongs to the lower level. Keep it only if the level stayed the same.
+            level=peak;
+            xp=0;
         }
         public void Apply(Pawn p,bool reset=false)
         {

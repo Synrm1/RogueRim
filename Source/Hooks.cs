@@ -27,6 +27,9 @@ namespace RimRogue
             ObserveTrials(Watch);
             Watch(typeof(PawnGenerator),"GenerateInitialHediffs",null,nameof(StartingHealth));
             Watch(typeof(Pawn_RecordsTracker),"AddTo",nameof(Added));
+            Watch(typeof(SkillRecord),"Learn",nameof(SkillChanged),nameof(BeforeSkillChange));
+            Watch(typeof(SkillRecord),"set_Level",nameof(SkillChanged),nameof(BeforeSkillChange));
+            Watch(typeof(SkillRecord),"EnsureMinLevelWithMargin",nameof(SkillChanged),nameof(BeforeSkillChange));
             Watch(typeof(Pawn),"Kill",nameof(Killed),nameof(Dying));
             Watch(typeof(GenRecipe),"PostProcessProduct",nameof(Crafted));
             Watch(typeof(QuestManager),"Notify_PlantHarvested",nameof(Harvested));
@@ -65,6 +68,13 @@ namespace RimRogue
                 Watch(typeof(StatPart_MetabolismTotal),"CurveXGetter",nameof(MetabolicStat));
                 Watch(typeof(GeneUIUtility),"RecacheGenes",nameof(MetabolicDisplay));
             }
+        }
+        // Learning and decay write the raw field directly, bypassing the Level setter.
+        static void BeforeSkillChange(SkillRecord __instance,out int __state) => __state=__instance.levelInt;
+        static void SkillChanged(SkillRecord __instance,int __state)
+        {
+            if(__instance.levelInt==__state || RogueRun.Live is not RogueRun run || __instance.Pawn!=run.Hero) return;
+            run.RecordSkillPeak(__instance.def,Math.Max(__state,__instance.levelInt));
         }
         // Track only traits added by a growth moment. Existing event traits on the
         // same pawn must not become permanent when the player chooses a growth trait.

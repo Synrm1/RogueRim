@@ -150,6 +150,7 @@ namespace RimRogue
             if (hero == null || hero.Dead || memory != null || wallet == null) return;
             if (startingMechsPending && hero.Spawned) DeployStartingMechs();
             int tick = Find.TickManager.TicksGame;
+            if (tick % 60 == 0) TrackSkillPeaks();
             RecoverRP();
             MatureChallenges();
             if (tick % 60 == 0 && parcels.Count > 0 && hero.Spawned) Deliver();
