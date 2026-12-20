@@ -9,7 +9,7 @@ Disclaimer: Yes this is AI coded by Astra 6.2 and 6.3
 1. Enable [Harmony for RimWorld](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077) before Core.
 2. Replace the previous Rim Rogue folder with this repository folder under RimWorld's Mods directory. Keep only one copy. The path should end in `Mods/RogueRim-main/About/About.xml` when using the GitHub ZIP.
 3. Enable **Rim Rogue** after Core and your expansions. Start a new colony with the **Rim Rogue** scenario. The first life is a solo naked start. All Rim Rogue candidates and rerolls start without traits or passions. You choose upgrades in the opening shop.
-4. Open the **Rim Rogue** tab on the bottom bar. **Options → Mod settings → Rim Rogue** controls item, trait, gene and scenario exclusions, plus Anomaly prices and exclusions.
+4. Open the **Rim Rogue** tab on the bottom bar. **Options → Mod settings → Rim Rogue** controls item, trait, gene and scenario exclusions, Anomaly prices and exclusions, and starting mechanoid prices.
 
 ## Lives and points
 
@@ -82,6 +82,7 @@ Clicking **Quests** always opens **Rogue Trials** first. Select **Story quests**
 - Weather and random quests cost 50 RP, caravans 100, orbital traders 200 and psychic pulses 250. **Events → Random events** offers a positive event for 200 RP or a negative event for 100 RP. Only a successful event costs RP.
 - Story quests pay permanent MP on each new completion. Void Awakening and Mechhive each award **500 permanent MP** and let you keep playing. Void Awakening also awards 1 Shard and unlocks the Anomaly shop. Ship Launch and Royal Ascent each award 1,000 permanent MP. Archonexus awards 2,000 permanent MP. Those three endings start rebirth.
 - Spend Shards in **Anomaly** between lives. The shop includes creepjoiner powers from other mods. Anomaly traits never use regular trait slots. Refunding a Shard purchase returns its Shards without changing MP or RP. By default, Disturbing and Void Fascination grant MP while selected.
+- Each Mechhive victory, including the combined Void Universe ending, grants **1 NanoMachine Point** and **+1 permanent bandwidth**. With Biotech, spend points on [starting mechanoids](#starting-mechanoids) between lives.
 - Royal Ascent opens temporary psylink upgrades at 500 RP per level. Vanilla psycasts cost 200 RP per level of the ability. RP purchases last for the current life. With Vanilla Psycasts Expanded, the configured level limit applies and individual psycasts are unavailable for purchase.
 - **Psycasts → Erase Heat** clears all of the protagonist’s neural heat for 1 RP per heat, rounded to the nearest whole RP with halves rounded up. You need enough RP for the full cost. This also works with Vanilla Psycasts Expanded.
 
@@ -474,15 +475,33 @@ The **Legacy** tab appears between lives after your first unlock. Each milestone
 
 - **Ship Launch — Interstellar Inheritance.** Your first Ship Launch unlocks the **Biome** tab between lives. Each Ship Launch also adds one Sub Space Vault slot, starting with the first launch. Use **Rim Rogue → Vault** while alive to move a stack, worn apparel or equipped gear into storage for free. Withdrawals go to the protagonist's inventory. Only stored items cross worlds. You can review stored items between lives. Slots only come from ship launches.
 - **Royal Ascent — Imperial Legacy.** Each base-game Royal Ascent earns one permanent psylink level up to the game's limit and one random permanent psycast at that new level. After the sixth ascent, every completion draws from all remaining vanilla psycasts across levels 1–6 without repeats. Once you have them all, each completion still pays 1,000 permanent MP. Permanent levels and powers cannot be purchased or refunded. Honor and titles reset. Vanilla Psycasts Expanded manages its own powers and level limit, including progression beyond level 6.
-- **Mechhive — Machine Sovereignty.** In Odyssey, destroying or scavenging the orbital Mechhive’s Cerebrex core counts as the same ending. With Biotech, each victory permanently adds 1 bandwidth to the protagonist. After your first victory, open **Legacy → Mechanitor** between lives to enable **Start each life with a mechlink**. The toggle starts off and remembers your choice. If you acquire a mechlink during a life, the bonus applies then too. Odyssey players without Biotech still earn the MP and first-win trait slot.
+- **Mechhive — Machine Sovereignty.** In Odyssey, destroying or scavenging the orbital Mechhive’s Cerebrex core counts as the same ending. The first win unlocks an optional starting mechlink. Each win adds **1 NanoMachine Point** and **+1 permanent bandwidth**. The bandwidth bonus also applies if the protagonist gains a mechlink during play. Mechanoids require Biotech. Without it, you still earn permanent MP and the first-win trait and quest slots.
 - **Archonexus — Transcendence.** With Biotech, each completion adds **+1 permanent metabolic efficiency** to the protagonist. The first completion also unlocks archogenes. Implants and artificial parts last only for the current life.
 - **Void Awakening — Beyond Humanity.** Each completion grants **1 Shard**. Unspent Shards carry over between lives. Sign Corruption Contracts between lives. Survive 60 days in a single life to lift their colony-wide penalties and earn permanent MP. You can sign them again between lives.
+
+### Starting mechanoids
+
+After your first Mechhive win, open **Legacy → Mechanitor** between lives and enable **Start each life with a mechlink**. Use **+** to reserve a mech for every new life. You can select multiple copies. Use **−** to remove one copy and recover exactly what you paid for it. Turning the mechlink off pauses deployment and keeps your selections.
+
+Each mech costs its **bandwidth + research level** in NanoMachine Points by default. A Militor costs **2** (1 bandwidth + 1 Basic), so you can start with one after two victories.
+
+| Research tier | Added cost |
+| --- | ---: |
+| Basic | 1 |
+| Standard | 2 |
+| High | 3 |
+| Ultra | 4 |
+| Custom or unrecognized | 1 |
+
+Rim Rogue reads the research requirements on mech gestation recipes, including those from mods. Search by mech, tier or mod. Hover over a mech to see the calculation. **Options → Mod settings → Rim Rogue → Mechanoids** lets you change both multipliers, edit each tier or set a price for a specific model. **Formula** restores that model’s calculated price. Changes apply to future purchases.
+
+The protagonist receives fresh mechs on arrival, subject to available bandwidth. If a mech cannot deploy or its mod is missing, you can reclaim its points between lives. Both your squad and unspent points survive prestige. Previous Mechhive wins on existing saves count automatically. Prestige itself grants no NanoMachine Points.
 
 ### Void Universe
 
 With [DLC Collaboration – Void Universe](https://steamcommunity.com/sharedfiles/filedetails/?id=3587277884), trigger Void Awakening on the Cerebrex core’s map and finish the combined finale. Your colony continues, so you can use any alliance benefits you earned.
 
-The combined finale counts as **Void Awakening and Mechhive** for prestige. Each pays 500 permanent MP before bonuses, for 1,000 permanent MP total. You earn the normal Shard, Mechhive milestones and any first-win slots still available for those two endings. Defeating the same core separately, before or after resolving the Void, pays the Mechhive portion only once. Starting the finale or choosing an alliance earns nothing by itself.
+The combined finale counts as **Void Awakening and Mechhive** for prestige. Each pays 500 permanent MP before bonuses, for 1,000 permanent MP total. You earn **1 Shard**, **1 NanoMachine Point**, **+1 permanent bandwidth** and any first-win slots still available for those two endings. Defeating the same core separately, before or after resolving the Void, pays the Mechhive portion only once. Starting the finale or choosing an alliance earns nothing by itself.
 
 ### Modded endings
 
@@ -506,7 +525,7 @@ Complete each required story ending available with your enabled expansions once.
 - Prestige refunds every MP purchase, including passions, traits and purchased endogenes. Prestige removes drawback traits and their temporary MP, and cancels unfinished contracts. Completed contracts contribute their permanent MP to the sacrifice. Scenario and biome choices reset. This gives you the full underlying MP balance.
 - Keep **500 MP**. Every full 100 MP sacrificed permanently adds **0.1% to MP earnings** and **0.01 percentage points to daily RP recovery**. The recovery rate has no cap. Your RP balance still stops at your available MP.
 - For example, 8,259 MP after refunds leaves 7,759 MP to sacrifice. That raises the permanent MP earnings bonus to **+7.7%** and daily RP recovery from **1% to 1.77%**. Sacrificing 1,199 MP at a later prestige brings those totals to **+8.8%** and **1.88%**.
-- Milestones, extra trait and quest slots, vault contents, Shards and Shard purchases persist. You keep the protagonist's own progress. Every required ending must be completed again after prestige. Extra completions from previous cycles do not count.
+- Milestones, extra trait and quest slots, vault contents, Shards, NanoMachine Points and purchases made with either currency persist. You keep the protagonist's own progress. Every required ending must be completed again after prestige. Extra completions from previous cycles do not count.
 - Refunds and temporary MP adjustments earn no bonus.
 
 After you prestige, **Apotheosis** summarizes the cycle you just finished. It shows lives, elapsed years, companions recruited and lost, peak population, permanent MP earned, the highest-earning colony, endings and the rewards from prestige. Expand the entry in **History** to revisit it.

@@ -55,17 +55,6 @@ namespace RimRogue
                 }
             }
 
-            private void Mechanitor(Rect r)
-            {
-                RogueUI.Label(new Rect(r.x,r.y,r.width,36),"Permanent bandwidth  +"+run.BandwidthBonus+
-                    "  ·  +1 per Mechhive victory",RogueUI.Gold);
-                var row=new Rect(r.x,r.y+44,r.width,46);
-                Widgets.DrawBoxSolid(row,RogueUI.Panel);
-                Widgets.CheckboxLabeled(row.ContractedBy(12,6),"Start each life with a mechlink",ref run.wallet.startWithMechlink);
-                RogueUI.Label(new Rect(r.x,r.y+98,r.width,60),
-                    "This choice carries over to future lives. Your bandwidth bonus also applies if you acquire a mechlink during a life.",RogueUI.Muted);
-            }
-
             private void Rows(Rect area,int count,float height,Action<int,Rect> draw)
             {
                 var full=new Rect(0,0,area.width-18,Math.Max(area.height,count*height));

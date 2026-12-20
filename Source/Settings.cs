@@ -7,7 +7,7 @@ using Verse;
 
 namespace RimRogue
 {
-    public sealed class Filters : ModSettings
+    public sealed partial class Filters : ModSettings
     {
         internal bool overwriteReincarnationSave;
         internal HashSet<string> hidden = new HashSet<string>();
@@ -57,6 +57,7 @@ namespace RimRogue
         public override void ExposeData()
         {
             Scribe_Values.Look(ref overwriteReincarnationSave,"overwriteReincarnationSave",false);
+            SaveMechCosts();
             Scribe_Collections.Look(ref hidden,"excluded",LookMode.Value);
             Scribe_Collections.Look(ref enabledDefaults,"enabledDefaultItems",LookMode.Value);
             Scribe_Collections.Look(ref shardPrices,"anomalyShardPrices",LookMode.Value,LookMode.Value);
@@ -69,7 +70,7 @@ namespace RimRogue
         }
     }
 
-    public sealed class RogueMod : Mod
+    public sealed partial class RogueMod : Mod
     {
         internal static Filters Settings;
         private string query="";
@@ -92,11 +93,13 @@ namespace RimRogue
             var names=new List<string>{"Items","Traits","Scenarios"};
             if(ModsConfig.BiotechActive) names.Add("Genes");
             if(ModsConfig.AnomalyActive) names.Add("Anomaly");
+            if(ModsConfig.BiotechActive) names.Add("Mechanoids");
             int count=names.Count;
             for(int i=0;i<count;i++)
                 if(RogueUI.Button(new Rect(r.x+i*r.width/count,r.y,r.width/count-3,32),names[i],true,page==i))
-                { page=i; entries=null; anomalyEntries=null; query=""; scroll=Vector2.zero; }
+                { page=i; entries=null; anomalyEntries=null; filteredMechs=null; query=""; scroll=Vector2.zero; }
             if(names[page]=="Anomaly") { DrawAnomalySettings(r); return; }
+            if(names[page]=="Mechanoids") { DrawMechSettings(r); return; }
             string next=Widgets.TextField(new Rect(r.x,r.y+42,r.width*.5f,30),query);
             RogueUI.Label(new Rect(r.center.x+10,r.y+42,r.width*.5f-10,30),"Checked entries are excluded from the shop.",RogueUI.Muted);
             if(next!=query || entries==null)

@@ -51,6 +51,7 @@ namespace RimRogue
             {
                 wallet.rp = MP;
                 FillStartingNeeds();
+                startingMechsPending = MechanitorUnlocked && wallet.startWithMechlink && wallet.startingMechs.Count>0;
             }
             // Both voluntary and normal rebirths start a new game. Loading a save does not.
             wallet.miraclePoints=wallet.maximumMiraclePoints;
@@ -274,6 +275,7 @@ namespace RimRogue
             Scribe_Values.Look(ref nextIdeoFile, "nextIdeoFile");
             Scribe_Values.Look(ref nextIdeoName, "nextIdeoName");
             Scribe_Values.Look(ref life, "life", 1);
+            Scribe_Values.Look(ref startingMechsPending, "startingMechsPending");
         }
     }
 }

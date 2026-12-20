@@ -134,6 +134,7 @@ namespace RimRogue
         public override void GameComponentTick()
         {
             if (hero == null || hero.Dead || memory != null || wallet == null) return;
+            if (startingMechsPending && hero.Spawned) DeployStartingMechs();
             int tick = Find.TickManager.TicksGame;
             RecoverRP();
             MatureChallenges();

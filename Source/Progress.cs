@@ -28,7 +28,7 @@ namespace RimRogue
         internal string Unlock(RogueRun owner)
         {
             if (name=="Mechhive")
-                return ModsConfig.BiotechActive ? "Optional starting mechlink  ·  +1 bandwidth per win  ·  +"+owner.BandwidthBonus+" earned" :
+                return ModsConfig.BiotechActive ? "Starting mechlink  ·  +1 bandwidth and +1 NanoMachine Point per win" :
                     "Biotech required for the mechlink and bandwidth";
             if (name=="Ship launch")
                 return "Biome choice  ·  +1 vault slot per launch  ·  "+owner.VaultSlots+" earned"+
@@ -67,6 +67,7 @@ namespace RimRogue
         private void SaveProgress()
         {
             SaveLegacy();
+            SaveStartingMechs();
             SaveShopLists();
             SaveCycles();
             SaveEndings();
@@ -210,7 +211,7 @@ namespace RimRogue
             wallet.cycle.Ending(empire ? "Empire" : deserters ? "Deserters" : story.name);
             int amount=EarnMP(deserters ? ModEndings.DeserterReward : story.reward);
             string milestone=ending=="Ship launch" ? "  ·  Vault slots "+VaultSlots+(first?"  ·  Biome choice unlocked":"") :
-                ending=="Mechhive" && ModsConfig.BiotechActive ? "  ·  +1 bandwidth (+"+BandwidthBonus+" total)" :
+                ending=="Mechhive" && ModsConfig.BiotechActive ? "  ·  +1 permanent bandwidth  ·  +1 NanoMachine Point ("+NanoAvailable+" available)" :
                 ending=="Void awakening" ? "  ·  +1 Shard ("+Shards+" available)" :
                 ending=="Archonexus" && ModsConfig.BiotechActive ? "  ·  +1 metabolic efficiency (+"+MetabolicBonus+" total)" :
                 ending=="Royal ascent" ? "  ·  Permanent psylink level "+LinkLevel : "";
