@@ -79,11 +79,28 @@ namespace RimRogue
                 };
             }
 
+            private List<string> VisiblePages(bool first)
+            {
+                var pages=new List<string>();
+                if(first) pages.Add("Guide");
+                pages.Add("Passions");
+                pages.Add("Traits");
+                if(ModsConfig.BiotechActive) pages.Add("Endogenes");
+                if(ModsConfig.AnomalyActive && run.VoidShop) pages.Add("Anomaly");
+                if(!first)
+                {
+                    pages.Add("Scenario");
+                    if(run.BiomesUnlocked) pages.Add("Biome");
+                    if(run.HasLegacy) pages.Add("Legacy");
+                }
+                return pages;
+            }
+
             public override void DoWindowContents(Rect r)
             {
                 bool first = run.memory == null;
-                bool showAnomaly = ModsConfig.AnomalyActive && run.VoidShop;
-                if (page == "Anomaly" && !showAnomaly) SelectPage(first ? "Guide" : "Passions");
+                var pages=VisiblePages(first);
+                if (!pages.Contains(page)) SelectPage(pages[0]);
                 var legacyTabs = page == "Legacy" ? LegacyTabs() : null;
                 var ideologyRow = new Rect(0,r.yMax-39,r.width-232,38);
                 var sky = HeaderSky(first, ideologyRow);
@@ -95,14 +112,6 @@ namespace RimRogue
                     (run.outcome ?? "Life ended")+"  ·  "+(run.wallet.scenario==null?"Solo start":DefDatabase<ScenarioDef>.GetNamedSilentFail(run.wallet.scenario)?.label)+
                     (run.BiomesUnlocked ? "  ·  "+run.LandingSummary : "  ·  Scenario MP returns after this life.");
                 RogueUI.Label(new Rect(0,84,r.width,32),intro,RogueUI.Muted);
-                var pages = new[]{"Passions","Traits","Endogenes","Anomaly","Scenario"}
-                    .Where(p=>(p!="Scenario" || !first) && (p!="Anomaly" || showAnomaly) && (p!="Endogenes" || ModsConfig.BiotechActive)).ToList();
-                if (first) pages.Insert(0,"Guide");
-                else
-                {
-                    if (run.BiomesUnlocked) pages.Add("Biome");
-                    if (run.HasLegacy) pages.Add("Legacy");
-                }
                 float cell=r.width/pages.Count;
                 for(int j=0;j<pages.Count;j++)
                     if(RogueUI.Tab(new Rect(j*cell,121,cell-3,34),pages[j],page==pages[j]))

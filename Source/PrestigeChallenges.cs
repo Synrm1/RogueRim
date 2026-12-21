@@ -16,7 +16,7 @@ namespace RimRogue
 
         internal static readonly Challenge[] All={
             new Challenge("skills","Mortal Beginnings",25,"Start at zero base skill levels. Keep passions. Your best skill levels return after this life."),
-            new Challenge("sealed","Sealed Vault",10,"You cannot store or withdraw items. Everything inside stays safe."),
+            new Challenge("sealed","Sealed Vault",10,"You cannot store, repair or withdraw items. Everything inside stays safe."),
             new Challenge("forsaken","Forsaken",15,"You cannot use miracles. Miracle Points refill as usual in the next life."),
             new Challenge("genes","Genetic Purity",15,"Suspend purchased endogenes and disable xenogene purchases. MP stays reserved."),
             new Challenge("road","The Long Road",25,"Start with full RP. Recover half your normal daily RP, including prestige bonuses."),

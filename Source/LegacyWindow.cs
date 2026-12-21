@@ -34,7 +34,7 @@ namespace RimRogue
                 if(run.RoyalShop && ModsConfig.RoyaltyActive) tabs.Add("Imperial");
                 if(run.VoidShop && ModsConfig.AnomalyActive) tabs.Add("Contracts");
                 if(run.MechanitorUnlocked) tabs.Add("Mechanitor");
-                if(run.VaultOpen) tabs.Add("Prestige");
+                if(run.PrestigeVisible) tabs.Add("Prestige");
                 if(run.PrestigeFeaturesUnlocked) tabs.Add("Challenges");
                 if(!tabs.Contains(legacyPage)) SelectLegacyPage(tabs.FirstOrDefault());
                 return tabs;
@@ -94,7 +94,7 @@ namespace RimRogue
             {
                 RogueUI.Label(new Rect(0,r.y,r.width-220,36),"Sub Space Vault    "+run.Stored.Count+" / "+run.VaultSlots+" slots",Color.white);
                 RogueUI.Label(new Rect(r.width-210,r.y,210,36),"+1 slot per Ship Launch",RogueUI.Gold,GameFont.Small,TextAnchor.MiddleRight);
-                RogueUI.Label(new Rect(0,r.y+42,r.width,40),"Store or withdraw items while alive in Rim Rogue → Vault. Only the stacks below travel with you.",RogueUI.Muted);
+                RogueUI.Label(new Rect(0,r.y+42,r.width,40),"Store, repair or withdraw items while alive in Rim Rogue → Vault. Only the stacks below travel with you.",RogueUI.Muted);
                 if(run.Stored.Count==0) RogueUI.Label(Below(r,88),"The vault is empty.",RogueUI.Muted,GameFont.Small,TextAnchor.UpperLeft);
                 Rows(Below(r,88),run.Stored.Count,46,(i,row)=>{
                     Widgets.ThingIcon(new Rect(6,row.y+4,34,34),run.Stored[i]);

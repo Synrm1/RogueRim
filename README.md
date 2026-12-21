@@ -503,7 +503,7 @@ Each trial requires its expansion. Machine Lord requires a mechanitor and a gest
 
 The **Legacy** tab appears between lives after your first unlock. Each milestone persists through rebirth. You can see unlocked benefits and active contract timers under **Quests → Story quests**.
 
-- **Ship Launch — Interstellar Inheritance.** Your first Ship Launch unlocks the **Biome** tab between lives. Each Ship Launch also adds one Sub Space Vault slot, starting with the first launch. Use **Rim Rogue → Vault** while alive to move a stack, worn apparel or equipped gear into storage for free. Withdrawals go to the protagonist's inventory. Only stored items cross worlds. You can review stored items between lives. Slots only come from ship launches.
+- **Ship Launch — Interstellar Inheritance.** Your first Ship Launch unlocks the **Biome** tab between lives. Each Ship Launch also adds one Sub Space Vault slot, starting with the first launch. Use **Rim Rogue → Vault** while alive to move a stack, worn apparel or equipped gear into storage for free. Select **Repair** beside a damaged item to restore its full HP for **100 RP per slot**, regardless of stack size. The item stays in the vault. Trials that suspend purchases also suspend repairs. Withdrawals go to the protagonist's inventory. Only stored items cross worlds. You can review stored items between lives. Slots only come from ship launches.
 - **Royal Ascent — Imperial Legacy.** Each base-game Royal Ascent earns one permanent psylink level up to the game's limit and one random permanent psycast at that new level. After the sixth ascent, every completion draws from all remaining vanilla psycasts across levels 1–6 without repeats. Once you have them all, each completion still pays 1,000 permanent MP. Permanent levels and powers cannot be purchased or refunded. Honor and titles reset. Vanilla Psycasts Expanded manages its own powers and level limit, including progression beyond level 6.
 - **Mechhive — Machine Sovereignty.** In Odyssey, destroying or scavenging the orbital Mechhive’s Cerebrex core counts as the same ending. The first win unlocks an optional starting mechlink. Each win adds **1 NanoMachine Point** and **+1 permanent bandwidth**. The bandwidth bonus also applies if the protagonist gains a mechlink during play. Mechanoids require Biotech. Without it, you still earn permanent MP and the first-win trait and quest slots.
 - **Archonexus — Transcendence.** With Biotech, each completion adds **+1 permanent metabolic efficiency** to the protagonist. The first completion also unlocks archogenes. Implants and artificial parts last only for the current life.
@@ -550,7 +550,7 @@ Other mod endings are optional for prestige and grant no trait or quest slots. R
 
 ### Prestige
 
-Complete each required story ending available with your enabled expansions once. **Quests → Story quests** shows which endings still count toward this cycle. Between lives, open **Legacy → Prestige** to review the exact exchange and confirm. You can wait and earn more MP before prestiging.
+After your first ending, including a recognized modded ending, open **Legacy → Prestige** between lives to see the requirements and preview the exchange. To prestige, complete each required story ending available with your enabled expansions once per cycle. **Quests → Story quests** also shows which endings still count toward this cycle. You can wait and earn more MP before prestiging.
 
 - Prestige refunds every MP purchase, including passions, traits and purchased endogenes. Prestige removes drawback traits and their temporary MP, and cancels unfinished contracts. Completed contracts contribute their permanent MP to the sacrifice. Scenario and biome choices reset. This gives you the full underlying MP balance.
 - Keep **500 MP**. Every full 100 MP sacrificed permanently adds **0.1% to MP earnings** and **0.01 percentage points to daily RP recovery**. The recovery rate has no cap. Your RP balance still stops at your available MP.
@@ -571,7 +571,7 @@ For example, with a +25% challenge, earning 200 permanent MP in the first 30 day
 | Challenge | Extra permanent MP | Effect for this life |
 | --- | ---: | --- |
 | Mortal Beginnings | +25% | Start with zero base skill levels and keep passions. Afterward, recover your lifetime peaks, including any new records from the challenge. At equal levels, keep the better XP progress. |
-| Sealed Vault | +10% | No deposits or withdrawals. Stored items stay safe. |
+| Sealed Vault | +10% | No deposits, repairs or withdrawals. Stored items stay safe. |
 | Forsaken | +15% | Miracles are unavailable. |
 | Genetic Purity | +15% | Suspend purchased endogenes and close the xenogene shop. Gene reservations stay in place. Requires Biotech. |
 | The Long Road | +25% | Begin with full RP. Daily RP recovery is halved after prestige bonuses. At the base rate, 100 available MP restores 1 RP every two days. |

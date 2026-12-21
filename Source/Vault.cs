@@ -39,6 +39,28 @@ namespace RimRogue
         internal int VaultSlots => wallet?.shipLaunches ?? 0;
         internal ThingOwner<Thing> Stored => wallet.vault;
         internal bool VaultAccessible => VaultOpen && !ChallengeActive("sealed") && hero != null && !hero.Dead && memory == null && !changingWorld;
+        internal const int VaultRepairCost = 100;
+
+        internal string VaultRepairBlock(Thing item)
+        {
+            if (!VaultAccessible || openingPending || item==null || item.Destroyed || item.Spawned || !Stored.Contains(item))
+                return "Item unavailable.";
+            if (!item.def.useHitPoints || item.HitPoints<=0) return "This item cannot be repaired.";
+            if (item.HitPoints>=item.MaxHitPoints) return "Already at full durability.";
+            if (TrialShopLocked) return "Purchases suspended by "+ShopRestriction.title+".";
+            if (wallet.rp<VaultRepairCost) return "You need "+(VaultRepairCost-wallet.rp)+" more RP.";
+            return null;
+        }
+
+        internal bool RepairVaultItem(Thing item)
+        {
+            if (VaultRepairBlock(item)!=null) return false;
+            int maximum=item.MaxHitPoints;
+            item.HitPoints=maximum;
+            if (item.HitPoints!=maximum) return false;
+            wallet.rp-=VaultRepairCost;
+            return true;
+        }
 
         internal IEnumerable<Thing> Carried()
         {
@@ -82,12 +104,12 @@ namespace RimRogue
         {
             if(owner.ChallengeActive("sealed"))
             {
-                RogueUI.Label(area,"Sealed Vault  ·  Storage and withdrawals are disabled for this life. Your items are safe.",RogueUI.Gold);
+                RogueUI.Label(area,"Sealed Vault  ·  Storage, repairs and withdrawals are disabled for this life. Your items are safe.",RogueUI.Gold);
                 return;
             }
             RogueUI.Label(new Rect(0,0,area.width-218,36),"Sub Space Vault  ·  "+owner.Stored.Count+" / "+owner.VaultSlots,RogueUI.Cyan,GameFont.Medium);
             RogueUI.Label(new Rect(area.width-215,0,215,36),"+1 slot per Ship Launch",RogueUI.Gold,GameFont.Small,TextAnchor.MiddleRight);
-            RogueUI.Label(new Rect(0,40,area.width,42),"Only stored items survive death. One stack uses one slot. Withdrawals go to your inventory.",RogueUI.Muted);
+            RogueUI.Label(new Rect(0,40,area.width,42),"Only stored items survive death. Repair a full stack for "+RogueRun.VaultRepairCost+" RP. Withdrawals go to your inventory.",RogueUI.Muted);
             float half=(area.width-12)/2;
             var carried=owner.Carried().ToList();
             var stored=owner.Stored.ToList();
@@ -100,21 +122,40 @@ namespace RimRogue
             Widgets.DrawBoxSolid(new Rect(area.x,area.y,area.width,32),RogueUI.Surface);
             RogueUI.Label(new Rect(area.x+10,area.y,area.width-16,32),deposit?"Equipped and carried":"Stored across lives",RogueUI.Cyan);
             var view=new Rect(area.x,area.y+36,area.width,area.height-36);
-            var full=new Rect(0,0,view.width-18,Math.Max(view.height,items.Count*48));
+            bool compact=!deposit && view.width-18<380;
+            float stride=compact ? 86 : 48;
+            var full=new Rect(0,0,view.width-18,Math.Max(view.height,items.Count*stride));
+            pos.y=Mathf.Clamp(pos.y,0,full.height-view.height);
             Widgets.BeginScrollView(view,ref pos,full);
             if(items.Count==0) RogueUI.Label(new Rect(10,0,full.width-10,50),deposit?"Nothing carried.":"Vault empty.",RogueUI.Muted);
             for(int i=0;i<items.Count;i++)
             {
                 Thing item=items[i];
-                float y=i*48;
-                Widgets.DrawBoxSolid(new Rect(0,y,full.width,45),RogueUI.Panel);
+                float y=i*stride;
+                Widgets.DrawBoxSolid(new Rect(0,y,full.width,stride-3),RogueUI.Panel);
                 Widgets.ThingIcon(new Rect(5,y+5,34,34),item);
-                var label=new Rect(45,y,full.width-145,45);
+                bool durable=!deposit && item.def.useHitPoints;
+                float buttonsY=y+(compact ? 44 : 5);
+                var transfer=new Rect(full.width-96,buttonsY,91,35);
+                var repair=new Rect(transfer.x-142,buttonsY,137,35);
+                float right=compact ? full.width : durable ? repair.x : transfer.x;
+                var label=new Rect(45,y,right-50,45);
                 string name=item.LabelCap;
-                RogueUI.Label(label,name.Truncate(label.width),Color.white);
+                var title=new Rect(label.x,y,label.width,durable ? 24 : 45);
+                RogueUI.Label(title,name.Truncate(title.width),Color.white);
                 TooltipHandler.TipRegion(label,name);
+                if(durable)
+                {
+                    int max=item.MaxHitPoints;
+                    RogueUI.Label(new Rect(label.x,y+23,label.width,20),item.HitPoints+" / "+max+" HP",
+                        item.HitPoints<max ? RogueUI.Gold : RogueUI.Muted,GameFont.Tiny);
+                    string blocked=owner.VaultRepairBlock(item);
+                    if(RogueUI.Button(repair,"Repair · "+RogueRun.VaultRepairCost+" RP",blocked==null,
+                        hint:blocked ?? "Restore this entire slot to full durability. The item stays in the vault."))
+                        feedback=owner.RepairVaultItem(item) ? item.LabelCap+" repaired for "+RogueRun.VaultRepairCost+" RP." : "Repair unavailable.";
+                }
                 bool space=!deposit || owner.Stored.Count<owner.VaultSlots;
-                if(RogueUI.Button(new Rect(full.width-96,y+5,91,35),deposit?(space?"Store":"Full"):"Withdraw",space && owner.VaultAccessible))
+                if(RogueUI.Button(transfer,deposit?(space?"Store":"Full"):"Withdraw",space && owner.VaultAccessible))
                     feedback=owner.TransferVault(item,deposit) ? name+(deposit?" stored.":" returned to inventory.") : "Transfer unavailable.";
             }
             Widgets.EndScrollView();

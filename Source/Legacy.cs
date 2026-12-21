@@ -10,8 +10,9 @@ namespace RimRogue
         private bool Between => memory!=null && wallet!=null && !changingWorld;
         internal int BandwidthBonus => wallet?.mechhiveWins ?? 0;
         private bool MechanitorUnlocked => ModsConfig.BiotechActive && BandwidthBonus>0;
-        private bool HasLegacy => PrestigeFeaturesUnlocked || MechanitorUnlocked || VaultOpen || (RoyalShop && ModsConfig.RoyaltyActive) ||
-            (VoidShop && ModsConfig.AnomalyActive);
+        // Lifetime victories reveal the preview. Only required wins this cycle count for CanPrestige.
+        private bool PrestigeVisible => wallet.modVictories.Count>0 || StoryGoal.All.Any(HasEnding);
+        private bool HasLegacy => PrestigeVisible || PrestigeFeaturesUnlocked;
         internal int LinkLevel => Expanded ? wallet.ImperialLevels : Math.Min(wallet.ImperialLevels,LevelLimit);
         internal bool PermanentCast(AbilityDef a) => wallet.permanentCasts.Contains(a);
         private static bool EligibleCast(AbilityDef a,int level) => a.IsPsycast && a.level>0 && a.level<=level;
