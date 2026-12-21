@@ -269,6 +269,7 @@ namespace RimRogue
                     faction.ideos.PrimaryIdeo.initialPlayerIdeo = true;
                 }
                 next.Scenario.PostIdeoChosen();
+                PrepareStartingStructures(next.Scenario);
                 nextWallet.RestoreWorkMode();
                 var run = next.GetComponent<RogueRun>();
                 run.wallet = nextWallet;

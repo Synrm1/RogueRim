@@ -53,6 +53,8 @@ The minimum price is **0 MP**. Modifiers include forced health conditions, compa
 
 Modded scenarios using standard scenario parts follow the same rules. Random pets, effects with unclear benefits and custom scripts have no fixed price. Scenarios that require custom setup pages may need separate compatibility work.
 
+**Starting structures.** On reincarnation, scenarios with a required landing site take priority over your biome selection. Vanilla Expanded Framework scenarios such as Cargo Cult use the framework's own starting structure selection. Vanilla Gravship Expanded uses the first compatible layout from its ship picker when the scenario has no ship selected.
+
 **Peak skill levels.** Rim Rogue remembers the highest base level your protagonist has reached in each skill. A skill that falls from 16 to 13 still plays at 13 for the rest of the life unless you train it again. On reincarnation it returns to 16 with zero progress toward 17. If you finish at your peak, you keep your current progress toward the next level. Gene aptitude bonuses do not raise the recorded peak.
 
 Peaks survive saving, forced reincarnation and prestige. **Mortal Beginnings** still starts you at zero for one life. You can set new records during that challenge. Companions are unaffected. For existing saves, tracking begins with the skill levels available when the save loads.

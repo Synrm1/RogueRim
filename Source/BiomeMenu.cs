@@ -39,6 +39,14 @@ namespace RimRogue
 
         private static string ChooseLanding(GameInitData data,Wallet w)
         {
+            // PostWorldGenerate may already have paired a tile with a scenario map
+            // generator. Replacing it with a surface tile breaks orbital starts.
+            if(data.startingTile.Valid && (data.mapGeneratorDef!=null || Find.Scenario.AllParts.Any(p=>p is ScenPart_ForcedMap)))
+            {
+                bool hadChoice=w.biome!=null;
+                w.biome=null;
+                return hadChoice ? "This scenario determines the landing site. Biome selection skipped." : null;
+            }
             if(w.shipLaunches>0 && w.biome!=null)
             {
                 var biome=DefDatabase<BiomeDef>.GetNamedSilentFail(w.biome);
