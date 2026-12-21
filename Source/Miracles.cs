@@ -142,6 +142,7 @@ namespace RimRogue
                     }
                 }
             }
+            wallet.RestorePawnSettings(hero);
             outcome=null;
             Messages.Message("Second Chance has brought "+ProtagonistName+" back to life.",hero,MessageTypeDefOf.PositiveEvent,false);
             return true;

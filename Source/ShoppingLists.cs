@@ -104,7 +104,7 @@ namespace RimRogue
         private readonly RogueRun run;
         private string title="",notice="";
         private Vector2 scroll;
-        public override Vector2 InitialSize=>new Vector2(510,420);
+        public override Vector2 InitialSize=>new Vector2(Math.Min(620,UI.screenWidth-24),420);
         internal ShoppingListWindow(RogueRun run)
         {
             this.run=run;
@@ -112,6 +112,22 @@ namespace RimRogue
             absorbInputAroundWindow=true;
             doCloseX=true;
             closeOnClickedOutside=true;
+        }
+
+        private void ConfirmOverwrite(ShoppingList list)
+        {
+            if(run.Cart.Count==0 || !run.Cart.Valid) return;
+            var replacement=ShoppingList.From(list.name,run.Cart);
+            string contents=string.Join("\n",replacement.goods.Select(g=>g.Summary));
+            var dialog=Dialog_MessageBox.CreateConfirmation(
+                "Replace “"+list.name+"” with your current cart? Your cart will stay as it is.\n\n"+contents,()=>{
+                    int index=run.ShoppingLists.IndexOf(list);
+                    if(index<0) return;
+                    run.ShoppingLists[index]=replacement;
+                    notice="Updated “"+list.name+"”.";
+                },true,"Overwrite shopping list");
+            dialog.buttonAText="Overwrite";
+            Find.WindowStack.Add(dialog);
         }
 
         public override void DoWindowContents(Rect area)
@@ -124,12 +140,12 @@ namespace RimRogue
             title=Widgets.TextField(input,title,40);
             if(title.Length==0)RogueUI.Label(input.ContractedBy(4),"List name",RogueUI.Muted);
             string name=title.Trim();
-            if(RogueUI.Button(new Rect(input.xMax+5,85,125,30),"Save cart",name!="" && cart.Count>0 && cart.Valid))
+            var existing=lists.FirstOrDefault(l=>string.Equals(l.name,name,StringComparison.OrdinalIgnoreCase));
+            bool canSave=cart.Count>0 && cart.Valid;
+            if(RogueUI.Button(new Rect(input.xMax+5,85,125,30),existing==null?"Save cart":"Overwrite",name!="" && canSave))
             {
-                var saved=ShoppingList.From(name,cart);
-                int index=lists.FindIndex(l=>string.Equals(l.name,name,StringComparison.OrdinalIgnoreCase));
-                if(index<0)lists.Add(saved);
-                else Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("Replace "+lists[index].name+" with your current cart?",()=>lists[index]=saved));
+                if(existing==null)lists.Add(ShoppingList.From(name,cart));
+                else ConfirmOverwrite(existing);
                 title=notice="";
             }
             var view=new Rect(0,126,area.width,area.height-173);
@@ -142,14 +158,17 @@ namespace RimRogue
                 var row=new Rect(0,i*52,inner.width,48);
                 Widgets.DrawBoxSolid(row,i%2==0?RogueUI.Panel:RogueUI.Surface);
                 string details=string.Join("\n",list.goods.Select(g=>g.Summary));
-                var label=new Rect(8,row.y,row.width-160,48);
+                var label=new Rect(8,row.y,row.width-266,48);
                 RogueUI.Label(new Rect(label.x,label.y,label.width,24),list.name.Truncate(label.width),RogueUI.Cyan);
                 RogueUI.Label(new Rect(label.x,label.y+22,label.width,23),string.Join("  ·  ",list.goods.Select(g=>g.Summary)).Truncate(label.width),RogueUI.Muted);
                 TooltipHandler.TipRegion(label,list.name+"\n"+details);
-                if(RogueUI.Button(new Rect(row.xMax-150,row.y+7,104,34),"Add to cart"))
+                if(RogueUI.Button(new Rect(row.xMax-256,row.y+7,104,34),"Add to cart"))
                 {
                     if(cart.AddList(list,run.RP,out notice))Close();
                 }
+                if(RogueUI.Button(new Rect(row.xMax-147,row.y+7,101,34),"Overwrite",canSave,
+                    hint:canSave ? "Replace this list with your current cart." : "Add available items to your cart first."))
+                    ConfirmOverwrite(list);
                 if(RogueUI.Button(new Rect(row.xMax-41,row.y+7,34,34),"×"))
                     Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("Delete saved list "+list.name+"?",()=>lists.Remove(list)));
             }

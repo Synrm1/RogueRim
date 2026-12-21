@@ -22,7 +22,6 @@ namespace RimRogue
             private List<Start> starts;
             private Start preview;
             private Vector2 details;
-            private string page="Passions", query="";
             private List<Option> options, endogenes;
             private ShopFilters filters;
             private void Confirm(int cost,Action action)
@@ -94,11 +93,13 @@ namespace RimRogue
                     endogenes=run.Catalog(page).ToList();
                     filters=new ShopFilters(endogenes.Select(o=>o.def),true);
                 }
-                bool changed=genes && filters.Draw(new Rect(0,area.y+36,area.width,30),run.MP);
+                bool edited=false;
+                bool changed=genes && filters.Draw(new Rect(0,area.y+36,area.width,30),run.MP,out edited);
                 if (genes) RogueUI.EfficiencyBar(new Rect(0,area.y+68,area.width,30),run,run.SetupEfficiency(run.PermanentGenes()));
                 if(changed || options==null || term!=query)
                 {
-                    query=term; scroll=Vector2.zero;
+                    if(edited || term!=query) scroll=Vector2.zero;
+                    query=term;
                     var source=genes ? endogenes.Where(o=>filters.Matches(o.def,run.Paid(o) ? 0 : o.cost)) : run.Catalog(page);
                     options=source.Where(o=>o.name.IndexOf(query.Trim(),StringComparison.OrdinalIgnoreCase)>=0 ||
                         o.def.defName.IndexOf(query.Trim(),StringComparison.OrdinalIgnoreCase)>=0)
@@ -107,6 +108,7 @@ namespace RimRogue
                 float offset=genes?102:40;
                 Rect view=new Rect(0,area.y+offset,area.width,area.height-offset);
                 Rect full=new Rect(0,0,view.width-18,Math.Max(view.height,options.Count*45));
+                scroll.y=Mathf.Clamp(scroll.y,0,full.height-view.height);
                 Widgets.BeginScrollView(view,ref scroll,full);
                 int first=Math.Max(0,(int)(scroll.y/45));
                 for(int i=first;i<Math.Min(options.Count,first+view.height/45+2);i++)

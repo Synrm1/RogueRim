@@ -14,8 +14,29 @@ namespace RimRogue
         private readonly Dictionary<Def,string[]> groups = new Dictionary<Def,string[]>();
         private readonly List<string> categories, sources, complexities;
         private string category, source, complexity;
-        private bool affordable, dirty = true;
-        private decimal lastBudget = -1;
+        private bool affordable, dirty;
+        private decimal? lastBudget;
+
+        // A saved view needs only the choices, not another copy of the entire mod catalog.
+        internal struct Selection
+        {
+            internal string category, source, complexity;
+            internal bool affordable;
+        }
+
+        internal Selection Capture() => new Selection {
+            category=category, source=source, complexity=complexity, affordable=affordable
+        };
+
+        internal void Restore(Selection saved,decimal budget)
+        {
+            category=categories.Contains(saved.category) ? saved.category : null;
+            source=sources.Contains(saved.source) ? saved.source : null;
+            complexity=complexities?.Contains(saved.complexity)==true ? saved.complexity : null;
+            affordable=saved.affordable;
+            lastBudget=budget;
+            dirty=false;
+        }
 
         internal ShopFilters(IEnumerable<Def> catalog, bool genes)
         {
@@ -67,7 +88,9 @@ namespace RimRogue
             Find.WindowStack.Add(new FloatMenu(menu) { layer = WindowLayer.Super });
         }
 
-        internal bool Draw(Rect r, decimal budget)
+        internal bool Draw(Rect r, decimal budget) => Draw(r,budget,out _);
+
+        internal bool Draw(Rect r, decimal budget,out bool edited)
         {
             float toggle = Math.Min(110, r.width * .30f);
             float cell = (r.width - toggle) / (complexities == null ? 2 : 3);
@@ -81,7 +104,9 @@ namespace RimRogue
                 affordable = !affordable;
                 dirty = true;
             }
-            bool changed = dirty || (affordable && budget != lastBudget);
+            // A new budget can change results without the player editing any filters.
+            edited = dirty;
+            bool changed = dirty || lastBudget==null || (affordable && budget != lastBudget);
             dirty = false;
             lastBudget = budget;
             return changed;

@@ -37,6 +37,8 @@ From life 2 onward, the protagonist skips random starting health conditions such
 
 Every reincarnation fills the protagonist’s visible needs once, including mood, food and rest. Companions keep their usual starting needs. Loading a save does not refill them.
 
+The protagonist keeps work priorities, self-tend and hostility response across lives. RimWorld’s manual priorities checkbox applies to the whole colony. Each companion keeps their own assignments. Switching to checkbox mode preserves the underlying numbers for when you turn manual priorities back on. Work the new pawn cannot perform stays disabled.
+
 **Scenario pricing.** Between lives, keep the free **Solo start** or preview a scenario and its price breakdown. Solo start already gives you the naked, lone-survivor start, so Rim Rogue hides Naked Brutality in its picker and settings. The vanilla new-game menu is unchanged. A scenario temporarily reserves MP for one life. Switching choices releases the previous reservation, and the full reservation returns when the life ends.
 
 | Starting advantage or drawback | Effect on the temporary MP reservation |
@@ -55,9 +57,13 @@ Modded scenarios using standard scenario parts follow the same rules. Random pet
 
 Peaks survive saving, forced reincarnation and prestige. **Mortal Beginnings** still starts you at zero for one life. You can set new records during that challenge. Companions are unaffected. For existing saves, tracking begins with the skill levels available when the save loads.
 
-**Overview** and the **Passions** picker use RimWorld’s skill order, including the display positions set by mods. Read down the left column of Overview, then the right. The order stays the same as skills level up. Between lives, **Passions** shows the inherited peak beside each skill, before temporary modifiers.
+**Overview** and the **Passions** picker use RimWorld’s skill order, including the display positions set by mods. Read down the left column of Overview, then the right. The order stays the same as skills level up. Between lives, **Passions** shows the inherited peak beside each skill, before temporary modifiers. Gold ticks on the Overview bars mark peak base levels. Hover over a skill for its current level, base level, aptitude, peak and XP. Above 20 the bar stays full and the tooltip gives exact numbers.
+
+Tabs remember searches, filters, sort order and scroll positions as you switch. Items keeps separate views for All, Favorites and Recent. In-life shop views last until you reload a save or start a new life. Setup tabs remember their own positions while the between-lives window is open.
 
 To end a run early, open **Rim Rogue → Overview → Force reincarnate**. Confirming ends the current life and opens the usual between-lives menu. Change your traits, passions or other choices, then select **Begin life** when ready. Normal inheritance and vault storage apply. Unfinished trials expire without rewards. Cancel the confirmation to continue the current life unchanged.
+
+If the vault has space and is accessible, the confirmation flags equipped or carried stacks worth at least 500 silver, unique weapons and masterwork or legendary gear. **Review vault** returns to the Vault tab with the life still running. You choose what to store.
 
 With the optional [[NL] Facial Animation - WIP](https://steamcommunity.com/sharedfiles/filedetails/?id=1635901197) mod, the protagonist keeps their current head shape, eyes, eyelids, eyebrows, mouth, skin details and colors across death and forced reincarnation. Each eye can keep a different color. Keep any face packs you used enabled so their features remain available.
 
@@ -96,7 +102,7 @@ Clicking **Quests** always opens **Rogue Trials** first. Select **Story quests**
 - Filter items and genes by category, source mod or expansion, and affordability. Gene shops also filter by complexity. Both exclude Starjack astrogenes and the randomizer that creates them. Other Starjack genes remain available. Skin tones have color previews.
 - Star items to find them under **Favorites**, check **Recent** for past purchases or sort by base RP price. Material and quality affect the final price.
 - Use **Add max** to spend the remaining cart budget on an item, or edit quantities in the cart. The cart survives closing the menu and reloading a save. A new life clears the cart.
-- **Shopping lists** saves named carts with materials, quality and quantities. Loading a list adds it to the current cart at current prices. If anything is unavailable or the combined cost exceeds your RP, the cart stays unchanged. Favorites, recent purchases and lists carry between lives.
+- **Shopping lists** lets you save named carts with materials, quality and quantities. Select **Overwrite** next to a saved list to replace it with your current cart. You can review the replacement before confirming. Your cart stays intact. Loading a list adds it to the current cart at current prices. If anything is unavailable or the combined cost exceeds your RP, the cart stays unchanged. Favorites, recent purchases and lists carry between lives.
 - Select an item and click **View information** beside its name to open RimWorld’s info card. The card uses the selected material and shows base stats. Quality affects the shop estimate.
 - Items cost 1 RP per 10 silver, rounded up for the cart. Repeated additions of the same item, material and quality share a row. Gene banks, xenogerms, psycast trainers, skilltrainers, the psylink neuroformer and unique weapons are excluded by default. Uncheck individual items in mod settings to make them available.
 - On the world map, cart purchases go directly into the protagonist’s own caravan inventory, even if another caravan is selected. If the protagonist is outside a player-controlled caravan, return to their local map for normal delivery.

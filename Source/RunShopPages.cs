@@ -14,6 +14,7 @@ namespace RimRogue
         private List<GeneDef> geneCatalog, foundGenes;
         private string geneQuery = "";
         private Vector2 geneScroll;
+        private ShopFilters.Selection savedGeneFilters;
 
         private void DrawGenes(Rect rect)
         {
@@ -30,21 +31,23 @@ namespace RimRogue
             {
                 geneCatalog = DefDatabase<GeneDef>.AllDefs.Where(owner.AllowedGene).OrderBy(ShopFilters.GeneName).ToList();
                 geneFilters = new ShopFilters(geneCatalog, true);
+                geneFilters.Restore(savedGeneFilters,owner.RP);
             }
-            bool changed = geneFilters.Draw(new Rect(0,36,rect.width,30),owner.RP);
+            bool changed = geneFilters.Draw(new Rect(0,36,rect.width,30),owner.RP,out bool edited);
             if (changed || foundGenes == null || geneQuery != query)
             {
+                if (edited || geneQuery != query) geneScroll = Vector2.zero;
                 geneQuery = query;
                 string term = query.Trim();
                 foundGenes = geneCatalog.Where(g => geneFilters.Matches(g,owner.GenePrice(g)) &&
                     (ShopFilters.GeneName(g).IndexOf(term,StringComparison.CurrentCultureIgnoreCase)>=0 ||
                      g.defName.IndexOf(term,StringComparison.OrdinalIgnoreCase)>=0)).ToList();
-                geneScroll = Vector2.zero;
             }
             RogueUI.Label(new Rect(0, 68, rect.width, 28), "200 RP per complexity (min 100)  ·  +20% each purchase  ·  +250 RP per archite", RogueUI.Muted);
             RogueUI.EfficiencyBar(new Rect(0,96,rect.width,28),owner,owner.CurrentEfficiency);
             var view = new Rect(0, 130, rect.width, rect.height - 172);
             var inside = new Rect(0, 0, view.width - 18, Math.Max(view.height, foundGenes.Count * 46));
+            geneScroll.y = Mathf.Clamp(geneScroll.y,0,inside.height-view.height);
             Widgets.BeginScrollView(view, ref geneScroll, inside);
             int first = Math.Max(0, (int)(geneScroll.y / 46));
             for (int i = first; i < Math.Min(foundGenes.Count, first + (int)(view.height / 46) + 2); i++)

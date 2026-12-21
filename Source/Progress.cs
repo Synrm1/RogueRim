@@ -67,6 +67,8 @@ namespace RimRogue
         internal List<RememberedTrait> innateTraits = new List<RememberedTrait>();
         // Store def names so a temporarily disabled mod can't erase its skill records.
         private Dictionary<string,int> peakSkillLevels = new Dictionary<string,int>();
+        internal int SkillPeak(SkillRecord skill) => peakSkillLevels.TryGetValue(skill.def.defName,out int peak)
+            ? Math.Max(peak,skill.levelInt) : skill.levelInt;
         internal int RecordPeak(SkillDef skill,int level)
         {
             if(skill?.defName==null) return level;
@@ -80,6 +82,7 @@ namespace RimRogue
             SaveLegacy();
             SaveStartingMechs();
             SaveShopLists();
+            SavePawnSettings();
             SaveCycles();
             SaveEndings();
             Scribe_Values.Look(ref firstAge, "firstAge", -1L);

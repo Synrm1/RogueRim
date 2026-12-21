@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
 using UnityEngine;
@@ -13,6 +14,8 @@ namespace RimRogue
         private sealed partial class BoundaryWindow : Window
         {
             private readonly RogueRun run;
+            private readonly Dictionary<string,(string query,Vector2 scroll)> pageViews = new();
+            private string page="Passions", query="";
             private Vector2 scroll;
             public override Vector2 InitialSize => new Vector2(Math.Min(860, UI.screenWidth - 24), Math.Min(670, UI.screenHeight - 30));
 
@@ -27,6 +30,19 @@ namespace RimRogue
                 closeOnCancel = false;
                 // Vanilla loaders and their mismatch warnings stack on the dialog layer.
                 layer = run.memory==null ? WindowLayer.Super : WindowLayer.Dialog;
+            }
+
+            private void SelectPage(string next)
+            {
+                if (page==next) return;
+                UI.UnfocusCurrentTextField();
+                pageViews[page]=(query,scroll);
+                page=next;
+                pageViews.TryGetValue(page,out var view);
+                query=view.query ?? "";
+                scroll=view.scroll;
+                // Rebuild the list against current purchases and available MP on return.
+                options=null;
             }
 
             private Sky HeaderSky(bool first, Rect ideologyRow)
@@ -67,7 +83,7 @@ namespace RimRogue
             {
                 bool first = run.memory == null;
                 bool showAnomaly = ModsConfig.AnomalyActive && run.VoidShop;
-                if (page == "Anomaly" && !showAnomaly) page = first ? "Guide" : "Passions";
+                if (page == "Anomaly" && !showAnomaly) SelectPage(first ? "Guide" : "Passions");
                 var legacyTabs = page == "Legacy" ? LegacyTabs() : null;
                 var ideologyRow = new Rect(0,r.yMax-39,r.width-232,38);
                 var sky = HeaderSky(first, ideologyRow);
@@ -90,7 +106,7 @@ namespace RimRogue
                 float cell=r.width/pages.Count;
                 for(int j=0;j<pages.Count;j++)
                     if(RogueUI.Tab(new Rect(j*cell,121,cell-3,34),pages[j],page==pages[j]))
-                    { page=pages[j]; options=null; query=""; scroll=Vector2.zero; }
+                        SelectPage(pages[j]);
                 var area=new Rect(0,166,r.width,r.height-220);
                 if(page=="Guide") Guide(area);
                 else if(page=="Legacy") Legacy(area, legacyTabs);
@@ -104,7 +120,7 @@ namespace RimRogue
                 {
                     RogueUI.Label(new Rect(0,r.yMax-39,r.width-230,38),"Choose upgrades before you enter the colony.",RogueUI.Muted);
                     if (RogueUI.Button(new Rect(r.width-220,r.yMax-39,220,38),"Choose upgrades",selected:true))
-                    { page="Passions"; scroll=Vector2.zero; }
+                        SelectPage("Passions");
                 }
                 else if(RogueUI.Button(new Rect(r.width-220,r.yMax-39,220,38), first ? "Enter colony" : "Begin life "+(run.Life+1), selected:true))
                 {

@@ -43,6 +43,7 @@ namespace RimRogue
         public RogueRun(Game game) { this.game = game; }
 
         internal void RecordSkillPeak(SkillDef def,int level) => wallet.RecordPeak(def,level);
+        internal int SkillPeak(SkillRecord skill) => wallet.SkillPeak(skill);
 
         // Catch starting levels and mods that edit the raw field outside SkillRecord's methods.
         private void TrackSkillPeaks()
@@ -61,6 +62,7 @@ namespace RimRogue
             if (!openingPending)
             {
                 wallet.rp = MP;
+                wallet.RestorePawnSettings(hero);
                 FillStartingNeeds();
                 startingMechsPending = MechanitorUnlocked && wallet.startWithMechlink && wallet.startingMechs.Count>0;
             }
@@ -109,6 +111,8 @@ namespace RimRogue
 
         internal bool CanForceReincarnate => Live==this && !openingPending && !hero.Dead && !shipEnding;
 
+        internal void RememberPawnSettings() => wallet.RememberPawnSettings(hero);
+
         internal void ForceReincarnate()
         {
             if(!CanForceReincarnate)return;
@@ -123,6 +127,8 @@ namespace RimRogue
             // The scenario and the Kill hook can both notify us while death is still
             // being processed. Let the corpse finish spawning before resurrection.
             if(secondChanceArmed && dead.Dead)return;
+            // Forced reincarnation and departing story endings bypass Pawn.Kill.
+            if(!dead.Dead) RememberPawnSettings();
             MatureChallenges();
             if(started>=0 && Now-started>=Contract.Days*GenDate.TicksPerDay) CheckContracts();
             // End trial effects before taking the life snapshot. Unfinished trials pay nothing.
@@ -263,6 +269,7 @@ namespace RimRogue
                     faction.ideos.PrimaryIdeo.initialPlayerIdeo = true;
                 }
                 next.Scenario.PostIdeoChosen();
+                nextWallet.RestoreWorkMode();
                 var run = next.GetComponent<RogueRun>();
                 run.wallet = nextWallet;
                 run.StartChallenges(inherited);

@@ -17,6 +17,8 @@ namespace RimRogue
         private ShopCart cart;
         private enum ItemView { All, Favorites, Recent }
         private enum ItemSort { Default, Cheapest, Costliest }
+        private System.WeakReference<RogueRun> browsingRun;
+        private readonly Dictionary<ItemView,(string search, ItemSort sort, Vector2 scroll, ShopFilters.Selection filters)> itemViews = new();
         private ItemView itemView;
         private ItemSort itemSort;
         private string[] previousRecent;
@@ -24,7 +26,7 @@ namespace RimRogue
         private ShopFilters itemFilters, geneFilters;
         private ThingDef selected, stuff;
         private QualityCategory quality = QualityCategory.Normal;
-        private Vector2 listScroll, cartScroll, objectiveScroll;
+        private Vector2 listScroll, cartScroll;
         private string search = "", quantityText = "1", feedback = "";
         private int quantity = 1;
         private RogueRun owner;
@@ -35,15 +37,27 @@ namespace RimRogue
             base.PreOpen();
             geneCatalog = foundGenes = null;
             owner = Current.Game.GetComponent<RogueRun>();
+            if (browsingRun==null || !browsingRun.TryGetTarget(out var prior) || prior!=owner)
+            {
+                browsingRun = new System.WeakReference<RogueRun>(owner);
+                itemViews.Clear();
+                itemView = ItemView.All;
+                savedGeneFilters = default;
+                geneQuery = eventSearch = "";
+                eventGroup = AllEvents;
+                eventStars = eventBudget = eventReady = false;
+                eventSelections.Clear();
+                Array.Clear(bodyScroll,0,bodyScroll.Length);
+                cartScroll = geneScroll = offerScroll = skillScroll = Vector2.zero;
+                trialScroll = storyScroll = journal = psycastScroll = Vector2.zero;
+                packScroll = vaultScroll = miracleScroll = Vector2.zero;
+            }
             cart = owner.Cart;
-            cartScroll = Vector2.zero;
-            itemView = ItemView.All;
-            itemSort = ItemSort.Default;
             catalog = DefDatabase<ThingDef>.AllDefsListForReading.Where(ShopCart.Listed)
                 .OrderBy(d => d.label, StringComparer.CurrentCultureIgnoreCase).ToList();
             itemFilters = new ShopFilters(catalog, false);
             geneFilters = null;
-            Filter();
+            RestoreItemView(itemView);
             selected = null;
             installItem = null;
             installRecipes = null;
@@ -53,6 +67,8 @@ namespace RimRogue
 
         public override void PostClose()
         {
+            if (itemFilters!=null) SaveItemView();
+            if (geneFilters!=null) savedGeneFilters = geneFilters.Capture();
             ClearRecords();
             cart = null;
             offers = null;
@@ -61,6 +77,26 @@ namespace RimRogue
             reasons.Clear();
             owner = null;
             base.PostClose();
+        }
+
+        private void SaveItemView() => itemViews[itemView] = (search,itemSort,listScroll,itemFilters.Capture());
+
+        private void RestoreItemView(ItemView view)
+        {
+            itemView = view;
+            itemViews.TryGetValue(view,out var saved);
+            search = saved.search ?? "";
+            itemSort = saved.sort;
+            listScroll = saved.scroll;
+            itemFilters.Restore(saved.filters,owner.RP*10m-cart.Silver);
+            Filter();
+        }
+
+        private void SwitchItemView(ItemView view)
+        {
+            if(itemView==view) return;
+            SaveItemView();
+            RestoreItemView(view);
         }
 
         private void Filter()
@@ -76,22 +112,18 @@ namespace RimRogue
             if (itemSort == ItemSort.Costliest) items = items.OrderByDescending(d=>d.BaseMarketValue);
             previousRecent=owner.RecentPurchases.ToArray();
             filtered=items.ToList();
-            listScroll = Vector2.zero;
         }
 
-        private bool ShopViews(float width)
+        private void ShopViews(float width)
         {
             float sort=Math.Min(120,width*.31f);
             float all=Math.Min(60,width*.14f);
             float recent=(width-sort-all)*.43f;
-            bool changed=itemView==ItemView.Recent && !owner.RecentPurchases.SequenceEqual(previousRecent);
+            if(itemView==ItemView.Recent && !owner.RecentPurchases.SequenceEqual(previousRecent)) Filter();
             void Choose(float x,float w,ItemView view)
             {
                 if(RogueUI.Tab(new Rect(x,71,w-3,27),view.ToString(),itemView==view))
-                {
-                    itemView=view;
-                    changed=true;
-                }
+                    SwitchItemView(view);
             }
             Choose(0,all,ItemView.All);
             Choose(all,width-sort-all-recent,ItemView.Favorites);
@@ -100,14 +132,19 @@ namespace RimRogue
                 itemView==ItemView.Recent ? "Latest" : "A–Z";
             if(RogueUI.Button(new Rect(width-sort,71,sort,27),label+"  ▾",hint:"Sort by base RP price before material and quality."))
             {
-                void Sort(ItemSort mode){ itemSort=mode; Filter(); }
+                void Sort(ItemSort mode)
+                {
+                    if(itemSort==mode) return;
+                    itemSort=mode;
+                    listScroll=Vector2.zero;
+                    Filter();
+                }
                 Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption>{
                     new FloatMenuOption(itemView==ItemView.Recent ? "Newest first" : "Name (A–Z)",()=>Sort(ItemSort.Default)),
                     new FloatMenuOption("RP · Lowest first",()=>Sort(ItemSort.Cheapest)),
                     new FloatMenuOption("RP · Highest first",()=>Sort(ItemSort.Costliest))
                 }));
             }
-            return changed;
         }
 
         private bool FavoriteButton(Rect area,ThingDef item) => StarButton(area,owner.Favorites,item.defName);
@@ -142,13 +179,15 @@ namespace RimRogue
         {
             float left = (float)Math.Floor(w * .46f), right = left + 16, width = w - right;
             string term = Widgets.TextField(new Rect(0, 0, left, 30), search);
-            bool changed = itemFilters.Draw(new Rect(0, 36, left, 30), owner.RP * 10m - cart.Silver);
-            changed |= ShopViews(left);
+            bool changed = itemFilters.Draw(new Rect(0, 36, left, 30), owner.RP * 10m - cart.Silver, out bool edited);
+            if (edited || term != search) listScroll = Vector2.zero;
             if (changed || term != search) { search = term; Filter(); }
             if (search == "") Widgets.Label(new Rect(7, 3, left - 14, 25), "Search items…");
+            ShopViews(left);
             var view = new Rect(0, 103, left, h - 106);
             bool refilter=false;
             Rect inside = new Rect(0, 0, left - 18, Math.Max(view.height, filtered.Count * 31));
+            listScroll.y = Mathf.Clamp(listScroll.y,0,inside.height-view.height);
             Widgets.BeginScrollView(view, ref listScroll, inside);
             int first = Math.Max(0, (int)(listScroll.y / 31));
             int last = Math.Min(filtered.Count, first + (int)(view.height / 31) + 2);
@@ -243,6 +282,7 @@ namespace RimRogue
             }
             var area = new Rect(right, 168 + extra, width, Math.Max(24, h - 254 - extra));
             var content = new Rect(0, 0, width - 18, Math.Max(area.height, cart.Count * 31));
+            cartScroll.y = Mathf.Clamp(cartScroll.y,0,content.height-area.height);
             Widgets.BeginScrollView(area, ref cartScroll, content);
             int remove = -1;
             for (int i = 0; i < cart.Count; i++)

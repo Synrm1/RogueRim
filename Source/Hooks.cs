@@ -154,6 +154,8 @@ namespace RimRogue
                 __instance.IsFreeColonist || __instance.IsPrisonerOfColony);
             if (r?.Hero == __instance)
             {
+                // RimWorld clears workSettings before it sends the death notification.
+                if(!__instance.Dead) r.RememberPawnSettings();
                 r.RememberFriends();
                 r.RememberDeathLocation();
                 r.outcome = __1?.LabelCap.ToString() ?? __0?.Def?.label ?? "Death";

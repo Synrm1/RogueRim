@@ -81,15 +81,12 @@ namespace RimRogue
             if(next=="")RogueUI.Label(search.ContractedBy(5,0),"Search mechs, tiers or mods…",RogueUI.Muted);
             RogueUI.Label(new Rect(search.xMax+10,search.y,r.width-search.width-10,30),"Prices affect new purchases. Refunds use the price paid.",RogueUI.Muted,GameFont.Tiny);
             mechEntries??=StarterMech.Catalog();
-            if(filteredMechs==null || next!=query)
-            {
-                query=next; scroll=Vector2.zero;
+            if(SearchChanged(next) || filteredMechs==null)
                 filteredMechs=mechEntries.Where(m=>m.Matches(next.Trim())).ToList();
-            }
             const float step=54;
             var view=new Rect(r.x,r.y+180,r.width,r.height-180);
             var inner=new Rect(0,0,view.width-18,Math.Max(view.height,step*filteredMechs.Count));
-            Widgets.BeginScrollView(view,ref scroll,inner);
+            BeginSettingsList(view,inner);
             int first=Math.Max(0,(int)(scroll.y/step));
             for(int i=first;i<Math.Min(filteredMechs.Count,first+view.height/step+2);i++)
             {

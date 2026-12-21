@@ -73,6 +73,7 @@ namespace RimRogue
     public sealed partial class RogueMod : Mod
     {
         internal static Filters Settings;
+        private readonly Dictionary<int,(string query,Vector2 scroll)> settingsViews = new();
         private string query="";
         private int page;
         private Vector2 scroll;
@@ -84,6 +85,34 @@ namespace RimRogue
             Hooks.Install();
         }
         public override string SettingsCategory() => "Rim Rogue";
+        private void SelectSettingsPage(int next)
+        {
+            if(page==next) return;
+            UI.UnfocusCurrentTextField();
+            settingsViews[page]=(query,scroll);
+            page=next;
+            settingsViews.TryGetValue(page,out var view);
+            query=view.query ?? "";
+            scroll=view.scroll;
+            entries=null;
+            anomalyEntries=null;
+            filteredMechs=null;
+        }
+
+        private bool SearchChanged(string next)
+        {
+            if(query==next) return false;
+            query=next;
+            scroll=Vector2.zero;
+            return true;
+        }
+
+        private void BeginSettingsList(Rect view,Rect content)
+        {
+            scroll.y=Mathf.Clamp(scroll.y,0,content.height-view.height);
+            Widgets.BeginScrollView(view,ref scroll,content);
+        }
+
         public override void DoSettingsWindowContents(Rect r)
         {
             var saves=new Rect(r.x,r.y,r.width,30);
@@ -97,14 +126,13 @@ namespace RimRogue
             int count=names.Count;
             for(int i=0;i<count;i++)
                 if(RogueUI.Button(new Rect(r.x+i*r.width/count,r.y,r.width/count-3,32),names[i],true,page==i))
-                { page=i; entries=null; anomalyEntries=null; filteredMechs=null; query=""; scroll=Vector2.zero; }
+                    SelectSettingsPage(i);
             if(names[page]=="Anomaly") { DrawAnomalySettings(r); return; }
             if(names[page]=="Mechanoids") { DrawMechSettings(r); return; }
             string next=Widgets.TextField(new Rect(r.x,r.y+42,r.width*.5f,30),query);
             RogueUI.Label(new Rect(r.center.x+10,r.y+42,r.width*.5f-10,30),"Checked entries are excluded from the shop.",RogueUI.Muted);
-            if(next!=query || entries==null)
+            if(SearchChanged(next) || entries==null)
             {
-                query=next; scroll=Vector2.zero;
                 IEnumerable<Def> source;
                 if(page==0) source=DefDatabase<ThingDef>.AllDefs.Where(ShopCart.Eligible);
                 else if(page==1) source=DefDatabase<TraitDef>.AllDefs;
@@ -114,7 +142,7 @@ namespace RimRogue
             }
             Rect view=new Rect(r.x,r.y+82,r.width,r.height-82);
             Rect area=new Rect(0,0,r.width-18,Math.Max(view.height,entries.Count*32));
-            Widgets.BeginScrollView(view,ref scroll,area);
+            BeginSettingsList(view,area);
             int start=Math.Max(0,(int)(scroll.y/32));
             for(int i=start;i<Math.Min(entries.Count,start+view.height/32+2);i++)
             {
@@ -135,10 +163,8 @@ namespace RimRogue
                 hint:"Restore all default Anomaly prices, including filtered entries. Exclusions stay unchanged."))
                 Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
                     "Restore all default Anomaly prices? This keeps exclusions and existing purchases.",Settings.ResetPrices));
-            if(next!=query || anomalyEntries==null)
+            if(SearchChanged(next) || anomalyEntries==null)
             {
-                query=next;
-                scroll=Vector2.zero;
                 anomalyEntries=RogueRun.AnomalyOptions()
                     .Where(o=>(o.name+" "+o.def.defName+" "+o.def.modContentPack?.Name)
                         .IndexOf(query.Trim(),StringComparison.OrdinalIgnoreCase)>=0)
@@ -153,7 +179,7 @@ namespace RimRogue
             RogueUI.Label(new Rect(r.x+10,r.y+104,controls-12,30),"Upgrade  ·  "+anomalyEntries.Count,RogueUI.Cyan);
             RogueUI.Label(new Rect(r.x+controls,r.y+104,162,30),"Shard price",RogueUI.Cyan,GameFont.Small,TextAnchor.MiddleCenter);
             RogueUI.Label(new Rect(r.x+area.width-68,r.y+104,68,30),"Exclude",RogueUI.Cyan,GameFont.Small,TextAnchor.MiddleCenter);
-            Widgets.BeginScrollView(view,ref scroll,area);
+            BeginSettingsList(view,area);
             int start=Math.Max(0,(int)(scroll.y/height));
             for(int i=start;i<Math.Min(anomalyEntries.Count,start+view.height/height+2);i++)
             {

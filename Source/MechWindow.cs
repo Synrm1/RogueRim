@@ -78,7 +78,8 @@ namespace RimRogue
 
                 if(mechResults==null || next!=mechSearch)
                 {
-                    mechSearch=next; legacyScroll=Vector2.zero;
+                    if(next!=mechSearch) legacyScroll=Vector2.zero;
+                    mechSearch=next;
                     string term=next.Trim();
                     mechResults=mechCatalog.Where(m=>m.Matches(term)).ToList();
                     unavailableModels=orders.Select(o=>o.model).Distinct().Where(id=>

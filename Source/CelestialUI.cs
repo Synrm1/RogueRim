@@ -219,17 +219,30 @@ namespace RimRogue
             return active && Widgets.ButtonInvisible(r);
         }
 
-        internal static void SkillBar(Rect r, int level)
+        internal static void PeakMarker(float x,float y)
+        {
+            if(!Painting) return;
+            var tick=new Rect(Mathf.Round(x)-1,Mathf.Round(y)-5,2,10);
+            Widgets.DrawBoxSolid(tick.ExpandedBy(1),Midnight);
+            Widgets.DrawBoxSolid(tick,Gold);
+            Widgets.DrawBoxSolid(new Rect(tick.x-1,tick.y,4,2),Gold);
+        }
+
+        internal static void SkillBar(Rect r, int level, int peak)
         {
             if (!Painting) return;
+            float marker=r.x+r.width*Mathf.Clamp01(peak/20f);
             bool over = level > 20;
             if (over) Glow(new Rect(r.x, r.y - 6, r.width, 15), Alpha(Gold, .55f));
             Widgets.DrawBoxSolid(r, Midnight);
             Frame(r.ExpandedBy(1), over ? Amber : Steel, over ? .8f : .56f);
             r.width *= Mathf.Clamp01(level / 20f);
-            if (r.width <= 0) return;
-            Widgets.DrawBoxSolid(r, over ? Gold : Cyan);
-            Widgets.DrawBoxSolid(new Rect(r.x, r.yMax - 1, r.width, 1), Alpha(Midnight, .38f));
+            if (r.width > 0)
+            {
+                Widgets.DrawBoxSolid(r, over ? Gold : Cyan);
+                Widgets.DrawBoxSolid(new Rect(r.x, r.yMax - 1, r.width, 1), Alpha(Midnight, .38f));
+            }
+            PeakMarker(marker,r.center.y);
         }
 
         internal static void TrialFrame(Rect r, Color color, int tier)

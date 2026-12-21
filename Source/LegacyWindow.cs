@@ -13,6 +13,19 @@ namespace RimRogue
         {
             private string legacyPage;
             private Vector2 legacyScroll;
+            private readonly Dictionary<string,Vector2> legacyPositions = new();
+
+            private void SelectLegacyPage(string next)
+            {
+                if (legacyPage==next) return;
+                if (legacyPage!=null)
+                {
+                    UI.UnfocusCurrentTextField();
+                    legacyPositions[legacyPage]=legacyScroll;
+                }
+                legacyPage=next;
+                if (next==null || !legacyPositions.TryGetValue(next,out legacyScroll)) legacyScroll=Vector2.zero;
+            }
 
             private List<string> LegacyTabs()
             {
@@ -23,7 +36,7 @@ namespace RimRogue
                 if(run.MechanitorUnlocked) tabs.Add("Mechanitor");
                 if(run.VaultOpen) tabs.Add("Prestige");
                 if(run.PrestigeFeaturesUnlocked) tabs.Add("Challenges");
-                if(!tabs.Contains(legacyPage)) legacyPage=tabs.FirstOrDefault();
+                if(!tabs.Contains(legacyPage)) SelectLegacyPage(tabs.FirstOrDefault());
                 return tabs;
             }
 
@@ -35,7 +48,7 @@ namespace RimRogue
                 float cell=Math.Min(190,area.width/tabs.Count);
                 for(int i=0;i<tabs.Count;i++)
                     if(RogueUI.Tab(new Rect(area.x+i*cell,area.y,cell-3,32),tabs[i],selected:legacyPage==tabs[i]))
-                    { legacyPage=tabs[i]; legacyScroll=Vector2.zero; }
+                        SelectLegacyPage(tabs[i]);
                 var body=new Rect(area.x,area.y+40,area.width,area.height-40);
                 string title,quote;
                 switch (legacyPage)
@@ -65,6 +78,7 @@ namespace RimRogue
             private void Rows(Rect area,int count,float height,Action<int,Rect> draw)
             {
                 var full=new Rect(0,0,area.width-18,Math.Max(area.height,count*height));
+                legacyScroll.y=Mathf.Clamp(legacyScroll.y,0,full.height-area.height);
                 Widgets.BeginScrollView(area,ref legacyScroll,full);
                 int first=Math.Max(0,(int)(legacyScroll.y/height));
                 for(int i=first;i<Math.Min(count,first+area.height/height+2);i++)

@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using RimWorld;
 using UnityEngine;
 using Verse;
 
@@ -9,8 +10,8 @@ namespace RimRogue
     {
         private enum Section { Overview, Items, Events, Xenogenes, Psycasts, Vault, Miracle, Quests, History, Dev }
         private Section page;
-        private Vector2 bodyScroll;
         private static readonly Section[] sections = (Section[])Enum.GetValues(typeof(Section));
+        private readonly Vector2[] bodyScroll = new Vector2[sections.Length];
 
         private bool VisibleSection(Section section)
         {
@@ -29,10 +30,8 @@ namespace RimRogue
         {
             page = section;
             if(section==Section.Quests) showTrials=true;
-            journal = Vector2.zero;
             feedback = "";
             offers = null;
-            bodyScroll = Vector2.zero;
         }
 
         public override void DoWindowContents(Rect rect)
@@ -72,7 +71,7 @@ namespace RimRogue
             var viewport = new Rect(0, 132, rect.width, rect.height - 132);
             bool compact = viewport.height < 340 || viewport.width < 540;
             var area = new Rect(0, 0, Math.Max(540, viewport.width - (compact ? 18 : 0)), Math.Max(340, viewport.height - (viewport.width < 540 ? 18 : 0)));
-            if (compact) Widgets.BeginScrollView(viewport, ref bodyScroll, area);
+            if (compact) Widgets.BeginScrollView(viewport, ref bodyScroll[(int)page], area);
             else GUI.BeginGroup(viewport);
             if (owner.TrialShopLocked && (page==Section.Items || page==Section.Events || page==Section.Xenogenes || page==Section.Psycasts))
                 RogueUI.Label(area,"Purchases suspended by "+owner.ShopRestriction.title+". See Quests → Rogue Trials.",RogueUI.Gold);
@@ -106,6 +105,8 @@ namespace RimRogue
 
             var skills=RogueUI.OrderedSkills(hero.skills.skills.Where(s=>!s.TotallyDisabled), s=>s.def);
             RogueUI.Label(new Rect(12,62,r.width-24,34),"Skills",RogueUI.Cyan,GameFont.Medium);
+            RogueUI.PeakMarker(r.width-94,79);
+            RogueUI.Label(new Rect(r.width-84,62,84,34),"Peak level",RogueUI.Gold);
             int highestLevel=skills.Count==0 ? 0 : skills.Max(s=>s.Level);
             float numberWidth=Math.Max(35f,Text.CalcSize(highestLevel.ToString()).x+6f);
             int rows=Math.Max(1,(skills.Count+1)/2);
@@ -125,7 +126,10 @@ namespace RimRogue
                 RogueUI.PassionIcon(new Rect(row.xMax-32-numberWidth,row.center.y-13,20,20),skill.passion);
                 RogueUI.Label(new Rect(row.xMax-13-numberWidth,y,numberWidth,row.height-6),skill.Level.ToString(),RogueUI.Gold,GameFont.Small,TextAnchor.MiddleRight);
                 var bar=new Rect(x+12,row.yMax-7,column-24,3);
-                RogueUI.SkillBar(bar,skill.Level);
+                int peak=owner.SkillPeak(skill);
+                RogueUI.SkillBar(bar,skill.Level,peak);
+                if(Mouse.IsOver(row))
+                    TooltipHandler.TipRegion(row,SkillDetails(skill,peak));
             }
             Widgets.EndScrollView();
 
@@ -135,11 +139,19 @@ namespace RimRogue
                 ConfirmReincarnation();
         }
 
+        private static string SkillDetails(SkillRecord skill,int peak) =>
+            skill.def.LabelCap+"  ·  Current level "+skill.Level+
+            "\nBase level "+skill.levelInt+"  ·  Aptitude "+skill.Aptitude.ToString("+0;-0;0")+
+            "\nPeak base level "+peak+
+            "\nXP  "+skill.xpSinceLastLevel.ToString("N0")+" / "+skill.XpRequiredForLevelUp.ToString("N0");
+
         private void ConfirmReincarnation()
         {
             var run=owner;
             if(run==null || !run.CanForceReincarnate)return;
+            string reminder=run.VaultReminder();
             string prompt="End life "+run.Life+" and open the between-lives menu?\n\n"+
+                (reminder==null ? "" : reminder.Colorize(RogueUI.Gold)+"\n\n")+
                 "You can change traits, passions and other choices before you begin life "+(run.Life+1)+".\n\n"+
                 "Your usual progression carries over. Your colony and items outside the vault stay behind."+
                 "\n\n"+run.DepartureSummary()+run.PendingChallengeWarning;
@@ -148,6 +160,12 @@ namespace RimRogue
                 Find.MainTabsRoot.EscapeCurrentTab(false);
                 run.ForceReincarnate();
             },true,"Force reincarnation");
+            if(reminder!=null)
+            {
+                dialog.buttonCText="Review vault";
+                dialog.buttonCClose=true;
+                dialog.buttonCAction=()=>{ if(owner==run && run.VaultAccessible) Select(Section.Vault); };
+            }
             dialog.forcePause=true;
             Find.WindowStack.Add(dialog);
         }

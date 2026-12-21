@@ -60,6 +60,7 @@ namespace RimRogue
     public sealed partial class RogueTab
     {
         private Vector2 journal;
+        private Vector2 psycastScroll;
         private Vector2 storyScroll;
         private bool showTrials=true;
 
@@ -191,7 +192,7 @@ namespace RimRogue
             if(RogueRun.Expanded){RogueUI.Label(view,cap==0?"Could not read the VPE level limit.":"Learn powers in Vanilla Psycasts Expanded.",RogueUI.Muted);return;}
             var defs=DefDatabase<AbilityDef>.AllDefs.Where(d=>d.IsPsycast && d.level>0).OrderBy(d=>d.level).ThenBy(d=>d.label).ToList();
             Rect full=new Rect(0,0,r.width-18,Math.Max(view.height,defs.Count*43));
-            Widgets.BeginScrollView(view,ref journal,full);
+            Widgets.BeginScrollView(view,ref psycastScroll,full);
             int i=0;
             foreach(var a in defs)
             {

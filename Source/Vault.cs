@@ -48,6 +48,22 @@ namespace RimRogue
             foreach (var t in hero.inventory.innerContainer) yield return t;
         }
 
+        internal string VaultReminder()
+        {
+            if(!VaultAccessible || Stored.Count>=VaultSlots) return null;
+            int free=VaultSlots-Stored.Count;
+            var valuable=Carried().Where(t=>t!=null && !t.Destroyed && !t.Spawned && !(t is Pawn))
+                .Select(t=>new { item=t, value=t.MarketValue*t.stackCount })
+                .Where(x=>x.value>=500 || x.item.def.HasComp<CompUniqueWeapon>() ||
+                    (x.item.TryGetQuality(out var quality) && quality>=QualityCategory.Masterwork))
+                .OrderByDescending(x=>x.value).ToList();
+            if(valuable.Count==0) return null;
+            string names=string.Join(", ",valuable.Take(2).Select(x=>x.item.LabelCap));
+            if(valuable.Count>2) names+=" and "+(valuable.Count-2)+" more";
+            return (free==1 ? "1 vault slot is free." : free+" vault slots are free.")+
+                " You’ll lose "+names+" unless you store "+(valuable.Count==1 ? "it." : "them.");
+        }
+
         internal bool TransferVault(Thing t,bool deposit)
         {
             if (!VaultAccessible || t==null || t.Destroyed || t.Spawned) return false;
