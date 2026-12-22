@@ -61,29 +61,58 @@ namespace RimRogue
         }
         internal int Target(double scale)
         {
+            if(id is "arms" or "armor" or "art")
+            {
+                var quality=MinimumQuality(scale);
+                if(quality==QualityCategory.Legendary) return 1;
+                if(quality==QualityCategory.Masterwork)
+                    return Math.Max(2,TrialWealth.Round(Workload(target,scale)/5d));
+            }
             if(maximum>0 && rule!=TrialRule.Survive) return Workload(target,scale);
             if(rule==TrialRule.Quantity) return Reward(target,TrialWealth.Percent(scale));
             return target;
         }
         internal int Days(double scale)
         {
+            int steps=QualitySteps(scale);
+            if(steps>0) return TrialWealth.Round(days*(6+steps)/6d);
             // Keep the same recovery window if a consecutive-day objective resets.
             if(rule==TrialRule.Hold) return days+Target(scale)-target;
             if(rule==TrialRule.Survive) return maximum>0 ? Workload(days,scale) : Reward(days,100+60*scale);
             if(rule==TrialRule.Deadline || id=="odds") return Math.Max(1,Reward(days,100-30*scale));
             return days;
         }
-        internal int Earnings(double scale) => Reward(mpTenths,TrialWealth.Percent(scale));
-        internal QualityCategory MinimumQuality(double scale)
-        {
-            int low=id=="art" ? (int)QualityCategory.Good : (int)QualityCategory.Awful;
-            int high=id=="armor" ? (int)QualityCategory.Good : (int)QualityCategory.Excellent;
-            return (QualityCategory)TrialWealth.Round(low+(high-low)*scale);
-        }
+        // One step per item grade. Fine and Lavish meals use the midpoint and top step.
+        private int QualitySteps(double scale) => id switch {
+            "arms" or "armor" or "art" => (int)MinimumQuality(scale),
+            "feast" => MealTier(MinimumQuality(scale)) switch {
+                FoodPreferability.MealSimple => 0,
+                FoodPreferability.MealFine => 3,
+                _ => 6
+            },
+            _ => 0
+        };
+        internal int QualityBonus(double scale) => QualitySteps(scale)*25;
+        internal int Earnings(double scale,int qualityBonus) =>
+            Reward(mpTenths,TrialWealth.Percent(scale)*(1+qualityBonus/100d));
+
+        internal QualityCategory MinimumQuality(double scale) =>
+            (QualityCategory)TrialWealth.Round((int)QualityCategory.Legendary*scale);
+
+        // Meals use the recipe's food preference, including when a mod adds CompQuality.
+        internal static FoodPreferability MealTier(QualityCategory quality) =>
+            quality<=QualityCategory.Poor ? FoodPreferability.MealSimple :
+            quality<=QualityCategory.Excellent ? FoodPreferability.MealFine : FoodPreferability.MealLavish;
+
         internal string Objective(int goal,int duration,QualityCategory minQuality)
         {
-            string quality=minQuality==QualityCategory.Awful ? "any quality" :
-                minQuality.ToString().ToLowerInvariant()+" quality or better";
+            string quality=minQuality==QualityCategory.Legendary ? "Legendary" : minQuality+" or better";
+            if(id=="feast")
+                quality=MealTier(minQuality) switch {
+                    FoodPreferability.MealSimple => "Simple or better",
+                    FoodPreferability.MealFine => "Fine or better",
+                    _ => "Lavish"
+                };
             return string.Format(objective,goal,duration,quality,goal==1?"":"s",goal==1?"child":"children");
         }
         internal static readonly int[] Weights={40,30,20,8,2};
@@ -102,14 +131,14 @@ namespace RimRogue
             survival=target==0 || id=="last" || id=="wrath" || id=="rebellion";
         }
         internal static readonly Trial[] All=new Trial[]{
-            new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Common,"feast","Feast of Kings","Cook {0} fine or better meals.",5,50,15,500),
-            new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Uncommon,"armor","Blacksmith","Craft {0} pieces of armor of {2}.",8,5,20,35),
+            new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Common,"feast","Feast of Kings","Cook {0} meals ({2}).",5,50,15,500),
+            new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Uncommon,"armor","Blacksmith","Craft {0} piece{3} of armor ({2}).",8,5,20,35),
             new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Uncommon,"sales","Merchant Prince","Sell goods for {0:N0} silver.",10,1500,30,35000),
             new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Common,"mine","Gold Rush","Mine {0:N0} units of raw resources.",5,500,15,5000),
             new Trial(TrialGroup.Production,TrialRule.Deadline,TrialTier.Uncommon,"jack","Jack of All Trades","Make a weapon, apparel, a meal, furniture and art.",10,5,15),
             new Trial(TrialGroup.Colony,TrialRule.Quantity,TrialTier.Common,"build","Architect","Construct {0} buildings or structures.",5,50,15,350),
             new Trial(TrialGroup.Colony,TrialRule.Quantity,TrialTier.Uncommon,"tame","Animal Kingdom","Tame {0} wild animals.",8,3,20,12),
-            new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Uncommon,"art","Cultural Renaissance","Create {0} works of art of {2}.",8,5,20,25),
+            new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Uncommon,"art","Cultural Renaissance","Create {0} work{3} of art ({2}).",8,5,20,25),
             new Trial(TrialGroup.Combat,TrialRule.Raid,TrialTier.Rare,"odds","Against the Odds","Defeat a raid at 150% of storyteller threat.",25,1,10),
             new Trial(TrialGroup.Combat,TrialRule.Raid,TrialTier.Rare,"melee","Trial by Fire","Win the raid without firing ranged weapons.",25,1,10),
             new Trial(TrialGroup.Combat,TrialRule.Raid,TrialTier.Legendary,"flawless","Flawless Victory","Win the raid without any colonist taking damage.",45,1,10),
@@ -155,7 +184,7 @@ namespace RimRogue
 
             new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Common,"harvest","Stockpiler","Harvest {0:N0} units of edible crops.",3,100,15,5000),
             new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Common,"components","Industrialist","Manufacture {0:N0} components.",5,3,15,75),
-            new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Uncommon,"arms","Arms Dealer","Craft {0} weapons of {2}.",7.5,2,15,10),
+            new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Uncommon,"arms","Arms Dealer","Craft {0} weapon{3} ({2}).",7.5,2,15,10),
             new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Uncommon,"medicine","Pharmaceutical Empire","Produce {0:N0} units of medicine.",10,5,20,200),
             new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Rare,"master","Master Craftsman","Craft {0} masterwork or better item{3}.",20,1,30,5),
             new Trial(TrialGroup.Production,TrialRule.Deadline,TrialTier.Legendary,"legend","Divine Inspiration","Craft a legendary item.",45,1,45),
@@ -231,6 +260,7 @@ namespace RimRogue
         internal int linkBaseline, lastRiskNotice;
         internal List<string> milestones=new List<string>();
         internal QualityCategory minQuality=QualityCategory.Excellent;
+        internal int qualityBonus;
         internal List<string> priorMastery=new List<string>();
         internal List<string> newMastery=new List<string>();
         internal List<int> rescued=new List<int>();
@@ -253,7 +283,11 @@ namespace RimRogue
             }
             Scribe_Values.Look(ref goal,"lockedGoal",-1);
             Scribe_Values.Look(ref duration,"lockedDays");
+            // A missing bonus preserves the original payout of an older accepted trial.
+            Scribe_Values.Look(ref qualityBonus,"qualityBonus");
             if(id=="arms" || id=="armor" || id=="art") Scribe_Values.Look(ref minQuality,"weaponQuality",QualityCategory.Excellent);
+            // Feast of Kings always required Fine meals before tiered orders.
+            if(id=="feast") Scribe_Values.Look(ref minQuality,"mealQuality",QualityCategory.Normal);
             if(Scribe.mode==LoadSaveMode.LoadingVars && goal<0 && Trial.Get(id) is Trial old)
             {
                 // Previously accepted offers only scaled six quantity targets.

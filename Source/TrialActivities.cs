@@ -77,8 +77,7 @@ namespace RimRogue
 
         private void CountGraded(string id,Thing item)
         {
-            if(Running(id) is TrialState state && (state.minQuality==QualityCategory.Awful ||
-                (item.TryGetQuality(out var quality) && quality>=state.minQuality)))
+            if(Running(id) is TrialState state && item.TryGetQuality(out var quality) && quality>=state.minQuality)
                 TrialCount(id,item.stackCount);
         }
 
@@ -103,7 +102,11 @@ namespace RimRogue
             if(def.ingestible!=null && (def.ingestible.foodType&FoodTypeFlags.Meal)!=0)
             {
                 MarkTrial("jack","meal");
-                if(def.ingestible.preferability>=FoodPreferability.MealFine)TrialCount("feast",item.stackCount);
+                if(Running("feast") is TrialState feast && def.ingestible.preferability>=Trial.MealTier(feast.minQuality))
+                {
+                    // Pemmican is marked MealSimple but a single cook produces 16 pieces.
+                    TrialCount("feast",def==ThingDefOf.Pemmican ? item.stackCount/16f : item.stackCount);
+                }
             }
             if(def.IsArt || def.IsWithinCategory(ThingCategoryDefOf.BuildingsArt))
             {

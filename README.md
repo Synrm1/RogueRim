@@ -231,7 +231,7 @@ Browse **77 standard trials** and up to **4 optional calamity trials** from [eve
 - **Availability** — Offers check relevant research, skills, buildings, map conditions and enabled expansions. Hover over a disabled action for its reason. Trials that enforce the same restriction cannot run together.
 - **Tracking** — Use **Pin to map** to follow an accepted trial while playing. Trial cards show remaining objectives and, for scheduled attacks, wave timing and strength. You get a reminder with one day left. The game warns about actions such as trading during Isolationism or ordering work that risks a restriction.
 - **Miracles** — Divine Intervention warns which active combat trials you will forfeit by dismissing their attackers. Absolute Loyalty recruits and Divine Revelation conversions do not advance the matching trial objectives. Crops grown with Bountiful Harvest still count when harvested.
-- **Rewards** — Each table shows **base permanent MP** before wealth, prestige and challenge bonuses. The game rounds the wealth and prestige payout to the nearest whole MP, with halves rounded up. [Prestige Challenges](#prestige-challenges) apply to that payout. Your RP balance has no effect. Completed trials have a 30-day cooldown.
+- **Rewards** — Each table shows **base permanent MP** before wealth, quality, prestige and challenge bonuses. The game rounds the payout to the nearest whole MP, with halves rounded up. [Prestige Challenges](#prestige-challenges) apply to that payout. Your RP balance has no effect. Completed trials have a 30-day cooldown.
 - **Progress** — Saving and loading preserves progress within the same life. Lowering the threat scale fails active trials. Failing or abandoning a trial pays nothing. Each trial’s reward is independent of previous wins or losses.
 - **Time and risk** — Long commitments, dangerous conditions and multiple raids pay more permanent MP. The Shepherd starts at **120 permanent MP** for 60 days. At an 80% wealth bonus it pays **216 permanent MP** for 79 days. You can finish a task early, so a long deadline alone carries less weight than a mandatory survival period.
 - **Reincarnation** — Death and forced reincarnation end all unfinished trials without rewards. Each new life starts with fresh offers and empty quest slots. Progress, timers, restrictions and cooldowns from the previous life expire. Permanent MP already earned and unlocked quest slots carry over.
@@ -265,7 +265,7 @@ The game’s curve converts this total into wealth points. In vanilla RimWorld 1
 
 ### Task targets by wealth
 
-The first board of each life includes a practical task when eligible. Stockpiler, Arms Dealer, Prosperity and Scholarly Pursuits all give you 15 days. The chance of reserving a spot for one of these tasks decreases as wealth grows.
+The first board of each life includes a practical task when eligible. Stockpiler, Arms Dealer, Prosperity and Scholarly Pursuits all start at 15 days. Arms Dealer allows more time at higher grades. The chance of reserving a spot for one of these tasks decreases as wealth grows.
 
 These examples show how the formula works between the starting and maximum values. The game rounds goals, quality requirements, days and permanent MP to playable values.
 
@@ -283,14 +283,13 @@ These examples show how the formula works between the starting and maximum value
 | 1,000,000 | +150% | 5,000 | 10,000 | 25 |
 
 <details>
-<summary>Starting and maximum task targets</summary>
+<summary>Task targets at starting and maximum wealth</summary>
 
 | Trial | Starting target | Maximum target |
 | --- | ---: | ---: |
 | Stockpiler | 100 | 5,000 |
 | Industrialist | 3 | 75 |
-| Arms Dealer | 2 | 10 |
-| Minimum weapon quality | Any | Excellent |
+| Arms Dealer | 2 Awful or better | 1 Legendary |
 | Pharmaceutical Empire | 5 | 200 |
 | Master Craftsman | 1 | 5 |
 | Prosperity | 1,000 | 60,000 |
@@ -304,13 +303,13 @@ These examples show how the formula works between the starting and maximum value
 | No One Left Behind | 1 | 5 |
 | The Next Generation | 1 | 3 |
 | Civilization (days) | 15 | 60 |
-| Feast of Kings | 50 | 500 |
-| Blacksmith | 5 | 35 |
+| Feast of Kings | 50 Simple or better | 500 Lavish |
+| Blacksmith | 5 Awful or better | 1 Legendary |
 | Merchant Prince | 1,500 | 35,000 |
 | Gold Rush | 500 | 5,000 |
 | Architect | 50 | 350 |
 | Animal Kingdom | 3 | 12 |
-| Cultural Renaissance | 5 | 25 |
+| Cultural Renaissance | 5 Awful or better | 1 Legendary |
 | Monster Hunter | 3 | 8 |
 | A Second Chance | 2 | 6 |
 | Wanderlust | 50 | 200 |
@@ -322,8 +321,6 @@ These examples show how the formula works between the starting and maximum value
 | Forbidden Knowledge | 3 | 6 |
 | Sky Nomad | 3 | 8 |
 | World Conqueror | 5 | 10 |
-| Minimum armor quality | Any | Good |
-| Minimum artwork quality | Good | Excellent |
 
 </details>
 
@@ -353,7 +350,23 @@ Multi-wave trials, including Mythical and Community trials, start with the story
 
 ### Production trials
 
-Quality requirements rise with the square root of the fraction of maximum wealth points. Blacksmith accepts armor and armored headgear. Merchant Prince counts the sale price of goods in completed silver trades and excludes gifts. Hover over Jack of All Trades to see which categories you still need.
+**Arms Dealer, Blacksmith and Cultural Renaissance** use all seven grades from Awful through Legendary. Every item must meet or exceed the stated minimum. Blacksmith accepts armor and armored headgear. Quantities grow with wealth through Excellent. Masterwork orders require one-fifth of the usual quantity, rounded to the nearest item with a minimum of two. Legendary orders require one item and a relevant crafter or artist with Inspired Creativity or a quality-boosting role.
+
+**Feast of Kings** uses the game's meal tier, including for modded meals. Simple orders accept any available cook. Fine orders require Cooking 6 and Lavish orders require Cooking 8. Better meals count toward lower tiers. A batch of four meals counts as four. For pemmican, 16 pieces count as one Simple meal.
+
+The minimum grade is the nearest whole number to `6 × √p`, starting at zero for Awful. Each step adds one-sixth of the starting time and 25% of the wealth-adjusted permanent MP reward. Meal orders use steps 0, 3 and 6. Hover over the payout to see both bonuses. Accepting an order fixes the grade, quantity, deadline and quality bonus for that order.
+
+| Minimum item grade | Meal tier at the same wealth | Arms Dealer days | Blacksmith and art days | Item quality bonus | Meal days / bonus |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Awful | Simple | 15 | 20 | +0% | 15 / +0% |
+| Poor | Simple | 18 | 23 | +25% | 15 / +0% |
+| Normal | Fine | 20 | 27 | +50% | 23 / +75% |
+| Good | Fine | 23 | 30 | +75% | 23 / +75% |
+| Excellent | Fine | 25 | 33 | +100% | 23 / +75% |
+| Masterwork | Lavish | 28 | 37 | +125% | 30 / +150% |
+| Legendary | Lavish | 30 | 40 | +150% | 30 / +150% |
+
+Merchant Prince counts the sale price of goods in completed silver trades and excludes gifts. Hover over Jack of All Trades to see which categories you still need.
 
 Industrialist and Pharmaceutical Empire require an available recipe, a suitable workbench and a colonist who meets the skill requirements. Master Craftsman requires level 12 in Crafting or Artistic, or a creativity inspiration. Divine Inspiration requires a creativity inspiration or an ideology role that improves production quality.
 
@@ -361,16 +374,16 @@ Industrialist and Pharmaceutical Empire require an available recipe, a suitable 
 | --- | --- | --- | --- | ---: | ---: |
 | Stockpiler | Common | Harvest 100 units of edible crops. | Quantity | 15 days | 3 |
 | Industrialist | Common | Manufacture 3 components. | Quantity | 15 days | 5 |
-| Arms Dealer | Uncommon | Craft 2 weapons of any quality. | Quantity | 15 days | 8 |
+| Arms Dealer | Uncommon | Craft 2 weapons (Awful or better). | Quantity, quality and time | 15 days | 8 |
 | Pharmaceutical Empire | Uncommon | Produce 5 units of medicine. | Quantity | 20 days | 10 |
 | Master Craftsman | Rare | Craft 1 item of masterwork quality or better. | Quantity | 30 days | 20 |
 | Divine Inspiration | Legendary | Craft a legendary item. | Deadline | 45 days | 45 |
-| Feast of Kings | Common | Cook 50 fine or better meals. | Quantity | 15 days | 5 |
-| Blacksmith | Uncommon | Craft 5 pieces of armor of any quality. | Quantity and quality | 20 days | 8 |
+| Feast of Kings | Common | Cook 50 meals (Simple or better). | Quantity, meal tier and time | 15 days | 5 |
+| Blacksmith | Uncommon | Craft 5 pieces of armor (Awful or better). | Quantity, quality and time | 20 days | 8 |
 | Merchant Prince | Uncommon | Sell goods for 1,500 silver. | Quantity | 30 days | 10 |
 | Gold Rush | Common | Mine 500 units of raw resources. | Quantity | 15 days | 5 |
 | Jack of All Trades | Uncommon | Make a weapon, apparel, a meal, furniture and art. | Deadline | 15 days | 10 |
-| Cultural Renaissance | Uncommon | Create 5 works of art of good quality or better. | Quantity and quality | 20 days | 8 |
+| Cultural Renaissance | Uncommon | Create 5 works of art (Awful or better). | Quantity, quality and time | 20 days | 8 |
 
 ### Colony trials
 

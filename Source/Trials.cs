@@ -22,8 +22,12 @@ namespace RimRogue
             return null;
         }
 
-        private int TrialPayout(Trial t,double scale,out int remainder) =>
-            Trial.Reward(Scaled(t.Earnings(scale),wallet.trialFraction,out remainder),10);
+        private int TrialPayout(Trial t,TrialState state,out int remainder)
+        {
+            double scale=state?.scale ?? TrialScale;
+            int bonus=state?.qualityBonus ?? t.QualityBonus(scale);
+            return Trial.Reward(Scaled(t.Earnings(scale,bonus),wallet.trialFraction,out remainder),10);
+        }
         // Include all home maps so moving the protagonist to an outpost cannot lower the challenge.
         internal double TrialScale
         {
@@ -43,7 +47,7 @@ namespace RimRogue
             try { return StorytellerUtility.DefaultThreatPointsNow(hero.Map); }
             finally { Rand.PopState(); }
         }
-        internal int TrialReward(Trial t) => PreviewWithChallenges(TrialPayout(t,Running(t.id)?.scale ?? TrialScale,out _));
+        internal int TrialReward(Trial t) => PreviewWithChallenges(TrialPayout(t,Running(t.id),out _));
         internal int TrialTarget(Trial t) => Running(t.id)?.goal ?? t.Target(TrialScale);
         internal int TrialDays => Math.Max(0,(int)Math.Ceiling((board.next-Now)/(double)Day));
         internal int TrialTime(TrialState state) => Math.Max(0,state.start+state.duration*Day-Now);
@@ -85,9 +89,10 @@ namespace RimRogue
                 recipe.PawnSatisfiesSkillRequirements(p)) ? null : "No crafter meets the recipe requirements";
         }
 
-        private static bool SkilledArtisan(Pawn p,bool legendary)
+        private static bool SkilledArtisan(Pawn p,bool legendary,SkillDef skill=null)
         {
             if(p.skills==null) return false;
+            if(skill!=null && p.skills.GetSkill(skill).TotallyDisabled) return false;
             var crafting=p.skills.GetSkill(SkillDefOf.Crafting);
             var art=p.skills.GetSkill(SkillDefOf.Artistic);
             int level=Math.Max(crafting.TotallyDisabled ? -1 : crafting.Level,art.TotallyDisabled ? -1 : art.Level);
@@ -141,9 +146,17 @@ namespace RimRogue
                 case "mine": return Work(SkillDefOf.Mining) ?? Need(map.listerThings.AllThings.Any(item=>item.def.building?.mineableThing!=null),"No mineable resources here");
                 case "build": return Work(SkillDefOf.Construction);
                 case "tame": return Work(SkillDefOf.Animals);
-                case "feast": return Need(People.Any(p=>p.skills?.GetSkill(SkillDefOf.Cooking).Level>=6 && !p.skills.GetSkill(SkillDefOf.Cooking).TotallyDisabled),"Requires a cook with Cooking 6");
-                case "art": return Work(SkillDefOf.Artistic);
-                case "armor": case "arms": return Work(SkillDefOf.Crafting);
+                case "feast":
+                    var tier=Trial.MealTier(t.MinimumQuality(TrialScale));
+                    if(tier==FoodPreferability.MealSimple) return Work(SkillDefOf.Cooking);
+                    int cooking=tier==FoodPreferability.MealFine ? 6 : 8;
+                    return Need(People.Any(p=>p.skills?.GetSkill(SkillDefOf.Cooking).Level>=cooking &&
+                        !p.skills.GetSkill(SkillDefOf.Cooking).TotallyDisabled),"Requires Cooking "+cooking);
+                case "art": case "armor": case "arms":
+                    var skill=t.id=="art" ? SkillDefOf.Artistic : SkillDefOf.Crafting;
+                    if(t.MinimumQuality(TrialScale)!=QualityCategory.Legendary) return Work(skill);
+                    return Need(People.Any(p=>SkilledArtisan(p,true,skill)),
+                        "Requires "+skill.LabelCap+" with inspired creativity or a quality-boosting role");
                 case "jack": return Work(SkillDefOf.Artistic) ?? Work(SkillDefOf.Crafting) ?? Work(SkillDefOf.Construction) ?? Work(SkillDefOf.Cooking);
                 case "machines": return Need(ModsConfig.BiotechActive,"Requires Biotech") ??
                     Need(People.Any(p=>MechanitorUtility.IsMechanitor(p)),"Requires a mechanitor") ??
@@ -234,7 +247,7 @@ namespace RimRogue
             Map map=hero.Map;
             double scale=TrialScale;
             var trials=new TrialState { id=t.id,start=Now,scale=scale,goal=t.Target(scale),duration=t.Days(scale),
-                minQuality=t.MinimumQuality(scale),
+                minQuality=t.MinimumQuality(scale),qualityBonus=t.QualityBonus(scale),
                 mapId=map.uniqueID,origin=map.Tile.tileId,
                 wealth=t.id=="wealth" ? HomeWealth() : 0,threat=Find.Storyteller.difficulty.threatScale,
                 raidPoints=t.Raid ? raidPoints : 0 };
@@ -275,7 +288,7 @@ namespace RimRogue
                 return;
             }
             board.cooldowns[t.id]=Now+30*Day;
-            int bonus=TrialPayout(t,last.scale,out wallet.trialFraction);
+            int bonus=TrialPayout(t,last,out wallet.trialFraction);
             bonus=CreditMP(bonus);
             Messages.Message(t.title+" complete  ·  +"+bonus+" permanent MP",MessageTypeDefOf.PositiveEvent,false);
         }

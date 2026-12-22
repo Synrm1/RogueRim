@@ -112,6 +112,8 @@ namespace RimRogue
             var payout=new Rect(card.xMax-168,active ? card.y+6 : card.center.y-37,156,28);
             RogueUI.Label(payout,"+"+mp+" permanent MP",RogueUI.Gold,GameFont.Small,TextAnchor.MiddleCenter);
             string wealth="Colony wealth   +"+TrialWealth.Bonus(scale)+"% permanent MP";
+            int qualityBonus=state?.qualityBonus ?? t.QualityBonus(scale);
+            if(qualityBonus>0) wealth+="\nQuality requirement   +"+qualityBonus+"% after wealth";
             TooltipHandler.TipRegion(payout,wealth+"\nThe reward includes any prestige bonus.\n"+
                 "Difficulty and permanent MP follow the storyteller’s wealth curve.\n"+
                 "Accepting locks your terms. The wealth bonus reaches +150% at most.");
