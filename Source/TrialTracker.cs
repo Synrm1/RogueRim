@@ -62,8 +62,8 @@ namespace RimRogue
                 case "refuge": return s.rescued.Count+" rescued outsiders awaiting recruitment";
                 case "society": case "mood":
                     var moods=People.Where(p=>p.needs?.mood!=null).Select(p=>p.needs.mood.CurLevel);
-                    return "Average mood "+moods.DefaultIfEmpty().Average().ToString("P0")+
-                        (s.id=="society" ? " / above 75%  ·  "+People.Count+" colonists, need 15" : " / above 80%");
+                    return "Average mood "+moods.DefaultIfEmpty().Average().ToString(s.id=="mood" ? "P1" : "P0")+
+                        (s.id=="society" ? " / above 75%  ·  "+People.Count+" colonists, need 15" : " / above "+s.moodPercent+"%");
                 case "home":return Colonists().Count(p=>p.needs?.mood?.CurLevel>.8f)+" / 10 colonists above 80% mood";
                 case "civilization":return Colonists().Count+" / 30 colonists";
                 case "deathless":return Colonists().Count+" colonists  ·  Keep at least 10 alive";
@@ -98,7 +98,7 @@ namespace RimRogue
                 RogueUI.Label(new Rect(row.xMax-68,y,62,23),TrialClock(remaining),remaining<=Day ? RogueUI.Gold : Color.white,GameFont.Small,TextAnchor.MiddleRight);
                 string status=TrialProgress(state);
                 RogueUI.Label(new Rect(row.x+6,y+22,w-12,22),status.Truncate(w-12),Color.white);
-                TooltipHandler.TipRegion(row,t.Objective(state.goal,state.duration,state.minQuality)+"\n"+status+"\n"+RemainingObjectives(state));
+                TooltipHandler.TipRegion(row,t.Objective(state.goal,state.duration,state.minQuality,state.moodPercent)+"\n"+status+"\n"+RemainingObjectives(state));
                 y+=48;
             }
         }

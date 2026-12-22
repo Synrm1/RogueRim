@@ -37,7 +37,9 @@ namespace RimRogue
 
             var slots=new Rect(0,area.y,area.width*.5f,34);
             RogueUI.Label(slots,"Quest slots   "+active.Count+" / "+owner.QuestSlots,RogueUI.Cyan);
-            TooltipHandler.TipRegion(slots,"3 starting slots  ·  +"+(owner.QuestSlots-3)+" from endings\nEach required story ending adds one permanent quest slot on its first win. Royal Ascent branches share a slot.");
+            TooltipHandler.TipRegion(slots,RogueRun.StartingQuestSlots+" starting slots  ·  +"+(owner.QuestSlots-RogueRun.StartingQuestSlots)+" from endings\n"+
+                "Up to "+owner.TrialOfferLimit+" offers per refresh. Each extra slot adds one offer.\n"+
+                "Each required story ending adds one permanent quest slot on its first win. Royal Ascent branches share a slot.");
             string when=owner.TrialDays+" day"+(owner.TrialDays==1?"":"s");
             RogueUI.Label(new Rect(slots.xMax,area.y,area.width-slots.width,34),"Refresh in "+when,RogueUI.Muted,GameFont.Small,TextAnchor.MiddleRight);
 
@@ -77,7 +79,8 @@ namespace RimRogue
             double scale=state?.scale ?? previousScale;
             int points=!active && t.Raid && previewThreat>0 ? t.FirstRaidPoints(previewThreat,scale) : 0;
             int days=state?.duration ?? t.Days(scale);
-            string objective=t.Objective(target,days,state?.minQuality ?? t.MinimumQuality(scale));
+            string objective=t.Objective(target,days,state?.minQuality ?? t.MinimumQuality(scale),
+                state?.moodPercent ?? t.MoodPercent(scale));
             RogueUI.Label(new Rect(15,card.y+29,width,card.height-86),objective,Color.white);
             string extra=active ? owner.RemainingObjectives(state) : null;
             string detail;

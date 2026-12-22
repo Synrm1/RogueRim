@@ -104,7 +104,10 @@ namespace RimRogue
             quality<=QualityCategory.Poor ? FoodPreferability.MealSimple :
             quality<=QualityCategory.Excellent ? FoodPreferability.MealFine : FoodPreferability.MealLavish;
 
-        internal string Objective(int goal,int duration,QualityCategory minQuality)
+        // Paradise uses the same wealth fraction as its consecutive-day target.
+        internal int MoodPercent(double scale) => id=="mood" ? TrialWealth.Round(65+25*scale*scale) : 0;
+
+        internal string Objective(int goal,int duration,QualityCategory minQuality,int moodPercent)
         {
             string quality=minQuality==QualityCategory.Legendary ? "Legendary" : minQuality+" or better";
             if(id=="feast")
@@ -113,7 +116,7 @@ namespace RimRogue
                     FoodPreferability.MealFine => "Fine or better",
                     _ => "Lavish"
                 };
-            return string.Format(objective,goal,duration,quality,goal==1?"":"s",goal==1?"child":"children");
+            return string.Format(objective,goal,duration,quality,goal==1?"":"s",goal==1?"child":"children",moodPercent);
         }
         internal static readonly int[] Weights={40,30,20,8,2};
         private static readonly int[] Terms={10,15,20,30,60};
@@ -190,7 +193,7 @@ namespace RimRogue
             new Trial(TrialGroup.Production,TrialRule.Deadline,TrialTier.Legendary,"legend","Divine Inspiration","Craft a legendary item.",45,1,45),
 
             new Trial(TrialGroup.Colony,TrialRule.Quantity,TrialTier.Common,"wealth","Prosperity","Increase total wealth across all home maps by {0:N0} silver.",4,1000,15,60000),
-            new Trial(TrialGroup.Colony,TrialRule.Hold,TrialTier.Uncommon,"mood","Paradise","Keep average colonist mood above 80% for {0} consecutive days.",7.5,2,15,12),
+            new Trial(TrialGroup.Colony,TrialRule.Hold,TrialTier.Uncommon,"mood","Paradise","Keep average colonist mood above {5}% for {0} consecutive days.",7.5,2,15,12),
             new Trial(TrialGroup.Colony,TrialRule.Quantity,TrialTier.Uncommon,"recruits","Sanctuary","Recruit {0} new colonist{3}.",7.5,1,30,5),
             new Trial(TrialGroup.Colony,TrialRule.Quantity,TrialTier.Uncommon,"science","Scholarly Pursuits","Generate {0:N0} research points.",10,250,15,10000),
             new Trial(TrialGroup.Colony,TrialRule.Survive,TrialTier.Rare,"breaks","Utopia","Avoid all colonist mental breaks for {1} days.",30,0,10,40),
@@ -227,6 +230,8 @@ namespace RimRogue
     // Stored in this world's game component, never copied into the next life's wallet.
     internal sealed class TrialBoard : IExposable
     {
+        internal const int StartingOffers=5;
+        internal int offerLimit=StartingOffers;
         internal int next;
         internal int flightStart=-1, flightFrom=-1;
         internal List<string> offers=new List<string>();
@@ -236,6 +241,7 @@ namespace RimRogue
         public void ExposeData()
         {
             Scribe_Values.Look(ref next,"nextOffer");
+            Scribe_Values.Look(ref offerLimit,"trialOfferLimit",StartingOffers);
             Scribe_Values.Look(ref flightStart,"gravshipDepartureTick",-1);
             Scribe_Values.Look(ref flightFrom,"gravshipDepartureMap",-1);
             Scribe_Collections.Look(ref offers,"offers",LookMode.Value);
@@ -260,7 +266,7 @@ namespace RimRogue
         internal int linkBaseline, lastRiskNotice;
         internal List<string> milestones=new List<string>();
         internal QualityCategory minQuality=QualityCategory.Excellent;
-        internal int qualityBonus;
+        internal int qualityBonus, moodPercent;
         internal List<string> priorMastery=new List<string>();
         internal List<string> newMastery=new List<string>();
         internal List<int> rescued=new List<int>();
@@ -283,6 +289,8 @@ namespace RimRogue
             }
             Scribe_Values.Look(ref goal,"lockedGoal",-1);
             Scribe_Values.Look(ref duration,"lockedDays");
+            // Previously accepted Paradise trials had a fixed 80% requirement.
+            if(id=="mood") Scribe_Values.Look(ref moodPercent,"lockedMoodPercent",80);
             // A missing bonus preserves the original payout of an older accepted trial.
             Scribe_Values.Look(ref qualityBonus,"qualityBonus");
             if(id=="arms" || id=="armor" || id=="art") Scribe_Values.Look(ref minQuality,"weaponQuality",QualityCategory.Excellent);

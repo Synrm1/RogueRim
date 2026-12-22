@@ -226,7 +226,7 @@ Browse **77 standard trials** and up to **4 optional calamity trials** from [eve
 
 [Wealth scaling](#wealth-scaling) · [Task targets](#task-targets-by-wealth) · [Combat](#combat-trials) · [Production](#production-trials) · [Colony](#colony-trials) · [Restriction](#restriction-trials) · [Calamity](#calamity-trials) · [Mythical](#mythical-trials) · [Community](#community-trials) · [Exploration](#exploration-trials) · [DLC](#dlc-trials)
 
-- **Offers** — Each new life starts with up to **five offers**. The board aims for one combat trial, one production or research trial, one colony trial, one restriction and a wildcard. Other eligible trials fill gaps. Unaccepted offers refresh every **5 days**. Accept trials at home. Active trials keep their progress, timers and restrictions across refreshes.
+- **Offers** — Each new life and every **5-day refresh** gives you up to **5 offers plus 1 per extra quest slot**. Three slots give 5 offers, four give 6, and eight give 10. Earning a slot mid-life adds one eligible offer without rerolling your existing choices or changing the refresh date. The board aims for one combat trial, one production or research trial, one colony trial and one restriction. Other eligible trials fill the remaining spots. Accept trials at home. Active trials keep their progress, timers and restrictions across refreshes.
 - **Slots** — Start with **3 quest slots**. The first win for each distinct required ending adds one permanent slot, up to eight with all five endings. Empire and Deserters share the Royal Ascent slot. Optional mod endings grant no slots.
 - **Availability** — Offers check relevant research, skills, buildings, map conditions and enabled expansions. Hover over a disabled action for its reason. Trials that enforce the same restriction cannot run together.
 - **Tracking** — Use **Pin to map** to follow an accepted trial while playing. Trial cards show remaining objectives and, for scheduled attacks, wave timing and strength. You get a reminder with one day left. The game warns about actions such as trading during Isolationism or ordering work that risks a restriction.
@@ -293,7 +293,7 @@ These examples show how the formula works between the starting and maximum value
 | Pharmaceutical Empire | 5 | 200 |
 | Master Craftsman | 1 | 5 |
 | Prosperity | 1,000 | 60,000 |
-| Paradise (days) | 2 | 12 |
+| Paradise | Above 65% mood for 2 days | Above 90% mood for 12 days |
 | Sanctuary | 1 | 5 |
 | Scholarly Pursuits | 250 | 10,000 |
 | Utopia (days) | 10 | 40 |
@@ -387,10 +387,12 @@ Industrialist and Pharmaceutical Empire require an available recipe, a suitable 
 
 ### Colony trials
 
+**Paradise** scales both requirements with storyteller wealth. Using the wealth fraction `p` above, the mood threshold is `65 + 25 × p` percent and the required streak is `2 + 10 × p` days. Both round to whole numbers. At 400,000 wealth, keep average mood above 79% for 8 consecutive days within 21 days. Reaching or dropping below the threshold resets the streak. The deadline always allows 13 extra days. Accepting the trial locks both targets. Trials already in progress before this change keep their 80% threshold.
+
 | Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
 | --- | --- | --- | --- | ---: | ---: |
 | Prosperity | Common | Increase total wealth across all home maps by 1,000 silver. | Quantity | 15 days | 4 |
-| Paradise | Uncommon | Keep average colonist mood above 80% for 2 consecutive days. | Hold | 15 days | 8 |
+| Paradise | Uncommon | Keep average colonist mood above 65% for 2 consecutive days. | Mood and consecutive days | 15 days | 8 |
 | Sanctuary | Uncommon | Recruit 1 new colonist. | Quantity | 30 days | 8 |
 | Scholarly Pursuits | Uncommon | Generate 250 research points. | Quantity | 15 days | 10 |
 | Utopia | Rare | Avoid all colonist mental breaks for 10 days. | Survival | 10 days | 30 |

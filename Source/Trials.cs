@@ -12,7 +12,9 @@ namespace RimRogue
         private const int Day=GenDate.TicksPerDay;
         private TrialBoard board=new TrialBoard();
         private const int OfferPeriod=5*Day;
-        internal int QuestSlots => 3+wallet.EndingSlots;
+        internal const int StartingQuestSlots=3;
+        internal int QuestSlots => StartingQuestSlots+wallet.EndingSlots;
+        internal int TrialOfferLimit => TrialBoard.StartingOffers+(QuestSlots-StartingQuestSlots);
         internal int ActiveCount => board.active.Count;
         internal IEnumerable<Trial> ActiveTrials => board.active.Select(a=>Trial.Get(a.id));
         internal IEnumerable<Trial> TrialOffers => board.offers.Select(Trial.Get).Where(t=>t!=null);
@@ -194,15 +196,19 @@ namespace RimRogue
             return t.Calamity ? ConditionRequirement(t,map) : null;
         }
 
-        private void RollTrials(Map map,int next)
+        private void RollTrials(Map map,int next,bool extend)
         {
             var previous=board.offers.ToList();
-            board.offers.Clear();
+            // Only grant the newly earned slots mid-cycle. Accepting an offer never refills it.
+            int limit=TrialOfferLimit;
+            int wanted=extend ? previous.Count+limit-board.offerLimit : limit;
+            if(!extend) board.offers.Clear();
+            board.offerLimit=limit;
             board.next=next;
             double scale=TrialScale;
             float development=Math.Min(1f,(float)scale+People.Count/30f+
                 (Tech("MicroelectronicsBasics")?.15f:0)+(Tech("Fabrication")?.2f:0));
-            var pool=Trial.All.Where(t=>EligibleTrial(t,map)).ToList();
+            var pool=Trial.All.Where(t=>!board.offers.Contains(t.id) && EligibleTrial(t,map)).ToList();
             void Pick(Func<Trial,bool> fits)
             {
                 var candidates=pool.Where(fits).ToList();
@@ -216,16 +222,19 @@ namespace RimRogue
                 board.offers.Add(pick.id);
                 pool.Remove(pick);
             }
-            bool Production(Trial t) => t.group==TrialGroup.Production || t.id=="science";
-            Pick(t=>t.group==TrialGroup.Combat);
-            // Keep the first board practical while reserving a distinct colony goal.
-            bool starter=Now-started<OfferPeriod && pool.Any(t=>t.id is "science" or "harvest" or "arms");
-            Pick(t=>starter ? t.id is "science" or "harvest" or "arms" : Production(t));
-            Pick(t=>t.group==TrialGroup.Colony && !Production(t));
-            Pick(t=>t.group==TrialGroup.Restriction);
-            // Wildcard and any slots from unavailable categories can draw from the full pool.
-            while(pool.Count>0 && board.offers.Count<5)Pick(t=>true);
-            if(board.offers.Count>0)
+            if(!extend)
+            {
+                bool Production(Trial t) => t.group==TrialGroup.Production || t.id=="science";
+                Pick(t=>t.group==TrialGroup.Combat);
+                // Keep the first board practical while reserving a distinct colony goal.
+                bool starter=Now-started<OfferPeriod && pool.Any(t=>t.id is "science" or "harvest" or "arms");
+                Pick(t=>starter ? t.id is "science" or "harvest" or "arms" : Production(t));
+                Pick(t=>t.group==TrialGroup.Colony && !Production(t));
+                Pick(t=>t.group==TrialGroup.Restriction);
+            }
+            // Additional offers and any unavailable categories draw from the full eligible pool.
+            while(pool.Count>0 && board.offers.Count<wanted)Pick(t=>true);
+            if(board.offers.Count>(extend ? previous.Count : 0))
                 Messages.Message("New Rogue Trials available. Find them in Quests → Rogue Trials.",MessageTypeDefOf.PositiveEvent,false);
         }
 
@@ -247,7 +256,7 @@ namespace RimRogue
             Map map=hero.Map;
             double scale=TrialScale;
             var trials=new TrialState { id=t.id,start=Now,scale=scale,goal=t.Target(scale),duration=t.Days(scale),
-                minQuality=t.MinimumQuality(scale),qualityBonus=t.QualityBonus(scale),
+                minQuality=t.MinimumQuality(scale),qualityBonus=t.QualityBonus(scale),moodPercent=t.MoodPercent(scale),
                 mapId=map.uniqueID,origin=map.Tile.tileId,
                 wealth=t.id=="wealth" ? HomeWealth() : 0,threat=Find.Storyteller.difficulty.threatScale,
                 raidPoints=t.Raid ? raidPoints : 0 };
@@ -296,12 +305,13 @@ namespace RimRogue
         private void EnsureTrials()
         {
             if(GravshipInFlight)return;
-            if(board.next>Now && board.next<=Now+OfferPeriod) return;
+            bool current=board.next>Now && board.next<=Now+OfferPeriod;
+            if(current && board.offerLimit>=TrialOfferLimit) return;
             var map=hero.MapHeld;
             if(map==null || !map.IsPlayerHome)map=Find.Maps.FirstOrDefault(m=>m.IsPlayerHome);
             if(map==null)return;
             int cycle=Math.Max(0,Now-started)/OfferPeriod;
-            RollTrials(map,started+(cycle+1)*OfferPeriod);
+            RollTrials(map,current ? board.next : started+(cycle+1)*OfferPeriod,current);
         }
 
         private void TickTrials()
@@ -344,7 +354,8 @@ namespace RimRogue
             if(t.id=="mood" || t.id=="society")
             {
                 var moods=People.Where(p=>p.needs?.mood!=null).Select(p=>p.needs.mood.CurLevel).ToList();
-                bool good=moods.Count>0 && moods.Average()>(t.id=="mood"?.8f:.75f) && (t.id!="society" || People.Count>=15);
+                float threshold=t.id=="mood" ? trials.moodPercent/100f : .75f;
+                bool good=moods.Count>0 && moods.Average()>threshold && (t.id!="society" || People.Count>=15);
                 if(!good) trials.holdSince=-1;
                 else if(trials.holdSince<0)trials.holdSince=Now;
                 trials.progress=trials.holdSince<0?0:(Now-trials.holdSince)/(float)Day;
