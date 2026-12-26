@@ -17,7 +17,7 @@ namespace RimRogue
         private RogueRun availabilityRun;
         private static readonly Color[] tierColors={
             new Color32(184,206,209,255),new Color32(121,226,173,255),new Color32(125,190,255,255),
-            new Color32(249,196,99,255),new Color32(230,157,248,255)
+            new Color32(184,159,255,255),new Color32(249,196,99,255),new Color32(255,145,210,255)
         };
         private void DrawTrials(Rect area)
         {
@@ -70,13 +70,14 @@ namespace RimRogue
         {
             var state=owner.Running(t.id);
             bool active=state!=null;
-            var tint=tierColors[(int)t.tier];
-            RogueUI.TrialFrame(card,tint,(int)t.tier);
+            double scale=state?.scale ?? previousScale;
+            var tier=t.TierAt(scale);
+            var tint=tierColors[(int)tier];
+            RogueUI.TrialFrame(card,tint,(int)tier);
             float width=card.width-194;
             var title=new Rect(15,card.y+4,width,25);
-            RogueUI.Label(title,t.title+"   ·   "+t.group+"   /   "+t.tier,tint);
+            RogueUI.Label(title,t.title+"   ·   "+t.group+"   /   "+tier,tint);
             int target=owner.TrialTarget(t);
-            double scale=state?.scale ?? previousScale;
             int points=!active && t.Raid && previewThreat>0 ? t.FirstRaidPoints(previewThreat,scale) : 0;
             int days=state?.duration ?? t.Days(scale);
             string objective=t.Objective(target,days,state?.minQuality ?? t.MinimumQuality(scale),
@@ -110,15 +111,17 @@ namespace RimRogue
                     RogueRun.WavePoints(state?.raidPoints ?? points,i).ToString("N0")))+"  ·  Hover for schedule";
             if(extra!=null)RogueUI.Label(new Rect(15,card.yMax-57,width,23),extra.Truncate(width),block!=null ? RogueUI.Gold : RogueUI.Muted);
             RogueUI.Label(new Rect(15,card.yMax-34,width,24),detail.Truncate(width),RogueUI.Cyan);
-            string tip=objective+"\n"+detail+(extra!=null ? "\n"+extra : "");
+            string impact=tier+"   ·   "+Trial.Impact(tier);
+            string tip=impact+"\n\n"+objective+"\n"+detail+(extra!=null ? "\n"+extra : "");
             if(t.Raid && (active || points>0))tip+="\n"+RogueRun.WavePlan(t,state?.raidPoints ?? points);
             TooltipHandler.TipRegion(new Rect(10,card.y,width,card.height),tip);
             int mp=owner.TrialReward(t);
             var payout=new Rect(card.xMax-168,active ? card.y+6 : card.center.y-37,156,28);
             RogueUI.Label(payout,"+"+mp+" permanent MP",RogueUI.Gold,GameFont.Small,TextAnchor.MiddleCenter);
-            string wealth="Colony wealth   +"+TrialWealth.Bonus(scale)+"% permanent MP";
             int qualityBonus=state?.qualityBonus ?? t.QualityBonus(scale);
-            if(qualityBonus>0) wealth+="\nQuality requirement   +"+qualityBonus+"% after wealth";
+            string wealth=tier+"   ·   "+t.RatedMP(scale,qualityBonus).ToString("0.##")+" base permanent MP"+
+                "\nColony wealth   +"+TrialWealth.Bonus(scale)+"% permanent MP";
+            if(qualityBonus>0) wealth+="\nBase includes the larger of the tier minimum and the +"+qualityBonus+"% quality adjustment.";
             TooltipHandler.TipRegion(payout,wealth+"\nThe reward includes any prestige bonus.\n"+
                 "Difficulty and permanent MP follow the storyteller’s wealth curve.\n"+
                 "Accepting locks your terms. The wealth bonus reaches +150% at most.");
@@ -129,7 +132,7 @@ namespace RimRogue
             {
                 var run=owner;
                 string text=active ? "Abandon "+t.title+"? You will lose your progress on this trial and receive no reward." :
-                    t.title+"   ·   "+days+" days\n\n"+objective+"\n\n"+wealth+"\nReward   +"+mp+" permanent MP. "+
+                    t.title+"   ·   "+days+" days\n"+impact+"\n\n"+objective+"\n\n"+wealth+"\nReward   +"+mp+" permanent MP. "+
                     "Lowering the threat scale fails this trial. Unfinished trials expire at reincarnation.";
                 if(!active && t.Raid)
                 {

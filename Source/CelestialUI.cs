@@ -257,7 +257,7 @@ namespace RimRogue
                 for (int i = 1; i < tier; i++)
                     Icon(new Rect(r.xMax - 16 - i * 12, r.y, 12, 12), Glyph.Max, color);
             }
-            if (tier == 4)
+            if (tier == (int)TrialTier.Mythical)
             {
                 float center = r.x + 90 + (r.width - 180) * Wave(.69);
                 Glow(new Rect(center - 85, r.y, 170, 19), Alpha(color, .32f));

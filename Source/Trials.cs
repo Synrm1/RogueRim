@@ -211,9 +211,8 @@ namespace RimRogue
                 if(candidates.Count==0)return;
                 var fresh=candidates.Where(t=>!previous.Contains(t.id)).ToList();
                 if(fresh.Count>0)candidates=fresh;
-                var tiers=candidates.GroupBy(t=>t.tier).ToList();
-                var tier=tiers.RandomElementByWeight(g=>Trial.Weights[(int)g.Key]*
-                    ((int)g.Key<2 ? 1f : (float)Math.Pow(.2f+.8f*development,(int)g.Key-1)));
+                var tiers=candidates.GroupBy(t=>t.TierAt(scale)).ToList();
+                var tier=tiers.RandomElementByWeight(g=>Trial.OfferWeight(g.Key,development));
                 var pick=tier.RandomElement();
                 board.offers.Add(pick.id);
                 pool.Remove(pick);

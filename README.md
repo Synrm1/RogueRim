@@ -227,16 +227,16 @@ The Cryptoforge stern and bow pay equally in either order. Deadlife pays for the
 
 Browse **128 standard trials** and up to **4 optional calamity trials** from [event packs](#optional-event-packs).
 
-[Wealth scaling](#wealth-scaling) · [Task targets](#task-targets-by-wealth) · [Combat](#combat-trials) · [Production](#production-trials) · [Colony](#colony-trials) · [Restriction](#restriction-trials) · [Calamity](#calamity-trials) · [Mythical](#mythical-trials) · [Community](#community-trials) · [Exploration](#exploration-trials) · [DLC](#dlc-trials)
+[Trial rarity](#trial-rarity) · [Wealth scaling](#wealth-scaling) · [Task targets](#task-targets-by-wealth) · [Combat](#combat-trials) · [Production](#production-trials) · [Colony](#colony-trials) · [Restriction](#restriction-trials) · [Calamity](#calamity-trials) · [Ordeals](#ordeals) · [Community](#community-trials) · [Exploration](#exploration-trials) · [DLC](#dlc-trials)
 
 - **Offers** — Each new life and every **5-day refresh** gives you up to **5 offers plus 1 per extra quest slot**. Three slots give 5 offers, four give 6, and eight give 10. Earning a slot mid-life adds one eligible offer without rerolling your existing choices or changing the refresh date. The board aims for one combat trial, one production or research trial, one colony trial and one restriction. Other eligible trials fill the remaining spots. Accept trials at home. Active trials keep their progress, timers and restrictions across refreshes.
 - **Slots** — Start with **3 quest slots**. The first win for each distinct required ending adds one permanent slot, up to eight with all five endings. Empire and Deserters share the Royal Ascent slot. Optional mod endings grant no slots.
 - **Availability** — Offers check relevant research, skills, buildings, map conditions and enabled expansions. Hover over a disabled action for its reason. Trials that enforce the same restriction cannot run together.
 - **Tracking** — Use **Pin to map** to follow an accepted trial while playing. Trial cards show remaining objectives and, for scheduled attacks, wave timing and strength. You get a reminder with one day left. The game warns about actions such as trading during Isolationism or ordering work that risks a restriction.
 - **Miracles** — Divine Intervention warns which active combat trials you will forfeit by dismissing their attackers. Absolute Loyalty recruits and Divine Revelation conversions do not advance the matching trial objectives. Crops grown with Bountiful Harvest still count when harvested.
-- **Rewards** — Each table shows **base permanent MP** before wealth, quality, prestige and challenge bonuses. The game rounds the payout to the nearest whole MP, with halves rounded up. [Prestige Challenges](#prestige-challenges) apply to that payout. Your RP balance has no effect. Completed trials have a 30-day cooldown.
+- **Rewards** — The tables list **base permanent MP** at starting wealth. The offer shows the current payout including wealth, quality and prestige. The game rounds to the nearest whole MP, with halves rounded up. [Prestige Challenges](#prestige-challenges) apply to that payout. Your RP balance has no effect. Completed trials have a 30-day cooldown.
 - **Progress** — Saving and loading preserves progress within the same life. Lowering the threat scale fails active trials. Failing or abandoning a trial pays nothing. Each trial’s reward is independent of previous wins or losses.
-- **Time and risk** — Long commitments, dangerous conditions and multiple raids pay more permanent MP. The Shepherd starts at **120 permanent MP** for 60 days. At an 80% wealth bonus it pays **216 permanent MP** for 79 days. You can finish a task early, so a long deadline alone carries less weight than a mandatory survival period.
+- **Time and risk** — Long commitments, dangerous conditions and multiple raids pay more permanent MP. The Shepherd starts at **150 permanent MP** for 60 days. At an 80% wealth bonus it pays **270 permanent MP** for 79 days. You can finish a task early, so a long deadline alone carries less weight than a mandatory survival period.
 - **Reincarnation** — Death and forced reincarnation end all unfinished trials without rewards. Each new life starts with fresh offers and empty quest slots. Progress, timers, restrictions and cooldowns from the previous life expire. Permanent MP already earned and unlocked quest slots carry over.
 
 The **time limit** starts at acceptance. Only new progress counts. When an objective calls for consecutive days, finish that stretch within the time limit. For example, at its starting difficulty A Place Called Home gives you 35 days to maintain high mood for 5 days in a row.
@@ -250,6 +250,25 @@ Active trials keep their progress, pins, deadlines, difficulty and permanent MP 
 - **Travel time** — The deadline keeps running. Time aboard the ship neither breaks nor advances a consecutive mood or population goal. Passenger lists are checked again after landing.
 - **Prosperity** — Wealth is measured across all home maps. Moving the same cargo between homes does not count as growth.
 - **Sky Nomad** counts each distinct landing biome once. **The Great Migration** still requires abandoning the original settlement and establishing a new home at least 100 tiles away. **Wanderlust** counts caravan travel only.
+
+### Trial rarity
+
+Rarity tells you how often to expect a trial and how much of your colony’s attention it demands. Hover over a card for the impact and over the payout for the calculation.
+
+| Tier | What to expect | Example | Base permanent MP | Offer weight |
+| --- | --- | --- | ---: | ---: |
+| Common | A side task that fits into daily work | Stockpiler | 5–10 | 40 |
+| Uncommon | A small commitment that needs some attention | Blood Tribute | 12–24 | 30 |
+| Rare | A plan, specialist, facility or research unlock | Factory Order | 25–49 | 17 |
+| Epic | A demanding project or battle | Ghost Division | 50–90 | 8 |
+| Legendary | A crisis or undertaking that tests the whole colony | The Gauntlet | 100–200 | 4 |
+| Mythical | A commitment that can change the course of the entire life | The Great Migration | 225–350 | 1 |
+
+The weights apply to eligible tiers in each draw at full colony development. Category slots, eligibility, preference for fresh offers and colony development all affect the odds. Developing colonies see fewer high-tier offers. Within the chosen tier, each remaining candidate has an equal chance.
+
+**The requirement determines the tier.** For example, Scholarly Pursuits starts at Common for 250 research and moves to Uncommon at 1,000, Rare at 4,000 and Epic at 8,000. Paradise rises to Rare at 75% mood and Epic at 85%. A Legendary-quality item is an Epic workshop project. Legendary trials strain the colony across multiple fronts, and Mythical trials can force a change of plans, such as giving up your settlement or remaining alone for a year.
+
+The tier sets a minimum base reward before wealth, prestige and challenge bonuses. The catalog below lists each trial’s starting tier and reward. As the board scales, accepting an offer locks in the tier, requirements and wealth bonus for that attempt.
 
 ### Wealth scaling
 
@@ -268,7 +287,7 @@ The game’s curve converts this total into wealth points. In vanilla RimWorld 1
 
 ### Task targets by wealth
 
-The first board of each life includes a practical task when eligible. Stockpiler, Arms Dealer, Prosperity and Scholarly Pursuits all start at 15 days. Arms Dealer allows more time at higher grades. The chance of reserving a spot for one of these tasks decreases as wealth grows.
+The first board of each life reserves a practical offer from Stockpiler, Arms Dealer and Scholarly Pursuits when eligible. All three start at 15 days. Arms Dealer allows more time at higher grades.
 
 These examples show how the formula works between the starting and maximum values. The game rounds goals, quality requirements, days and permanent MP to playable values.
 
@@ -280,10 +299,10 @@ These examples show how the formula works between the starting and maximum value
 | 50,000 | +34.6% | 225 | 500 | 14 |
 | 70,000 | +43.2% | 318 | 684 | 14 |
 | 100,000 | +53.5% | 473 | 991 | 15 |
-| 200,000 | +78.7% | 1,077 | 2,195 | 18 |
-| 400,000 | +113.4% | 2,534 | 5,094 | 21 |
-| 700,000 | +138.9% | 4,141 | 8,291 | 24 |
-| 1,000,000 | +150% | 5,000 | 10,000 | 25 |
+| 200,000 | +78.7% | 1,077 | 2,195 | 21 |
+| 400,000 | +113.4% | 2,534 | 5,094 | 53 |
+| 700,000 | +138.9% | 4,141 | 8,291 | 119 |
+| 1,000,000 | +150% | 5,000 | 10,000 | 125 |
 
 <details>
 <summary>Task targets at starting and maximum wealth</summary>
@@ -355,33 +374,33 @@ Bloodlust gives its fighters 40% more speed and melee damage and reduces pain by
 
 | Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
 | --- | --- | --- | --- | ---: | ---: |
-| Blood Tribute | Common | Defeat a 150-point raid at home. | Single raid | 10 days | 4 |
-| Scrapyard | Uncommon | Defeat a 350-point mechanoid raid at home. | Single raid | 15 days | 8 |
-| Untouchable | Uncommon | Defeat a 200-point raid without the protagonist taking damage. | Single raid | 15 days | 10 |
-| Extermination | Rare | Defeat a hostile settlement. | Deadline | 20 days | 25 |
-| One Man Army | Rare | Defeat a 600-point raid at home. | Single raid | 20 days | 25 |
-| Longshot | Rare | Defeat snipers with sniper rifles and at least 12 Shooting. | Squad size, 330 base points | 10 days | 22 |
-| Mindstorm | Rare | Defeat psycasters who use Burden and Stun. Requires Royalty. | Squad size, 360 base points | 10 days | 30 |
-| Steel Vanguard | Legendary | Defeat elite soldiers on go-juice with at least 16 Shooting and Melee. | Squad size, 440 base points | 10 days | 40 |
-| Endless Horde | Legendary | Defeat 3 raids. Each victory immediately starts the next wave. | Waves | 30 days | 60 |
-| Against the Odds | Rare | Defeat a raid at 150% of storyteller threat. | Single raid and deadline | 10 days | 25 |
-| Trial by Fire | Rare | Win the raid without firing ranged weapons. | Single raid | 10 days | 25 |
-| Flawless Victory | Legendary | Win the raid without any colonist taking damage. | Single raid | 10 days | 45 |
-| Gladiator | Rare | Defeat the raid with only the protagonist fighting. | Single raid | 10 days | 25 |
-| Monster Hunter | Uncommon | Hunt and kill 3 wild predators. | Quantity | 20 days | 10 |
-| Shield Wall | Rare | Defeat heavily armored melee raiders equipped with shield belts. | Single raid | 10 days | 30 |
-| Demolition Crew | Rare | Defeat a squad armed with explosives and grenades. | Single raid | 10 days | 35 |
-| The Blackout | Legendary | Defeat an industrial raid during a solar flare. | Single raid | 10 days | 40 |
-| Ghost Division | Legendary | Defeat elite raiders who use invisibility. Requires Royalty. | Single raid | 10 days | 45 |
-| Scorched Earth | Rare | Defeat a raid armed with incendiary weapons. | Single raid | 10 days | 25 |
-| Juggernauts | Legendary | Defeat heavily armored minigunners with enhanced durability. | Single raid | 10 days | 45 |
-| The Swarm | Rare | Defeat a tribal horde at 250% of normal threat points. | 250% threat | 10 days | 35 |
-| Bloodlust | Rare | Defeat swift melee raiders with reduced pain and increased damage. | Single raid | 10 days | 35 |
-| Behind Enemy Lines | Legendary | Repel a drop-pod raid targeting the heart of your colony. | Single raid | 10 days | 40 |
+| Blood Tribute | Uncommon | Defeat a 150-point raid at home. | Single raid | 10 days | 12 |
+| Scrapyard | Rare | Defeat a 350-point mechanoid raid at home. | Single raid | 15 days | 25 |
+| Untouchable | Uncommon | Defeat a 200-point raid without the protagonist taking damage. | Single raid | 15 days | 18 |
+| Extermination | Rare | Defeat a hostile settlement. | Deadline | 20 days | 35 |
+| One Man Army | Rare | Defeat a 600-point raid at home. | Single raid | 20 days | 30 |
+| Longshot | Rare | Defeat snipers with sniper rifles and at least 12 Shooting. | Squad size, 330 base points | 10 days | 30 |
+| Mindstorm | Rare | Defeat psycasters who use Burden and Stun. Requires Royalty. | Squad size, 360 base points | 10 days | 40 |
+| Steel Vanguard | Epic | Defeat elite soldiers on go-juice with at least 16 Shooting and Melee. | Squad size, 440 base points | 10 days | 55 |
+| Endless Horde | Legendary | Defeat 3 raids. Each victory immediately starts the next wave. | Waves | 30 days | 110 |
+| Against the Odds | Rare | Defeat a raid at 150% of storyteller threat. | Single raid and deadline | 10 days | 35 |
+| Trial by Fire | Rare | Win the raid without firing ranged weapons. | Single raid | 10 days | 35 |
+| Flawless Victory | Epic | Win the raid without any colonist taking damage. | Single raid | 10 days | 70 |
+| Gladiator | Rare | Defeat the raid with only the protagonist fighting. | Single raid | 10 days | 40 |
+| Monster Hunter | Uncommon | Hunt and kill 3 wild predators. | Quantity | 20 days | 15 |
+| Shield Wall | Rare | Defeat heavily armored melee raiders equipped with shield belts. | Single raid | 10 days | 35 |
+| Demolition Crew | Rare | Defeat a squad armed with explosives and grenades. | Single raid | 10 days | 40 |
+| The Blackout | Epic | Defeat an industrial raid during a solar flare. | Single raid | 10 days | 65 |
+| Ghost Division | Epic | Defeat elite raiders who use invisibility. Requires Royalty. | Single raid | 10 days | 60 |
+| Scorched Earth | Rare | Defeat a raid armed with incendiary weapons. | Single raid | 10 days | 35 |
+| Juggernauts | Epic | Defeat heavily armored minigunners with enhanced durability. | Single raid | 10 days | 65 |
+| The Swarm | Epic | Defeat a tribal horde at 250% of normal threat points. | 250% threat | 10 days | 65 |
+| Bloodlust | Epic | Defeat swift melee raiders with reduced pain and increased damage. | Single raid | 10 days | 50 |
+| Behind Enemy Lines | Epic | Repel a drop-pod raid targeting the heart of your colony. | Single raid | 10 days | 65 |
 | The Hunt | Uncommon | Defeat a pack of manhunting predators. | Single raid | 10 days | 20 |
-| Siege Masters | Rare | Break two simultaneous sieges with mortars and ammunition. | Two siege camps | 15 days | 35 |
-| The Immortals | Legendary | Defeat robust, fast-healing raiders with reduced pain. Requires Biotech. | Single raid | 10 days | 50 |
-| Civil War | Legendary | Defeat a force mirroring your colonists’ combat skills and gear quality. | Single raid | 10 days | 65 |
+| Siege Masters | Legendary | Break two simultaneous sieges with mortars and ammunition. | Two siege camps | 15 days | 110 |
+| The Immortals | Epic | Defeat robust, fast-healing raiders with reduced pain. Requires Biotech. | Single raid | 10 days | 60 |
+| Civil War | Epic | Defeat a force mirroring your colonists’ combat skills and gear quality. | Single raid | 10 days | 75 |
 
 ### Production trials
 
@@ -393,7 +412,9 @@ Rim Rogue checks recipes on your current home map when offering a crafting order
 
 **Feast of Kings** uses the game's meal tier, including for modded meals. Simple orders accept any available cook. Fine orders require Cooking 6 and Lavish orders require Cooking 8. Better meals count toward lower tiers. A batch of four meals counts as four. For pemmican, 16 pieces count as one Simple meal.
 
-The minimum grade is the nearest whole number to `6 × √p`, starting at zero for Awful. Each step adds one-sixth of the starting time and 25% of the wealth-adjusted permanent MP reward. Meal orders use steps 0, 3 and 6. Hover over the payout to see both bonuses. Accepting an order fixes the grade, quantity, deadline and quality bonus for that order.
+The minimum grade is the nearest whole number to `6 × √p`, starting at zero for Awful. Each step adds one-sixth of the starting time and 25% of the original base reward. Meal orders use steps 0, 3 and 6. The trial uses the larger of the adjusted reward and the tier minimum before applying wealth. Legendary-quality orders have a minimum of 55 base permanent MP. Industrial and Spacer weapons at that grade earn 62.5 and 75 base permanent MP respectively.
+
+Ordinary gear and artwork reach Rare at Excellent and Epic at Masterwork. Industrial orders reach Epic at Excellent and Spacer orders at Good. Meal orders progress from Common for Simple to Uncommon for Fine, Rare for Lavish and Epic for 300 or more Lavish meals.
 
 | Minimum item grade | Meal tier at the same wealth | Arms Dealer, Factory Order and Master Tailor days | Other gear and art days | Item quality bonus | Meal days / bonus |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -413,29 +434,29 @@ Industrialist and Pharmaceutical Empire require an available recipe, a suitable 
 
 | Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
 | --- | --- | --- | --- | ---: | ---: |
-| Stockpiler | Common | Harvest 100 units of edible crops. | Quantity | 15 days | 3 |
-| Industrialist | Common | Manufacture 3 components. | Quantity | 15 days | 5 |
-| Arms Dealer | Uncommon | Craft 2 weapons (Awful or better). | Quantity, quality and time | 15 days | 8 |
-| Factory Order | Uncommon | Craft 2 Industrial weapons (Awful or better). | Quantity, quality and time | 15 days | 16 |
-| Flak Detail | Uncommon | Craft 2 pieces of Industrial armor (Awful or better). | Quantity, quality and time | 20 days | 18 |
+| Stockpiler | Common | Harvest 100 units of edible crops. | Quantity | 15 days | 5 |
+| Industrialist | Rare | Manufacture 3 components. | Quantity | 15 days | 25 |
+| Arms Dealer | Uncommon | Craft 2 weapons (Awful or better). | Quantity, quality and time | 15 days | 12 |
+| Factory Order | Rare | Craft 2 Industrial weapons (Awful or better). | Quantity, quality and time | 15 days | 25 |
+| Flak Detail | Rare | Craft 2 pieces of Industrial armor (Awful or better). | Quantity, quality and time | 20 days | 27 |
 | Orbital Arsenal | Rare | Craft 1 Spacer weapon (Awful or better). | Quantity, quality and time | 20 days | 30 |
-| Vacuum Rated | Rare | Craft 1 piece of Spacer armor (Awful or better). | Quantity, quality and time | 20 days | 35 |
-| Pharmaceutical Empire | Uncommon | Produce 5 units of medicine. | Quantity | 20 days | 10 |
-| Master Craftsman | Rare | Craft 1 item of masterwork quality or better. | Quantity | 30 days | 20 |
-| Divine Inspiration | Legendary | Craft a legendary item. | Deadline | 45 days | 45 |
-| Feast of Kings | Common | Cook 50 meals (Simple or better). | Quantity, meal tier and time | 15 days | 5 |
-| Blacksmith | Uncommon | Craft 5 pieces of armor (Awful or better). | Quantity, quality and time | 20 days | 8 |
-| Merchant Prince | Uncommon | Sell goods for 1,500 silver. | Quantity | 30 days | 10 |
-| Gold Rush | Common | Mine 500 units of raw resources. | Quantity | 15 days | 5 |
-| Jack of All Trades | Uncommon | Make a weapon, apparel, a meal, furniture and art. | Deadline | 15 days | 10 |
-| Cultural Renaissance | Uncommon | Create 5 works of art (Awful or better). | Quantity, quality and time | 20 days | 8 |
-| Master Tailor | Uncommon | Sew 5 pieces of clothing (Awful or better). | Quantity, quality and time | 15 days | 10 |
-| Weapons of War | Rare | Craft 3 different Industrial or higher ranged weapon types. | Quantity | 25 days | 25 |
-| Walking Fortress | Rare | Make a matching powered armor suit and helmet. | Deadline | 30 days | 40 |
-| Bionic Revolution | Rare | Make 2 bionic body parts. | Quantity | 30 days | 30 |
-| Golden Touch | Rare | Produce one item worth at least 2,500 silver. | Value | 25 days | 25 |
-| Master Distiller | Uncommon | Produce 50 alcoholic drinks. | Quantity | 20 days | 12 |
-| The Golden Age | Legendary | Make a weapon, armor, artwork and furniture of Masterwork quality or better. | Deadline | 45 days | 75 |
+| Vacuum Rated | Rare | Craft 1 piece of Spacer armor (Awful or better). | Quantity, quality and time | 20 days | 32 |
+| Pharmaceutical Empire | Rare | Produce 5 units of medicine. | Quantity | 20 days | 25 |
+| Master Craftsman | Rare | Craft 1 item of masterwork quality or better. | Quantity | 30 days | 35 |
+| Divine Inspiration | Epic | Craft a legendary item. | Deadline | 45 days | 60 |
+| Feast of Kings | Common | Cook 50 meals (Simple or better). | Quantity, meal tier and time | 15 days | 8 |
+| Blacksmith | Uncommon | Craft 5 pieces of armor (Awful or better). | Quantity, quality and time | 20 days | 13 |
+| Merchant Prince | Uncommon | Sell goods for 1,500 silver. | Quantity | 30 days | 15 |
+| Gold Rush | Common | Mine 500 units of raw resources. | Quantity | 15 days | 6 |
+| Jack of All Trades | Rare | Make a weapon, apparel, a meal, furniture and art. | Deadline | 15 days | 25 |
+| Cultural Renaissance | Uncommon | Create 5 works of art (Awful or better). | Quantity, quality and time | 20 days | 13 |
+| Master Tailor | Uncommon | Sew 5 pieces of clothing (Awful or better). | Quantity, quality and time | 15 days | 13 |
+| Weapons of War | Rare | Craft 3 different Industrial or higher ranged weapon types. | Quantity | 25 days | 35 |
+| Walking Fortress | Epic | Make a matching powered armor suit and helmet. | Deadline | 30 days | 55 |
+| Bionic Revolution | Rare | Make 2 bionic body parts. | Quantity | 30 days | 35 |
+| Golden Touch | Rare | Produce one item worth at least 2,500 silver. | Value | 25 days | 30 |
+| Master Distiller | Rare | Produce 50 alcoholic drinks. | Quantity | 20 days | 25 |
+| The Golden Age | Epic | Make a weapon, armor, artwork and furniture of Masterwork quality or better. | Deadline | 45 days | 90 |
 
 ### Colony trials
 
@@ -443,16 +464,16 @@ Industrialist and Pharmaceutical Empire require an available recipe, a suitable 
 
 | Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
 | --- | --- | --- | --- | ---: | ---: |
-| Prosperity | Common | Increase total wealth across all home maps by 1,000 silver. | Quantity | 15 days | 4 |
-| Paradise | Uncommon | Keep average colonist mood above 65% for 2 consecutive days. | Mood and consecutive days | 15 days | 8 |
-| Sanctuary | Uncommon | Recruit 1 new colonist. | Quantity | 30 days | 8 |
-| Scholarly Pursuits | Uncommon | Generate 250 research points. | Quantity | 15 days | 10 |
-| Utopia | Rare | Avoid all colonist mental breaks for 10 days. | Survival | 10 days | 30 |
-| Perfect Society | Legendary | Keep at least 15 colonists and maintain average mood above 75% for 5 consecutive days. | Hold | 20 days | 55 |
-| Architect | Common | Construct 50 buildings or structures. | Quantity | 15 days | 5 |
-| Animal Kingdom | Uncommon | Tame 3 wild animals. | Quantity | 20 days | 8 |
-| Field Surgeon | Rare | Perform 3 successful surgeries without any failures. | Quantity | 20 days | 25 |
-| Transhumanism | Rare | Install 3 beneficial artificial parts in the same companion. | Deadline | 30 days | 35 |
+| Prosperity | Common | Increase total wealth across all home maps by 1,000 silver. | Quantity | 15 days | 5 |
+| Paradise | Uncommon | Keep average colonist mood above 65% for 2 consecutive days. | Mood and consecutive days | 15 days | 12 |
+| Sanctuary | Uncommon | Recruit 1 new colonist. | Quantity | 30 days | 15 |
+| Scholarly Pursuits | Common | Generate 250 research points. | Quantity | 15 days | 10 |
+| Utopia | Epic | Avoid all colonist mental breaks for 10 days. | Survival | 10 days | 50 |
+| Perfect Society | Epic | Keep at least 15 colonists and maintain average mood above 75% for 5 consecutive days. | Hold | 20 days | 65 |
+| Architect | Common | Construct 50 buildings or structures. | Quantity | 15 days | 6 |
+| Animal Kingdom | Uncommon | Tame 3 wild animals. | Quantity | 20 days | 15 |
+| Field Surgeon | Rare | Perform 3 successful surgeries without any failures. | Quantity | 20 days | 35 |
+| Transhumanism | Epic | Install 3 beneficial artificial parts in the same companion. | Deadline | 30 days | 55 |
 
 ### Restriction trials
 
@@ -460,18 +481,18 @@ Follow the restriction for the full time limit. Diet trials check meal ingredien
 
 | Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
 | --- | --- | --- | --- | ---: | ---: |
-| Abstinence | Common | No colonist may consume recreational drugs. | Survival | 15 days | 5 |
-| Self-Reliance | Uncommon | Go without Rogue purchases. | Survival | 15 days | 12 |
-| Primitive | Uncommon | Use no powered devices. Switch them off before accepting. | Survival | 15 days | 15 |
-| Isolation | Rare | Remain the only colonist. | Survival | 30 days | 30 |
+| Abstinence | Common | No colonist may consume recreational drugs. | Survival | 15 days | 6 |
+| Self-Reliance | Uncommon | Go without Rogue purchases. | Survival | 15 days | 15 |
+| Primitive | Rare | Use no powered devices. Switch them off before accepting. | Survival | 15 days | 35 |
+| Isolation | Rare | Remain the only colonist. | Survival | 30 days | 35 |
 | Severed Connection | Rare | The protagonist cannot use psycasts (Royalty). | Survival | 30 days | 30 |
-| Mortal Flesh | Rare | Suspend purchased Anomaly powers and beneficial traits. | Survival | 30 days | 30 |
-| Rejection of the System | Legendary | Go without Rogue purchases. | Survival | 30 days | 50 |
-| Pacifism | Uncommon | No colonist may kill a humanlike pawn. | Survival | 15 days | 18 |
-| Isolationism | Uncommon | Do not trade with any faction. | Survival | 30 days | 15 |
-| Vegetarian | Uncommon | No colonist may eat meat or food containing meat. | Survival | 20 days | 12 |
-| Carnivore | Uncommon | No colonist may eat vegetables or food containing vegetables. | Survival | 20 days | 15 |
-| Natural Selection | Rare | Use no medicine, including herbal medicine. | Survival | 20 days | 35 |
+| Mortal Flesh | Rare | Suspend purchased Anomaly powers and beneficial traits. | Survival | 30 days | 35 |
+| Rejection of the System | Rare | Go without Rogue purchases. | Survival | 30 days | 40 |
+| Pacifism | Rare | No colonist may kill a humanlike pawn. | Survival | 15 days | 35 |
+| Isolationism | Uncommon | Do not trade with any faction. | Survival | 30 days | 18 |
+| Vegetarian | Uncommon | No colonist may eat meat or food containing meat. | Survival | 20 days | 15 |
+| Carnivore | Rare | No colonist may eat vegetables or food containing vegetables. | Survival | 20 days | 25 |
+| Natural Selection | Rare | Use no medicine, including herbal medicine. | Survival | 20 days | 40 |
 | Ironman | Uncommon | Only the protagonist may treat their own wounds and illnesses. | Survival | 20 days | 15 |
 
 ### Calamity trials
@@ -481,44 +502,44 @@ The listed conditions begin immediately. Survive the full time limit with the co
 | Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
 | --- | --- | --- | --- | ---: | ---: |
 | Eternal Night | Uncommon | Survive an eclipse. | Survival | 10 days | 12 |
-| Nuclear Winter | Rare | Survive a volcanic winter. | Survival | 30 days | 40 |
-| Contamination | Rare | Survive toxic fallout. | Survival | 15 days | 35 |
-| Psychic Torment | Rare | Survive a severe psychic drone targeting the protagonist’s gender. | Survival | 10 days | 30 |
-| Technological Collapse | Legendary | Survive a solar flare. | Survival | 15 days | 50 |
-| Apocalypse | Legendary | Survive an eclipse, toxic fallout and a solar flare at once. | Survival | 15 days | 85 |
-| Dust Bowl | Rare | Survive a drought that threatens outdoor crops and increases fire risk (Vanilla Events Expanded). | Survival | 10 days | 25 |
+| Nuclear Winter | Epic | Survive a volcanic winter. | Survival | 30 days | 55 |
+| Contamination | Epic | Survive toxic fallout. | Survival | 15 days | 55 |
+| Psychic Torment | Rare | Survive a severe psychic drone targeting the protagonist’s gender. | Survival | 10 days | 35 |
+| Technological Collapse | Epic | Survive a solar flare. | Survival | 15 days | 65 |
+| Apocalypse | Legendary | Survive an eclipse, toxic fallout and a solar flare at once. | Survival | 15 days | 135 |
+| Dust Bowl | Rare | Survive a drought that threatens outdoor crops and increases fire risk (Vanilla Events Expanded). | Survival | 10 days | 30 |
 | Parched Earth | Uncommon | Survive clear skies and slow plant growth during a dry spell (Leo - Events). | Survival | 10 days | 15 |
-| Unstable Ground | Rare | Survive dimensional jitter and unpredictable short-range teleports (Leo - Events). | Survival | 4 days | 25 |
-| Rain of Fire | Legendary | Survive ember fallout that burns exposed pawns and ignites unroofed supplies (Leo - Events). | Survival | 5 days | 45 |
+| Unstable Ground | Rare | Survive dimensional jitter and unpredictable short-range teleports (Leo - Events). | Survival | 4 days | 30 |
+| Rain of Fire | Epic | Survive ember fallout that burns exposed pawns and ignites unroofed supplies (Leo - Events). | Survival | 5 days | 55 |
 
 The four optional trials use the installed mod’s conditions. Accepting one starts the hazard for free. Buying the same event in **Events** cannot complete the trial or start a second copy. The full survival period is required to earn the listed permanent MP, adjusted for wealth, prestige and challenges.
 
-### Mythical trials
+### Ordeals
 
 The Last Man Standing, Wrath of the System, Mortal Rebellion, The Price of Power, The Final Bastion and Heaven’s Wrath require surviving the full time limit, even if you defeat the last wave early. Mortal Rebellion disables Rogue purchases, miracles, shop-bought psycasts and purchased Anomaly powers. The Long Winter starts all three conditions immediately.
 
 | Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
 | --- | --- | --- | --- | ---: | ---: |
-| The Last Man Standing | Mythical | Remain solo for 60 days and defeat 5 raids, 10 days apart. | Waves | 60 days | 175 |
-| Wrath of the System | Mythical | Defeat 6 increasingly strong raids, 5 days apart. | Waves | 30 days | 140 |
-| The Great Migration | Mythical | Abandon your settlement, found a new one at least 100 tiles away and reach 100,000 wealth there. | Quantity | 60 days | 125 |
-| True Mortal | Mythical | Go without Rogue purchases, psycasts and purchased Anomaly powers. | Survival | 60 days | 150 |
-| The Long Winter | Mythical | Survive volcanic winter, a cold snap and an eclipse together. | Survival | 30 days | 135 |
-| World Conqueror | Mythical | Destroy 5 hostile settlements. | Quantity | 90 days | 225 |
-| Mortal Rebellion | Mythical | Survive 5 raids, 6 days apart. No shops, miracles or purchased powers. | Waves | 30 days | 180 |
-| A World Without Death | Mythical | Keep 10+ colonists. No colonist or prisoner may die. | Survival | 120 days | 300 |
-| Pandora’s Box | Mythical | Survive 15 days of random negative events, one every 3 days. | Fixed schedule | 15 days | 125 |
-| The Four Horsemen | Mythical | Survive a disease outbreak, toxic fallout, a psychic drone and an elite raid. | Elite raid | 15 days | 150 |
-| The Perfect Soldier | Mythical | Defeat augmented, genetically enhanced combat psycasters. Requires Biotech and Royalty. | Single raid | 15 days | 125 |
-| The Gauntlet | Mythical | Defeat 5 specialist squads in succession. Each victory triggers the next attack. Requires Royalty. | Waves | 30 days | 180 |
-| The Price of Power | Mythical | Survive 30 days without RP recovery and repel 6 increasingly strong raids. | Waves | 30 days | 150 |
-| The Promised Land | Mythical | Maintain 20 colonists, 85% average mood, impressive bedrooms and 30 days of food for 20 days. | Consecutive days | 45 days | 200 |
-| The Final Bastion | Mythical | Survive a 15-day solar flare and repel 3 industrial raids. | Waves | 15 days | 175 |
-| Master of All | Mythical | Make a Legendary weapon, armor, artwork and furniture within 60 days. | Fixed goal | 60 days | 225 |
-| Heaven’s Wrath | Mythical | Survive toxic fallout, volcanic winter and a psychic drone for 15 days. Defeat 2 elite raids. | Waves | 15 days | 200 |
-| Ragnarök | Mythical | Repel simultaneous mechanoid, industrial and genetically enhanced armies. Requires Biotech. | Three armies | 20 days | 250 |
+| The Last Man Standing | Mythical | Remain solo for 60 days and defeat 5 raids, 10 days apart. | Waves | 60 days | 275 |
+| Wrath of the System | Legendary | Defeat 6 increasingly strong raids, 5 days apart. | Waves | 30 days | 150 |
+| The Great Migration | Mythical | Abandon your settlement, found a new one at least 100 tiles away and reach 100,000 wealth there. | Quantity | 60 days | 300 |
+| True Mortal | Mythical | Go without Rogue purchases, psycasts and purchased Anomaly powers. | Survival | 60 days | 225 |
+| The Long Winter | Legendary | Survive volcanic winter, a cold snap and an eclipse together. | Survival | 30 days | 150 |
+| World Conqueror | Mythical | Destroy 5 hostile settlements. | Quantity | 90 days | 300 |
+| Mortal Rebellion | Mythical | Survive 5 raids, 6 days apart. No shops, miracles or purchased powers. | Waves | 30 days | 275 |
+| A World Without Death | Mythical | Keep 10+ colonists. No colonist or prisoner may die. | Survival | 120 days | 350 |
+| Pandora’s Box | Legendary | Survive 15 days of random negative events, one every 3 days. | Fixed schedule | 15 days | 125 |
+| The Four Horsemen | Legendary | Survive a disease outbreak, toxic fallout, a psychic drone and an elite raid. | Elite raid | 15 days | 160 |
+| The Perfect Soldier | Legendary | Defeat augmented, genetically enhanced combat psycasters. Requires Biotech and Royalty. | Single raid | 15 days | 125 |
+| The Gauntlet | Legendary | Defeat 5 specialist squads in succession. Each victory triggers the next attack. Requires Royalty. | Waves | 30 days | 180 |
+| The Price of Power | Legendary | Survive 30 days without RP recovery and repel 6 increasingly strong raids. | Waves | 30 days | 175 |
+| The Promised Land | Legendary | Maintain 20 colonists, 85% average mood, impressive bedrooms and 30 days of food for 20 days. | Consecutive days | 45 days | 185 |
+| The Final Bastion | Legendary | Survive a 15-day solar flare and repel 3 industrial raids. | Waves | 15 days | 175 |
+| Master of All | Legendary | Make a Legendary weapon, armor, artwork and furniture within 60 days. | Fixed goal | 60 days | 200 |
+| Heaven’s Wrath | Legendary | Survive toxic fallout, volcanic winter and a psychic drone for 15 days. Defeat 2 elite raids. | Waves | 15 days | 190 |
+| Ragnarök | Legendary | Repel simultaneous mechanoid, industrial and genetically enhanced armies. Requires Biotech. | Three armies | 20 days | 200 |
 
-**Mythical trial schedules**
+**Ordeal schedules**
 
 - **Pandora’s Box** draws a random negative event immediately and every three days through day 12. Survive through day 15.
 - **The Four Horsemen** starts with illness. Fallout begins on day 3, a psychic drone on day 6 and an elite assault on day 9. Win the battle by day 15.
@@ -534,24 +555,24 @@ A Second Chance can appear while you are solo. Captured raiders from earlier in 
 
 | Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
 | --- | --- | --- | --- | ---: | ---: |
-| The Shepherd | Legendary | Keep at least 5 of your original colonists and avoid all colonist deaths for 60 days. | Survival | 60 days | 120 |
-| The Delegator | Rare | Keep at least one companion and leave all work assignments to companions. The protagonist can still eat and sleep. | Survival | 30 days | 40 |
-| Strength in Numbers | Legendary | Defeat 3 raids, 5 days apart. Keep the protagonist out of combat. | Waves | 60 days | 65 |
-| School of Excellence | Legendary | Have 2 different colonists newly reach level 20, each in a different skill. | Quantity | 120 days | 85 |
-| A Place Called Home | Legendary | Keep at least 10 colonists above 80% mood for 5 consecutive days. | Hold | 35 days | 65 |
-| No One Left Behind | Legendary | Rescue 1 downed outsider unrelated to your colonists, then recruit them. | Quantity | 120 days | 55 |
-| The Next Generation | Legendary | Raise 1 child to adulthood in the colony (Biotech). | Quantity | 300 days | 120 |
-| Civilization | Legendary | Keep at least 30 colonists for 15 consecutive days. | Hold | 45 days | 90 |
-| A Second Chance | Rare | Recruit 2 former enemy raiders. | Quantity | 45 days | 30 |
-| Matchmaker | Rare | Form a new couple between two unrelated colonists. | Deadline | 60 days | 25 |
+| The Shepherd | Legendary | Keep at least 5 of your original colonists and avoid all colonist deaths for 60 days. | Survival | 60 days | 150 |
+| The Delegator | Epic | Keep at least one companion and leave all work assignments to companions. The protagonist can still eat and sleep. | Survival | 30 days | 65 |
+| Strength in Numbers | Legendary | Defeat 3 raids, 5 days apart. Keep the protagonist out of combat. | Waves | 60 days | 110 |
+| School of Excellence | Epic | Have 2 different colonists newly reach level 20, each in a different skill. | Quantity | 120 days | 85 |
+| A Place Called Home | Epic | Keep at least 10 colonists above 80% mood for 5 consecutive days. | Hold | 35 days | 75 |
+| No One Left Behind | Epic | Rescue 1 downed outsider unrelated to your colonists, then recruit them. | Quantity | 120 days | 65 |
+| The Next Generation | Epic | Raise 1 child to adulthood in the colony (Biotech). | Quantity | 300 days | 90 |
+| Civilization | Epic | Keep at least 30 colonists for 15 consecutive days. | Hold | 45 days | 90 |
+| A Second Chance | Rare | Recruit 2 former enemy raiders. | Quantity | 45 days | 35 |
+| Matchmaker | Rare | Form a new couple between two unrelated colonists. | Deadline | 60 days | 30 |
 
 ### Exploration trials
 
 | Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
 | --- | --- | --- | --- | ---: | ---: |
-| Wanderlust | Uncommon | Travel 50 world tiles by caravan. | Quantity | 20 days | 8 |
+| Wanderlust | Uncommon | Travel 50 world tiles by caravan. | Quantity | 20 days | 12 |
 | Diplomatic Mission | Rare | Turn a neutral faction into an ally. | Deadline | 30 days | 25 |
-| Peace Treaty | Rare | Make peace with a hostile faction. | Deadline | 30 days | 30 |
+| Peace Treaty | Rare | Make peace with a hostile faction. | Deadline | 30 days | 35 |
 
 Diplomatic Mission and Peace Treaty record eligible factions when you accept. Only a change in relations with one of those factions counts.
 
@@ -563,38 +584,38 @@ Each trial requires its expansion. Machine Lord requires a mechanitor and a gest
 
 | Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
 | --- | --- | --- | --- | ---: | ---: |
-| Machine Lord | Rare | Construct 5 new mechanoids. Resurrections do not count. | Quantity | 60 days | 30 |
-| Gene Collector | Rare | Extract 10 distinct genes in a gene extractor. | Quantity | 45 days | 25 |
-| Designer Life | Rare | Assemble and implant a xenogerm with at least 8 genes. | Quantity | 30 days | 35 |
-| Machine Supremacy | Legendary | Defeat the raid using only your controlled mechanoids. | Single raid | 10 days | 45 |
-| Heavy Industry | Rare | Gestate 1 High or Ultra Mechtech mechanoid. | Quantity | 30 days | 35 |
+| Machine Lord | Rare | Construct 5 new mechanoids. Resurrections do not count. | Quantity | 60 days | 35 |
+| Gene Collector | Rare | Extract 10 distinct genes in a gene extractor. | Quantity | 45 days | 35 |
+| Designer Life | Rare | Assemble and implant a xenogerm with at least 8 genes. | Quantity | 30 days | 40 |
+| Machine Supremacy | Epic | Defeat the raid using only your controlled mechanoids. | Single raid | 10 days | 55 |
+| Heavy Industry | Rare | Gestate 1 High or Ultra Mechtech mechanoid. | Quantity | 30 days | 40 |
 
 #### Ideology
 
 | Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
 | --- | --- | --- | --- | ---: | ---: |
-| Holy Dominion | Uncommon | Convert 3 different pawns to the protagonist’s ideology. | Quantity | 60 days | 18 |
-| Divine Celebration | Uncommon | Complete 3 rituals with positive outcomes. | Quantity | 60 days | 15 |
+| Holy Dominion | Rare | Convert 3 different pawns to the protagonist’s ideology. | Quantity | 60 days | 25 |
+| Divine Celebration | Uncommon | Complete 3 rituals with positive outcomes. | Quantity | 60 days | 18 |
 
 #### Royalty
 
 | Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
 | --- | --- | --- | --- | ---: | ---: |
-| Imperial Tribute | Rare | Earn 10 honor from quests or tribute. | Quantity | 60 days | 30 |
-| Psychic Ascension | Legendary | Gain 2 psylink levels on the protagonist without buying them. | Deadline | 60 days | 50 |
-| Psychic Brotherhood | Legendary | Have 3 companions with psylinks of level 3 or higher. | Deadline | 45 days | 45 |
-| Mind Over Matter | Legendary | Win the raid using only melee attacks and psycasts. | Single raid | 10 days | 40 |
+| Imperial Tribute | Rare | Earn 10 honor from quests or tribute. | Quantity | 60 days | 35 |
+| Psychic Ascension | Epic | Gain 2 psylink levels on the protagonist without buying them. | Deadline | 60 days | 60 |
+| Psychic Brotherhood | Epic | Have 3 companions with psylinks of level 3 or higher. | Deadline | 45 days | 70 |
+| Mind Over Matter | Epic | Win the raid using only melee attacks and psycasts. | Single raid | 10 days | 55 |
 
 #### Anomaly
 
 | Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
 | --- | --- | --- | --- | ---: | ---: |
-| Containment Specialist | Rare | Capture and contain 3 different entity types. | Quantity | 60 days | 35 |
-| Forbidden Knowledge | Rare | Complete 3 Anomaly research projects. | Quantity | 60 days | 30 |
-| The Living Dead | Rare | Defeat a massive horde of shamblers. | Single raid | 10 days | 30 |
-| Containment Breach | Legendary | Stop all mobile hostile entities as they escape from your holding platforms. | All eligible captives | 10 days | 50 |
-| Dark Sciences | Rare | Complete 3 different psychic rituals successfully. | Deadline | 30 days | 35 |
-| Night of Terror | Legendary | Survive 10 days of unnatural darkness and defeat 3 sightstealer waves. | Waves | 10 days | 65 |
+| Containment Specialist | Epic | Capture and contain 3 different entity types. | Quantity | 60 days | 55 |
+| Forbidden Knowledge | Rare | Complete 3 Anomaly research projects. | Quantity | 60 days | 35 |
+| The Living Dead | Epic | Defeat a massive horde of shamblers. | Single raid | 10 days | 50 |
+| Containment Breach | Legendary | Stop all mobile hostile entities as they escape from your holding platforms. | All eligible captives | 10 days | 100 |
+| Dark Sciences | Rare | Complete 3 different psychic rituals successfully. | Deadline | 30 days | 40 |
+| Night of Terror | Legendary | Survive 10 days of unnatural darkness and defeat 3 sightstealer waves. | Waves | 10 days | 125 |
 
 Gene Collector tracks distinct genes from extraction. Designer Life requires a xenogerm assembled and implanted during the same trial. Machine Supremacy requires at least one controlled mech to fight. Firing a turret or having a colonist attack fails it. Mind Over Matter allows melee and psycasts. Containment Breach immediately releases all mobile hostile captives on the map and requires at least two. Night of Terror sends sightstealers on days 0, 3 and 6.
 
@@ -602,7 +623,7 @@ Gene Collector tracks distinct genes from extraction. Designer Life requires a x
 
 | Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
 | --- | --- | --- | --- | ---: | ---: |
-| Sky Nomad | Legendary | Land a gravship in 3 different biomes. | Quantity | 60 days | 50 |
+| Sky Nomad | Epic | Land a gravship in 3 different biomes. | Quantity | 60 days | 55 |
 
 ## Story milestones
 
