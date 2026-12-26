@@ -64,8 +64,9 @@ namespace RimRogue
         private static float HomeWealth() => Find.Maps.Where(m=>m.IsPlayerHome).Sum(m=>m.wealthWatcher.WealthTotal);
         private static List<Pawn> People => PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_FreeColonists;
         private static bool Tech(string key) => DefDatabase<ResearchProjectDef>.GetNamedSilentFail(key)?.IsFinished==true;
-        private static bool UsingPower() => Find.Maps.Any(m=>m.IsPlayerHome && m.powerNetManager.AllNetsListForReading
-            .Any(net=>net.powerComps.Any(c=>c.PowerOn && c.PowerOutput<0 && c.parent.Faction==Faction.OfPlayer)));
+        private static bool PoweredHome(Map m) => m.IsPlayerHome && m.powerNetManager.AllNetsListForReading
+            .Any(net=>net.powerComps.Any(c=>c.PowerOn && c.PowerOutput<0 && c.parent.Faction==Faction.OfPlayer));
+        private static bool UsingPower() => Find.Maps.Any(PoweredHome);
         private static bool RaidsEnabled => Find.Storyteller.difficulty.allowBigThreats && Find.Storyteller.difficulty.threatScale>0;
         private static bool CanRaid(Map map)
         {
@@ -120,8 +121,11 @@ namespace RimRogue
             var overlap=board.active.FirstOrDefault(a=>Overlap(t.id,a.id));
             if(overlap!=null)return "Conflicts with "+Trial.Get(overlap.id).title;
             if(t.Raid && !RaidsEnabled)return "Raids are disabled";
-            if(t.Raid && !CanRaid(map))return "A raid cannot start here right now";
-            if(t.SpecialistRaid)return SpecialistRequirement(t,map);
+            if(t.Raid && t.id!="breach" && !CanRaid(map))return "A raid cannot start here right now";
+            if(t.Calamity && ConditionRequirement(t,map) is string conflict)return conflict;
+            if(t.SpecialistRaid && SpecialistRequirement(t,map) is string problem)return problem;
+            if(t.Milestone)return MilestoneRequirement(t,map);
+            if(t.Workshop)return WorkshopRequirement(t,map);
             if(t.GradedOrder)return OrderRequirement(t,map);
             if(t.group==TrialGroup.Community)return CommunityRequirement(t);
             bool HasPowers() => !ChallengeActive("mortal") && ModsConfig.AnomalyActive && wallet.shardUpgrades.Count>0;
@@ -131,6 +135,20 @@ namespace RimRogue
             string Work(SkillDef skill) => Need(CanWork(skill),"No colonist can use "+skill.LabelCap);
             switch(t.id)
             {
+                case "machinesonly":return Need(ModsConfig.BiotechActive && map.mapPawns.SpawnedPawnsInFaction(Faction.OfPlayer)
+                    .Any(p=>p.IsColonyMechPlayerControlled && !p.Downed && p.RaceProps.IsMechanoid &&
+                    p.TryGetAttackVerb(null)!=null),"Requires a controlled combat mech here");
+                case "mindover":return Need(ModsConfig.RoyaltyActive && map.mapPawns.FreeColonistsSpawned.Any(p=>!p.Downed &&
+                    p.GetPsylinkLevel()>0 && p.abilities?.abilities.Any(a=>a.def.IsPsycast && (p!=hero || !CastRestricted(a.def)))==true),
+                    "Requires a psycaster here");
+                case "blackout":case "bastion":return Need(Tech("Electricity") && PoweredHome(map),"Requires power at this settlement");
+                case "pricepower":return Need(MP>0,"Requires a positive MP capacity");
+                case "livingdead":case "breach":case "nightterror":return EntityRequirement(t,map);
+                case "promised":return Need(map.mapPawns.FreeColonistsSpawnedCount>=20,"Requires 20 colonists here");
+                case "pandora":return Need(RaidsEnabled && DrawMisfortune(map,false),"No negative events available");
+                case "horsemen":case "heavenswrath":
+                    if(hero.gender==Gender.None || hero.GetStatValue(StatDefOf.PsychicSensitivity)<=0)return "Protagonist is immune to the drone";
+                    return Need(t.id!="horsemen" || TrialOutbreak(map,false),"No colonists susceptible to an outbreak");
                 case "rebellion": return Need(!secondChanceArmed,"Second Chance is armed");
                 case "deathless": return Need(Colonists().Count>=10,"Requires 10 colonists");
                 case "conquer": case "base":
@@ -171,7 +189,7 @@ namespace RimRogue
                 case "drone": if(hero.gender==Gender.None || hero.GetStatValue(StatDefOf.PsychicSensitivity)<=0)return "Protagonist is immune to the drone";break;
                 case "flare": if(!Tech("Electricity"))return "Requires Electricity research";break;
             }
-            return t.Calamity ? ConditionRequirement(t,map) : null;
+            return null;
         }
 
         private void RollTrials(Map map,int next,bool extend)
@@ -241,9 +259,10 @@ namespace RimRogue
             if(t.id=="migration") trials.oldHomes=Find.Maps.Where(m=>m.IsPlayerHome).Select(m=>m.Tile.tileId).ToList();
             if(t.id=="recruits") trials.recruits=People.Select(p=>p.thingIDNumber).ToList();
             StartActivity(t,trials);
+            if(t.Milestone)StartMilestone(t,trials);
             if(t.group==TrialGroup.Community) StartCommunity(t,trials);
             if((t.Calamity && !StartConditions(t,map,trials)) ||
-                (t.Raid && !LaunchTrialRaid(map,trials)))
+                !BeginTrialThreat(t,map,trials))
             {
                 EndConditions(trials);
                 Messages.Message("The trial could not start. Your offers are unchanged.",MessageTypeDefOf.RejectInput,false);
@@ -315,8 +334,12 @@ namespace RimRogue
                 return;
             }
             var map=TrialMap(trials);
-            if(t.Calamity && !ConditionsIntact(map,trials))
+            if(t.Calamity && !TrialConditionsIntact(map,trials))
             { FinishTrial(trials,false,"condition ended early");return; }
+            if(t.Milestone) UpdateMilestone(t,trials);
+            if(t.id=="promised")CheckPromisedLand(trials);
+            if(t.id=="pandora" || t.id=="horsemen")
+                if(!CheckSequence(t,map,trials))return;
             if(t.id=="solo" || t.id=="last")
                 if(People.Count!=1 || !People.Contains(hero)){FinishTrial(trials,false,"another colonist joined");return;}
             if(t.id=="power" && UsingPower()){FinishTrial(trials,false,"electricity used");return;}
@@ -351,6 +374,8 @@ namespace RimRogue
         private void EvaluateTrial(Trial t,TrialState trials)
         {
             bool met=trials.progress>=trials.goal;
+            if(t.id=="machinesonly" && met && !trials.fought)
+            { FinishTrial(trials,false,"no controlled mech fought");return; }
             if(t.id=="gladiator" && met && !trials.fought)
             { FinishTrial(trials,false,"the protagonist did not fight");return; }
             if(TrialTime(trials)==0)FinishTrial(trials,met,"time expired");

@@ -100,7 +100,7 @@ namespace RimRogue
         }
         static void MetabolicStat(StatRequest __0,ref float __result) => __result+=ArchonexusBonus(__0.Thing);
         static void MetabolicDisplay(Thing __0,ref int ___met) => ___met+=ArchonexusBonus(__0);
-        private static readonly Action<Pawn,ThingDef> InstallRequiredPart =
+        internal static readonly Action<Pawn,ThingDef> InstallRequiredPart =
             AccessTools.MethodDelegate<Action<Pawn,ThingDef>>(AccessTools.Method(typeof(PawnTechHediffsGenerator),"InstallPart"));
         static bool StartingHealth(Pawn __0, PawnGenerationRequest __1)
         {
@@ -144,7 +144,8 @@ namespace RimRogue
             var run=RogueRun.Live;
             if(__instance.CasterPawn!=null)run?.CheckCombat(__instance.CasterPawn);
             run?.CheckAttack(__instance.Caster,!__instance.IsMeleeAttack && (__instance.EquipmentSource?.def.IsRangedWeapon==true ||
-                __instance.Caster is Building_Turret || __instance.verbProps.defaultProjectile!=null));
+                __instance.Caster is Building_Turret || __instance.verbProps.defaultProjectile!=null),
+                __instance is Verb_CastAbility ability && ability.Ability?.def.IsPsycast==true);
         }
         static void Dying(Pawn __instance, DamageInfo? __0, Hediff __1,out (bool alive,bool companion,bool loss) __state)
         {

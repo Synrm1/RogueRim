@@ -13,10 +13,11 @@ namespace RimRogue
             if(t.conditionIncident!=null)yield return EventOffer.ExpansionIncident(t.conditionIncident)?.gameCondition;
             if(t.id=="longwinter") yield return GameConditionDefOf.ColdSnap;
             if(t.id=="longwinter" || t.id=="night" || t.id=="apocalypse") yield return GameConditionDefOf.Eclipse;
-            if(t.id=="longwinter" || t.id=="winter") yield return GameConditionDefOf.VolcanicWinter;
-            if(t.id=="toxic" || t.id=="apocalypse") yield return GameConditionDefOf.ToxicFallout;
-            if(t.id=="drone") yield return GameConditionDefOf.PsychicDrone;
-            if(t.id=="flare" || t.id=="apocalypse") yield return DefDatabase<GameConditionDef>.GetNamedSilentFail("SolarFlare");
+            if(t.id is "longwinter" or "winter" or "heavenswrath") yield return GameConditionDefOf.VolcanicWinter;
+            if(t.id is "toxic" or "apocalypse" or "heavenswrath" or "horsemen") yield return GameConditionDefOf.ToxicFallout;
+            if(t.id is "drone" or "heavenswrath" or "horsemen") yield return GameConditionDefOf.PsychicDrone;
+            if(t.id is "flare" or "apocalypse" or "blackout" or "bastion") yield return DefDatabase<GameConditionDef>.GetNamedSilentFail("SolarFlare");
+            if(t.id=="nightterror" && ModsConfig.AnomalyActive) yield return GameConditionDefOf.UnnaturalDarkness;
         }
 
         private static string ConditionRequirement(Trial t,Map map)
@@ -40,8 +41,11 @@ namespace RimRogue
             {
                 // The destination after a gravship flight can have different rules.
                 if(t.conditionIncident!=null && ConditionRequirement(t,map)!=null)return false;
-                foreach(var def in Conditions(t))
+                var stages=Conditions(t);
+                if(t.id=="horsemen") stages=stages.Take((Now-trials.start)/(3*Day)).Skip(trials.conditions.Count);
+                foreach(var def in stages)
                 {
+                    if(t.id=="horsemen" && map.gameConditionManager.ConditionIsActive(def))return false;
                     // Allow one polling interval for the trial to settle before natural expiration.
                     var condition=GameConditionMaker.MakeCondition(def,TrialTime(trials)+251);
                     if(condition is GameCondition_PsychicEmanation drone)
@@ -55,7 +59,7 @@ namespace RimRogue
                     map.gameConditionManager.RegisterCondition(condition);
                     if(!map.gameConditionManager.ActiveConditions.Contains(condition))return false;
                 }
-                return ConditionsIntact(map,trials);
+                return TrialConditionsIntact(map,trials);
             }
             catch(Exception ex) when(t.conditionIncident!=null)
             {
@@ -64,7 +68,8 @@ namespace RimRogue
             }
         }
 
-        private static bool ConditionsIntact(Map map,TrialState trials) => map!=null && map.IsPlayerHome && EffectsActive(map,trials);
+        private static bool TrialConditionsIntact(Map map,TrialState trials) => map!=null && map.IsPlayerHome &&
+            (trials.id=="horsemen" && trials.conditions.Count==0 || EffectsActive(map,trials));
 
         private static bool EffectsActive(Map map,TrialState trials) => trials.conditions.Count>0 &&
             trials.conditions.All(id=>map.gameConditionManager.ActiveConditions.Any(c=>c.uniqueID==id && !c.Expired));
@@ -83,6 +88,7 @@ namespace RimRogue
         private TrialState spawningTrialRaid;
         private bool LaunchTrialRaid(Map map,TrialState state)
         {
+            if(state.id=="breach")return BreachContainment(map,state);
             if(!CanRaid(map))return false;
             // A faction or edge spawn can fail to resolve. Only retry a rejected
             // incident when it generated no attackers.
@@ -109,7 +115,9 @@ namespace RimRogue
             parms.raidStrategy=RaidStrategyDefOf.ImmediateAttack;
             parms.raidArrivalMode=PawnsArrivalModeDefOf.EdgeWalkIn;
             var trial=Trial.Get(state.id);
-            if(trial.SpecialistRaid && !PlanSpecialists(trial,parms))return false;
+            if(state.id is "livingdead" or "nightterror")return LaunchEntities(map,state,parms.points);
+            if(state.id=="hunt")return LaunchPredators(map,state,parms.points);
+            if(trial.SpecialistRaid && !PlanSpecialists(trial,parms,state.wave))return false;
             if(state.id=="scrap")
             {
                 parms.faction=Find.FactionManager.OfMechanoids;
@@ -128,8 +136,7 @@ namespace RimRogue
             var state=spawningTrialRaid;
             if(state==null || pawns.NullOrEmpty() || parms.target!=TrialMap(state))return;
             state.raiders.AddRange(pawns);
-            if(Trial.Get(state.id).SpecialistRaid)
-                foreach(var pawn in pawns) EquipSpecialist(state.id,pawn);
+            if(Trial.Get(state.id).SpecialistRaid)EquipSpecialists(state,pawns);
         }
         internal void TrialDamage(Pawn pawn)
         {
@@ -139,7 +146,7 @@ namespace RimRogue
                 state.hurt=true;
         }
         private static bool AttackersRemain(Map map,TrialState state) => state.raiders.Any(p=>
-            p!=null && !p.Dead && !p.Downed && p.HostileTo(Faction.OfPlayer) && p.MapHeld==map);
+            p!=null && !p.Dead && !p.Downed && (p.HostileTo(Faction.OfPlayer) || p.InAggroMentalState) && p.MapHeld==map);
 
         private static void RecordClearedWave(Map map,TrialState state)
         {
@@ -152,9 +159,9 @@ namespace RimRogue
         private void TrackRaids(Map map,Trial t,TrialState state)
         {
             RecordClearedWave(map,state);
-            if(t.id=="mindstorm" && TrialTime(state)>0) CastInBattle(map,state);
+            if(UsesCombatCasts(state) && TrialTime(state)>0) CastInBattle(map,state);
             if(TrialTime(state)==0 || state.wave>=state.goal || Now<state.nextWave)return;
-            if(t.id=="horde" && state.raiders.Count>0)return;
+            if(t.WaveDays==0 && !t.Simultaneous && state.raiders.Count>0)return;
             if(!LaunchTrialRaid(map,state))state.nextWave=Now+GenDate.TicksPerHour;
         }
 

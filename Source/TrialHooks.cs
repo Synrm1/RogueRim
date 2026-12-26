@@ -113,6 +113,9 @@ namespace RimRogue
         internal void TrialProduct(Thing item,RecipeDef recipe)
         {
             if(ActiveCount==0)return;
+            if(item is Pawn mech && recipe!=null && !recipe.mechResurrection && recipe.gestationCycles>0 &&
+                StarterMech.TierFor(recipe) is MechTier.High or MechTier.Ultra)
+                MarkTrial("heavymech",mech.thingIDNumber.ToString());
             Made(item,recipe);
             if(item.def==ThingDefOf.ComponentIndustrial)TrialCount("components",item.stackCount);
             if(item.def.IsMedicine)TrialCount("medicine",item.stackCount);

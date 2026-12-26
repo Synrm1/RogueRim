@@ -42,20 +42,38 @@ namespace RimRogue
         internal readonly TechLevel requiredTech;
         internal bool WeaponOrder => id is "arms" or "industrialArms" or "spacerArms";
         internal bool ArmorOrder => id is "armor" or "industrialArmor" or "spacerArmor";
-        internal bool GradedOrder => WeaponOrder || ArmorOrder || id=="art";
-        internal bool SpecialistRaid => id is "marksmen" or "mindstorm" or "vanguard";
+        internal bool GradedOrder => WeaponOrder || ArmorOrder || id is "art" or "tailor";
+        internal bool SpecialistRaid => id is "marksmen" or "mindstorm" or "vanguard" or "shieldwall" or
+            "demolition" or "blackout" or "ghosts" or "firestorm" or "juggernauts" or "swarm" or "bloodlust" or
+            "droppods" or "hunt" or "siegebattery" or "immortals" or "civilwar" or "horsemen" or
+            "perfectsoldier" or "gauntlet" or "bastion" or "heavenswrath" or "ragnarok";
+        internal bool Milestone => id is "surgeon" or "augment" or "ally" or "peace" or "extract" or
+            "designer" or "heavymech" or "brotherhood" or "darkscience";
+        internal bool Workshop => id is "wararms" or "powersuit" or "bionics" or "treasure" or "brew" or "golden" or "masterall";
         internal bool Raid => rule==TrialRule.Raid;
-        internal bool Calamity => group==TrialGroup.Calamity || id=="longwinter";
-        internal int WaveDays => id=="rebellion" ? 6 : id=="last" ? 10 : id=="horde" ? 0 : 5;
+        internal bool Calamity => group==TrialGroup.Calamity || id is "longwinter" or "blackout" or
+            "nightterror" or "horsemen" or "bastion" or "heavenswrath";
+        internal bool Simultaneous => id is "siegebattery" or "ragnarok";
+        internal int WaveDays => id=="rebellion" ? 6 : id=="last" ? 10 :
+            Simultaneous || id is "horde" or "gauntlet" ? 0 : id=="nightterror" ? 3 : 5;
         internal int FirstRaidPoints(float threat,double scale)
         {
             // Multi-wave trials already use the full storyteller budget. Single raids
             // blend its growth with the stable wealth points of all player homes.
             if(id=="odds") return Math.Max(1,TrialWealth.Round(1.5*threat));
-            if(target>1) return TrialWealth.Round(Math.Max(100,threat)*(1+.3*scale));
+            if(id=="swarm") return Math.Max(1,TrialWealth.Round(2.5*threat));
+            if(id=="siegebattery") return TrialWealth.Round(Math.Max(850,threat)*(1+.3*scale));
+            if(target>1) return TrialWealth.Round(Math.Max(id is "gauntlet" or "bastion" or "heavenswrath" or
+                "pricepower" or "ragnarok" ? 500 : id=="nightterror" ? 300 : 100,threat)*(1+.3*scale));
             int baseline=id=="blood" ? 150 : id=="untouched" ? 200 : id=="scrap" ? 350 :
                 id=="army" ? 600 : id=="melee" ? 180 : id=="flawless" ? 200 :
-                id=="marksmen" ? 330 : id=="mindstorm" ? 360 : id=="vanguard" ? 440 : 250;
+                id switch {
+                    "marksmen"=>330, "mindstorm"=>360, "vanguard" or "shieldwall" or "bloodlust"=>440,
+                    "demolition"=>450, "blackout" or "mindover"=>400, "firestorm" or "hunt"=>350,
+                    "ghosts" or "droppods" or "immortals" or "civilwar" or "machinesonly"=>500,
+                    "juggernauts" or "livingdead"=>600, "horsemen"=>700,
+                    "perfectsoldier"=>1200, _=>250
+                };
             double growth=(scale*scale+Math.Max(0,threat-100)/TrialWealth.MaxPoints)/2;
             return TrialWealth.Round(Math.Min(StorytellerUtility.GlobalPointsMax,baseline*(1+12*growth)));
         }
@@ -138,9 +156,55 @@ namespace RimRogue
             this.tier=tier; this.target=target; this.maximum=maximum;
             mpTenths=TrialWealth.Round(baseMP*10);
             this.days=days==0 ? Terms[(int)tier] : days;
-            survival=target==0 || id=="last" || id=="wrath" || id=="rebellion";
+            survival=target==0 || id is "last" or "wrath" or "rebellion" or "nightterror" or "pandora" or
+                "pricepower" or "bastion" or "heavenswrath";
         }
         internal static readonly Trial[] All=new Trial[]{
+            new Trial(TrialGroup.Combat,TrialRule.Raid,TrialTier.Rare,"shieldwall","Shield Wall","Defeat heavily armored melee raiders equipped with shield belts.",30,1,10),
+            new Trial(TrialGroup.Combat,TrialRule.Raid,TrialTier.Rare,"demolition","Demolition Crew","Defeat a squad armed with explosives and grenades.",35,1,10),
+            new Trial(TrialGroup.Combat,TrialRule.Raid,TrialTier.Legendary,"blackout","The Blackout","Defeat an industrial raid during a solar flare.",40,1,10),
+            new Trial(TrialGroup.Combat,TrialRule.Raid,TrialTier.Legendary,"ghosts","Ghost Division","Defeat elite raiders who arrive with two hours of invisibility.",45,1,10),
+            new Trial(TrialGroup.Combat,TrialRule.Raid,TrialTier.Rare,"firestorm","Scorched Earth","Defeat a raid armed with incendiary weapons.",25,1,10),
+            new Trial(TrialGroup.Combat,TrialRule.Raid,TrialTier.Legendary,"juggernauts","Juggernauts","Defeat heavily armored minigunners with enhanced durability.",45,1,10),
+            new Trial(TrialGroup.Combat,TrialRule.Raid,TrialTier.Rare,"swarm","The Swarm","Defeat a tribal horde at 250% of normal threat points.",35,1,10),
+            new Trial(TrialGroup.Combat,TrialRule.Raid,TrialTier.Rare,"bloodlust","Bloodlust","Defeat swift melee raiders with reduced pain and increased damage.",35,1,10),
+            new Trial(TrialGroup.Combat,TrialRule.Raid,TrialTier.Legendary,"droppods","Behind Enemy Lines","Repel a drop-pod raid targeting the heart of your colony.",40,1,10),
+            new Trial(TrialGroup.Combat,TrialRule.Raid,TrialTier.Uncommon,"hunt","The Hunt","Defeat a pack of manhunting predators.",20,1,10),
+            new Trial(TrialGroup.Combat,TrialRule.Raid,TrialTier.Rare,"siegebattery","Siege Masters","Break two simultaneous siege camps with mortars and ammunition.",35,2,15),
+            new Trial(TrialGroup.Combat,TrialRule.Raid,TrialTier.Legendary,"immortals","The Immortals","Defeat robust, fast-healing raiders with reduced pain.",50,1,10),
+            new Trial(TrialGroup.Combat,TrialRule.Raid,TrialTier.Legendary,"civilwar","Civil War","Defeat a force mirroring your colonists’ combat skills and gear quality.",65,1,10),
+            new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Uncommon,"tailor","Master Tailor","Sew {0} piece{3} of clothing ({2}).",10,5,15,25),
+            new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Rare,"wararms","Weapons of War","Craft {0} different Industrial or higher ranged weapon types.",25,3,25,6),
+            new Trial(TrialGroup.Production,TrialRule.Deadline,TrialTier.Rare,"powersuit","Walking Fortress","Make a matching powered armor suit and helmet.",40,2,30),
+            new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Rare,"bionics","Bionic Revolution","Make {0} bionic body parts.",30,2,30,6),
+            new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Rare,"treasure","Golden Touch","Produce one item worth at least {0:N0} silver.",25,2500,25,5000),
+            new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Uncommon,"brew","Master Distiller","Produce {0} alcoholic drinks.",12,50,20,150),
+            new Trial(TrialGroup.Production,TrialRule.Deadline,TrialTier.Legendary,"golden","The Golden Age","Make a weapon, armor, artwork and furniture of Masterwork quality or better.",75,4,45),
+            new Trial(TrialGroup.Colony,TrialRule.Quantity,TrialTier.Rare,"surgeon","Field Surgeon","Perform {0} successful surgeries without any failures.",25,3,20,8),
+            new Trial(TrialGroup.Colony,TrialRule.Deadline,TrialTier.Rare,"augment","Transhumanism","Install 3 beneficial artificial parts in the same companion.",35,3,30),
+            new Trial(TrialGroup.Exploration,TrialRule.Deadline,TrialTier.Rare,"ally","Diplomatic Mission","Turn a neutral faction into an ally.",25,1,30),
+            new Trial(TrialGroup.Exploration,TrialRule.Deadline,TrialTier.Rare,"peace","Peace Treaty","Make peace with a hostile faction.",30,1,30),
+            new Trial(TrialGroup.Biotech,TrialRule.Quantity,TrialTier.Rare,"extract","Gene Collector","Extract {0} distinct genes in a gene extractor.",25,10,45,20),
+            new Trial(TrialGroup.Biotech,TrialRule.Quantity,TrialTier.Rare,"designer","Designer Life","Assemble and implant a xenogerm with at least {0} genes.",35,8,30,12),
+            new Trial(TrialGroup.Biotech,TrialRule.Raid,TrialTier.Legendary,"machinesonly","Machine Supremacy","Defeat the raid using only your controlled mechanoids.",45,1,10),
+            new Trial(TrialGroup.Biotech,TrialRule.Quantity,TrialTier.Rare,"heavymech","Heavy Industry","Gestate {0} High or Ultra Mechtech mechanoid{3}.",35,1,30,3),
+            new Trial(TrialGroup.Royalty,TrialRule.Deadline,TrialTier.Legendary,"brotherhood","Psychic Brotherhood","Have 3 companions with psylinks of level 3 or higher.",45,3,45),
+            new Trial(TrialGroup.Royalty,TrialRule.Raid,TrialTier.Legendary,"mindover","Mind Over Matter","Win the raid using only melee attacks and psycasts.",40,1,10),
+            new Trial(TrialGroup.Anomaly,TrialRule.Raid,TrialTier.Rare,"livingdead","The Living Dead","Defeat a massive horde of shamblers.",30,1,10),
+            new Trial(TrialGroup.Anomaly,TrialRule.Raid,TrialTier.Legendary,"breach","Containment Breach","Stop all mobile hostile entities as they escape from your holding platforms.",50,1,10),
+            new Trial(TrialGroup.Anomaly,TrialRule.Deadline,TrialTier.Rare,"darkscience","Dark Sciences","Complete 3 different psychic rituals successfully.",35,3,30),
+            new Trial(TrialGroup.Anomaly,TrialRule.Raid,TrialTier.Legendary,"nightterror","Night of Terror","Survive 10 days of unnatural darkness and defeat 3 sightstealer waves.",65,3,10),
+            new Trial(TrialGroup.Mythical,TrialRule.Quantity,TrialTier.Mythical,"pandora","Pandora’s Box","Survive 15 days of random negative events, one every 3 days.",125,5,15,5),
+            new Trial(TrialGroup.Mythical,TrialRule.Raid,TrialTier.Mythical,"horsemen","The Four Horsemen","Survive a disease outbreak, toxic fallout, a psychic drone and an elite raid.",150,1,15),
+            new Trial(TrialGroup.Mythical,TrialRule.Raid,TrialTier.Mythical,"perfectsoldier","The Perfect Soldier","Defeat augmented, genetically enhanced combat psycasters.",125,1,15),
+            new Trial(TrialGroup.Mythical,TrialRule.Raid,TrialTier.Mythical,"gauntlet","The Gauntlet","Defeat 5 specialist squads in succession. Each victory triggers the next attack.",180,5,30),
+            new Trial(TrialGroup.Mythical,TrialRule.Raid,TrialTier.Mythical,"pricepower","The Price of Power","Survive 30 days without RP recovery and repel 6 increasingly strong raids.",150,6,30),
+            new Trial(TrialGroup.Mythical,TrialRule.Hold,TrialTier.Mythical,"promised","The Promised Land","Maintain 20 colonists, 85% average mood, impressive bedrooms and 30 days of food for {0} days.",200,20,45,30),
+            new Trial(TrialGroup.Mythical,TrialRule.Raid,TrialTier.Mythical,"bastion","The Final Bastion","Survive a 15-day solar flare and repel 3 industrial raids.",175,3,15),
+            new Trial(TrialGroup.Mythical,TrialRule.Quantity,TrialTier.Mythical,"masterall","Master of All","Make a Legendary weapon, armor, artwork and furniture within 60 days.",225,4,60,4),
+            new Trial(TrialGroup.Mythical,TrialRule.Raid,TrialTier.Mythical,"heavenswrath","Heaven’s Wrath","Survive toxic fallout, volcanic winter and a psychic drone for 15 days. Defeat 2 elite raids.",200,2,15),
+            new Trial(TrialGroup.Mythical,TrialRule.Raid,TrialTier.Mythical,"ragnarok","Ragnarök","Repel simultaneous mechanoid, industrial and genetically enhanced armies.",250,3,20),
+
             new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Common,"feast","Feast of Kings","Cook {0} meals ({2}).",5,50,15,500),
             new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Uncommon,"armor","Blacksmith","Craft {0} piece{3} of armor ({2}).",8,5,20,35),
             new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Uncommon,"sales","Merchant Prince","Sell goods for {0:N0} silver.",10,1500,30,35000),

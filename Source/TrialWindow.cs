@@ -98,13 +98,15 @@ namespace RimRogue
             else
             {
                 detail=(t.survival?"Survive ":"Time limit   ")+days+" days";
-                if(t.Raid) detail+="   ·   Immediate raid"+(points>0 ? "   ·   "+points+" points" : "");
+                if(t.id=="breach")detail+="   ·   Immediate containment breach";
+                else if(t.Raid)detail+="   ·   "+(t.id=="horsemen" ? "Day 9 raid" : t.Simultaneous ? "Simultaneous raids" : "Immediate raid")+
+                    (points>0 && !t.Simultaneous ? "   ·   "+points+" points" : "");
             }
             string block=null;
             if(!active && !trialBlocks.TryGetValue(t,out block))trialBlocks[t]=block=owner.TrialBlock(t);
             if(block!=null)extra=block;
             else if(t.Raid && extra==null && t.target>1 && (active || points>0))
-                extra="Wave points  ·  "+string.Join(" / ",Enumerable.Range(0,t.target).Select(i=>
+                extra=(t.Simultaneous ? "Army points  ·  " : "Wave points  ·  ")+string.Join(" / ",Enumerable.Range(0,t.target).Select(i=>
                     RogueRun.WavePoints(state?.raidPoints ?? points,i).ToString("N0")))+"  ·  Hover for schedule";
             if(extra!=null)RogueUI.Label(new Rect(15,card.yMax-57,width,23),extra.Truncate(width),block!=null ? RogueUI.Gold : RogueUI.Muted);
             RogueUI.Label(new Rect(15,card.yMax-34,width,24),detail.Truncate(width),RogueUI.Cyan);
@@ -134,8 +136,10 @@ namespace RimRogue
                     text+="\n\n"+RogueRun.WavePlan(t,points)+"\nAbandoning the trial leaves attackers on the map. Dismissing them with Divine Intervention forfeits this reward.";
                     if(ModsConfig.OdysseyActive)text+="\nLeaving by gravship during an attack forfeits this trial. Future waves follow you between attacks.";
                 }
+                if(!active && t.id=="breach") text+="\n\nAll eligible captives will be released immediately. Abandoning the trial does not put them back.";
+                if(!active && t.id=="pandora") text+="\n\nThe first event triggers immediately. Further events arrive on days 3, 6, 9 and 12.";
                 if(!active && t.Calamity && ModsConfig.OdysseyActive)
-                    text+="\n\nThis calamity follows your gravship until the original deadline.";
+                    text+="\n\nThis calamity follows your gravship until the trial ends.";
                 var offerMap=Find.CurrentMap;
                 var confirm=Dialog_MessageBox.CreateConfirmation(text,()=>{
                     if(active) run.AbandonTrial(t);

@@ -18,23 +18,34 @@ namespace RimRogue
 
         internal static string WavePlan(Trial t,float first)
         {
-            if(t.SpecialistRaid)
+            if(t.id=="breach")return "All mobile hostile captives escape immediately.";
+            if(t.id=="horsemen")return "Outbreak now    ·    Day 3 toxic fallout    ·    Day 6 psychic drone\nDay 9 elite raid    "+first.ToString("N0")+" points";
+            if(t.target==1 && t.SpecialistRaid && t.id!="hunt")
                 return "Immediate raid    "+SpecialistCount(t,first)+" attackers    "+first.ToString("N0")+" points";
+            string WaveLabel(int i) => t.id switch {
+                "siegebattery"=>"Siege camp "+(i+1),
+                "gauntlet"=>new[]{"Snipers","Shield wall","Demolitions","Psycasters","Super soldiers"}[i],
+                "ragnarok"=>new[]{"Mechanoids","Industrial soldiers","Gene soldiers"}[i],
+                _=>"Wave "+(i+1)
+            };
             return string.Join("\n",Enumerable.Range(0,t.target).Select(i=>
-                "Wave "+(i+1)+"    "+WavePoints(first,i).ToString("N0")+" points    "+
-                (i==0 ? "Immediate" : t.WaveDays==0 ? "After the preceding wave" : "Day "+(i*t.WaveDays))));
+                WaveLabel(i)+"    "+WavePoints(first,i).ToString("N0")+" points    "+
+                (i==0 || t.Simultaneous ? "Immediate" : t.WaveDays==0 ? "After the preceding wave" : "Day "+(i*t.WaveDays))));
         }
 
         internal static float WavePoints(float first,int index) => first*(1f+.2f*index);
         internal string TrialProgress(TrialState state)
         {
             var t=Trial.Get(state.id);
+            if(t.id=="pandora")return "Events  "+state.progress+" / 5   ·   "+
+                (state.progress<5 ? "Next in "+TrialClock(state.nextWave-Now) : "Survive to the end");
+            if(t.id=="breach")return "Containment breach   ·   "+state.raiders.Count(p=>p?.Spawned==true && !p.DeadOrDowned)+" at large";
             if(t.Raid)
             {
                 string current="Waves cleared  "+(int)state.progress+" / "+state.goal;
                 if(state.wave<state.goal)
                 {
-                    string when=t.WaveDays==0 && state.raiders.Count>0 ? "after victory" :
+                    string when=t.WaveDays==0 && !t.Simultaneous && state.raiders.Count>0 ? "after victory" :
                         state.nextWave<=Now ? "due now" : "in "+TrialClock(state.nextWave-Now);
                     return current+"  ·  Next "+when+"  ·  "+WavePoints(state.raidPoints,state.wave).ToString("N0")+" points";
                 }
@@ -50,6 +61,13 @@ namespace RimRogue
         {
             switch(s.id)
             {
+                case "promised":
+                    var stats=PromisedStats();
+                    return stats.count+" colonists  ·  "+stats.rooms+" housed  ·  "+stats.mood.ToString("P0")+" mood  ·  "+stats.days.ToString("0.#")+" days of food";
+                case "designer":return s.recruits.Count==0 ? "Assemble a qualifying xenogerm" : "Implant a qualifying xenogerm you assembled during this trial";
+                case "horsemen":return "Outbreak now   ·   Day 3 fallout   ·   Day 6 drone   ·   Day 9 raid";
+                case "machinesonly":return s.fought ? "Keep all other defenders out of combat" : "At least one controlled mech must fight";
+                case "darkscience":return "Completed   ·   "+string.Join(", ",s.milestones.Select(k=>DefDatabase<PsychicRitualDef>.GetNamedSilentFail(k)?.label ?? k));
                 case "jack":
                     return "Still needed  ·  "+string.Join(", ",new[]{"weapon","apparel","meal","furniture","art"}.Except(s.milestones));
                 case "migration":
@@ -77,7 +95,7 @@ namespace RimRogue
                         DefDatabase<BiomeDef>.GetNamedSilentFail(key)?.label ?? key));
                     return (s.goal-s.milestones.Count)+" more distinct "+(s.id=="contain" ? "entity types" : "biomes")+" needed"+
                         (recorded.Length>0 ? "  ·  Recorded  "+recorded : "");
-                default:return null;
+                default:return WorkshopRemaining(s);
             }
         }
 

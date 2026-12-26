@@ -11,7 +11,7 @@ namespace RimRogue
 
         private bool WaitForLanding(Trial t,TrialState state)
         {
-            if((t.Raid || t.Calamity) && state.mapId==board.flightFrom)return true;
+            if((t.Raid || t.Calamity || t.id=="pandora") && state.mapId==board.flightFrom)return true;
             // Don't count missing passengers as departures, or an empty map as a failed hold.
             return t.rule==TrialRule.Hold || t.id is "wealth" or "migration" or "solo" or "deathless"
                 or "delegate" or "shepherd" or "school" or "refuge";
@@ -37,9 +37,9 @@ namespace RimRogue
                         FinishTrial(state,false,"left by gravship during an active attack");
                     else CheckTrial(state);
                 }
-                else if(t.Calamity)
+                if(t.Calamity && board.active.Contains(state))
                 {
-                    if(!EffectsActive(origin,state))
+                    if(!TrialConditionsIntact(origin,state))
                     {
                         FinishTrial(state,false,"condition ended early");
                         continue;
@@ -65,7 +65,7 @@ namespace RimRogue
             {
                 var t=Trial.Get(state.id);
                 if(t.rule==TrialRule.Hold && state.holdSince>=0)state.holdSince+=elapsed;
-                if(state.mapId!=from || (!t.Raid && !t.Calamity))continue;
+                if(state.mapId!=from || (!t.Raid && !t.Calamity && t.id!="pandora"))continue;
                 state.mapId=destination.uniqueID;
                 if(t.Calamity && !StartConditions(t,destination,state))
                     FinishTrial(state,false,"could not resume calamity after landing");

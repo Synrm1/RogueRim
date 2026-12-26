@@ -12,7 +12,9 @@ namespace RimRogue
         private static void ObserveTrials(Action<Type,string,string,string> watch)
         {
             ObserveTrialWarnings(watch);
-            watch(typeof(Frame),"CompleteConstruction",nameof(BuiltFrame),null);
+            ObserveMilestones(watch);
+            watch(typeof(Building_FermentingBarrel),"TakeOutBeer",nameof(TrialBeer),null);
+            watch(typeof(Frame),"CompleteConstruction",nameof(BuiltFrame),nameof(BeforeTrialFrame));
             watch(typeof(Mineable),"DestroyMined",nameof(AfterMining),nameof(BeforeMining));
             watch(typeof(Pawn_RecordsTracker),"Increment",nameof(TamedAnimal),null);
             watch(typeof(TradeDeal),"TryExecute",nameof(AfterTrade),nameof(BeforeTrade));
@@ -39,10 +41,18 @@ namespace RimRogue
             }
         }
 
-        static void BuiltFrame(Frame __instance,Pawn __0)
+        static void BeforeTrialFrame(Frame __instance,out (Map map,IntVec3 cell) __state) =>
+            __state=(__instance.Map,__instance.Position);
+        static void BuiltFrame(Frame __instance,Pawn __0,(Map map,IntVec3 cell) __state)
         {
             if(__instance.Destroyed && __0?.Faction==Faction.OfPlayer)
-                RogueRun.Live?.Built(__instance.def.entityDefToBuild as ThingDef);
+            {
+                var run=RogueRun.Live;
+                var def=__instance.def.entityDefToBuild as ThingDef;
+                run?.Built(def);
+                if(run!=null && run.ActiveCount>0 && __state.map!=null && def!=null)
+                    run.WorkshopProduct(__state.cell.GetFirstThing(__state.map,def));
+            }
         }
 
         // Compare actual stacks, including yield merged into a stack on the ground.

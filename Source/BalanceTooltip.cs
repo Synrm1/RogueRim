@@ -20,6 +20,7 @@ namespace RimRogue
                 "\nScenario deposit   −"+wallet.deposit.ToString("N0")+"\nAvailable MP / RP limit   "+MP.ToString("N0");
             bool planning=memory!=null || openingPending;
             int cap=MP;
+            if(!planning && Running("pricepower")!=null)return text+"\n\nThe Price of Power   ·   Daily RP recovery suspended";
             decimal daily=DailyRP(cap);
             text+="\n\nDaily recovery   "+daily.ToString("0.#####")+" RP  ("+RecoveryPercent(wallet.prestigeMP,LongRoad)+")";
             if(LongRoad) text+="\nThe Long Road   ·   Half recovery rate";

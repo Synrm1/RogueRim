@@ -64,6 +64,7 @@ namespace RimRogue
             int day=(Now-started)/Day;
             if(day<=lastRPDay) return;
             int cap=MP;
+            if(Running("pricepower")!=null){lastRPDay=day;return;}
             decimal credit=PartialRP+(day-lastRPDay)*DailyRP(cap);
             lastRPDay=day;
             wallet.rp=(int)Math.Min(cap,wallet.rp+credit);

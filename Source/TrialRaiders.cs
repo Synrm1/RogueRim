@@ -9,51 +9,113 @@ namespace RimRogue
 {
     public sealed partial class RogueRun
     {
-        private static PawnKindDef SpecialistKind(string id) => DefDatabase<PawnKindDef>.GetNamedSilentFail(
-            id=="marksmen" ? "Mercenary_Sniper" : id=="mindstorm" ? "Mercenary_Gunner" : "Mercenary_Elite");
+        private static string Squad(string id,int wave) => id switch {
+            "gauntlet"=>wave switch {0=>"marksmen",1=>"shieldwall",2=>"demolition",3=>"mindstorm",_=>"vanguard"},
+            "ragnarok"=>wave==0 ? "scrap" : wave==1 ? "industrial" : "immortals",
+            "bastion" or "blackout"=>"industrial", "horsemen" or "heavenswrath"=>"vanguard", _=>id
+        };
 
-        private static IEnumerable<Faction> SpecialistFactions(IncidentParms parms)
+        private static PawnKindDef SpecialistKind(string id) => DefDatabase<PawnKindDef>.GetNamedSilentFail(id switch {
+            "marksmen"=>"Mercenary_Sniper", "swarm"=>"Tribal_Warrior", "bloodlust" or "shieldwall"=>"Mercenary_Slasher",
+            "demolition" or "firestorm"=>"Grenadier_Destructive",
+            "mindstorm" or "industrial" or "droppods" or "civilwar"=>"Mercenary_Gunner", _=>"Mercenary_Elite"
+        });
+
+        private static IEnumerable<Faction> SpecialistFactions(IncidentParms parms,string id)
         {
-            if(!(IncidentDefOf.RaidEnemy.Worker is IncidentWorker_PawnsArrive worker)) yield break;
+            if(!(IncidentDefOf.RaidEnemy.Worker is IncidentWorker_PawnsArrive worker))yield break;
             foreach(var faction in Find.FactionManager.AllFactionsVisible)
-                if(faction.def.humanlikeFaction && faction.def.techLevel>=TechLevel.Industrial &&
-                    faction.HostileTo(Faction.OfPlayer) && faction.def.pawnGroupMakers?.Any(g=>g.kindDef==PawnGroupKindDefOf.Combat)==true &&
-                    worker.FactionCanBeGroupSource(faction,parms,false)) yield return faction;
+            {
+                if(!faction.def.humanlikeFaction || faction.defeated || !faction.HostileTo(Faction.OfPlayer) ||
+                    (id=="swarm" ? faction.def.techLevel!=TechLevel.Neolithic : faction.def.techLevel<TechLevel.Industrial) ||
+                    faction.def.pawnGroupMakers?.Any(g=>g.kindDef==PawnGroupKindDefOf.Combat)!=true ||
+                    !worker.FactionCanBeGroupSource(faction,parms,false))continue;
+                if(id=="siegebattery" && !faction.def.canSiege)continue;
+                yield return faction;
+            }
         }
 
         private static AbilityDef CombatCast(string name) => DefDatabase<AbilityDef>.GetNamedSilentFail(name);
         private static string SpecialistRequirement(Trial t,Map map)
         {
-            if(SpecialistKind(t.id)?.RaceProps?.Humanlike!=true) return "Missing mercenary type";
-            if(t.id=="mindstorm" && (!ModsConfig.RoyaltyActive || CombatCast("Stun")?.IsPsycast!=true ||
-                CombatCast("Burden")?.IsPsycast!=true)) return "Requires Royalty and combat psycasts";
-            if(t.id=="marksmen" && DefDatabase<ThingDef>.GetNamedSilentFail("Gun_SniperRifle")==null)
-                return "Missing sniper rifle";
-            if(t.id=="vanguard" && DefDatabase<HediffDef>.GetNamedSilentFail("GoJuiceHigh")==null)
-                return "Missing go-juice effect";
-            var parms=new IncidentParms{target=map,forced=true,raidStrategy=RaidStrategyDefOf.ImmediateAttack,
-                raidArrivalMode=PawnsArrivalModeDefOf.EdgeWalkIn};
-            return SpecialistFactions(parms).Any() ? null : "No hostile industrial faction can reach this map";
+            if(t.id=="hunt")return Predators(map).Any() ? null : "No suitable predators in this biome";
+            for(int i=0;i<t.target;i++)
+            {
+                string id=Squad(t.id,i);
+                if(id=="scrap")
+                {
+                    if(FinderMechFaction()==null)return "No hostile mechanoid faction";
+                    continue;
+                }
+                if(SpecialistKind(id)?.RaceProps?.Humanlike!=true)return "Missing raider type";
+                if((id is "mindstorm" or "perfectsoldier") && (!ModsConfig.RoyaltyActive || CombatCast("Stun")?.IsPsycast!=true ||
+                    CombatCast("Burden")?.IsPsycast!=true))return "Requires Royalty and combat psycasts";
+                if(id=="ghosts" && (!ModsConfig.RoyaltyActive || !HasEffect("PsychicInvisibility")))return "Requires Royalty";
+                if(id=="vanguard" && !HasEffect("GoJuiceHigh"))return "Missing go-juice effect";
+                if(id=="bloodlust" && !HasEffect("RimRogue_Bloodlust") ||
+                    id=="juggernauts" && !HasEffect("RimRogue_Juggernaut"))return "Missing combat enhancement";
+                if(id is "immortals" or "perfectsoldier")
+                    if(!ModsConfig.BiotechActive || AssaultGenes.Any(k=>DefDatabase<GeneDef>.GetNamedSilentFail(k)==null))
+                        return "Requires Biotech combat genes";
+                if(CombatGear(id).Any(k=>DefDatabase<ThingDef>.GetNamedSilentFail(k)==null))return "Missing required equipment";
+                if(id=="civilwar" && !MirrorRoster(map).Any())return "Requires a colonist here";
+                var parms=new IncidentParms{target=map,forced=true,points=1000,raidStrategy=RaidStrategyDefOf.ImmediateAttack,
+                    raidArrivalMode=PawnsArrivalModeDefOf.EdgeWalkIn};
+                if(!SetArrival(parms,id))return "No suitable approach to this map";
+                if(!SpecialistFactions(parms,id).Any())return id=="swarm" ? "No hostile tribal faction" : "No suitable hostile industrial faction";
+            }
+            return null;
         }
 
-        private static int SpecialistCount(Trial t,float points)
+        private static Faction FinderMechFaction()
         {
-            float cost=Math.Max(SpecialistKind(t.id)?.combatPower ?? 0,t.id=="marksmen" ? 110 : t.id=="mindstorm" ? 180 : 220);
-            return Math.Max(1,(int)(points/cost));
+            var faction=Find.FactionManager.OfMechanoids;
+            return faction?.HostileTo(Faction.OfPlayer)==true ? faction : null;
         }
 
-        // The native immediate-attack worker accepts an explicit kind and count.
-        // Keep the normal entry, faction, raid letter, equipment generation and lord.
-        private static bool PlanSpecialists(Trial t,IncidentParms parms)
+        private static bool SetArrival(IncidentParms parms,string id)
         {
-            var kind=SpecialistKind(t.id);
-            if(kind==null || !SpecialistFactions(parms).TryRandomElement(out var faction))return false;
+            if(id=="siegebattery")
+            {
+                parms.raidStrategy=DefDatabase<RaidStrategyDef>.GetNamedSilentFail("Siege");
+                return parms.raidStrategy!=null && ((Map)parms.target).Tile.Layer==Find.WorldGrid.Surface;
+            }
+            if(id=="droppods")
+            {
+                parms.raidArrivalMode=PawnsArrivalModeDefOf.CenterDrop;
+                return parms.raidArrivalMode!=null && parms.raidArrivalMode.Worker.CanUseOnMap((Map)parms.target);
+            }
+            return true;
+        }
+
+        private static int SpecialistCount(Trial t,float points,int wave=0)
+        {
+            var id=Squad(t.id,wave);
+            int budget=id switch {
+                "marksmen"=>110,"mindstorm"=>180,"juggernauts"=>300,"perfectsoldier"=>375,"shieldwall"=>210,
+                "bloodlust" or "civilwar" or "firestorm" or "demolition"=>150,"industrial" or "droppods"=>120,
+                "swarm"=>35,_=>220
+            };
+            return Math.Max(1,(int)(points/Math.Max(SpecialistKind(id)?.combatPower ?? 0,budget)));
+        }
+
+        // Use the incident worker for faction selection, arrival, letters and combat AI.
+        private static bool PlanSpecialists(Trial t,IncidentParms parms,int wave)
+        {
+            string id=Squad(t.id,wave);
+            if(id=="scrap")
+            {
+                parms.faction=FinderMechFaction();
+                return parms.faction!=null;
+            }
+            if(!SetArrival(parms,id) || !SpecialistFactions(parms,id).TryRandomElement(out var faction))return false;
             parms.faction=faction;
-            parms.pawnKind=kind;
-            parms.pawnCount=SpecialistCount(t,parms.points);
+            if(id=="siegebattery")return parms.raidStrategy.Worker.CanUseWith(parms,PawnGroupKindDefOf.Combat);
+            parms.pawnKind=SpecialistKind(id);
+            parms.pawnCount=SpecialistCount(t,parms.points,wave);
             parms.generateFightersOnly=true;
             parms.dontUseSingleUseRocketLaunchers=true;
-            return true;
+            return parms.pawnKind!=null;
         }
 
         private static void Train(Pawn p,SkillDef skill,int level)

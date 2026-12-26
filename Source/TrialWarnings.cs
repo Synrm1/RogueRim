@@ -74,7 +74,12 @@ namespace RimRogue
             {
                 if(pawn==hero)Risk("defense","the protagonist fighting",true);
                 else Risk("gladiator","another defender fighting",true);
-                if(job.def==JobDefOf.AttackStatic)Risk("melee","firing a ranged weapon",true);
+                if(!pawn.IsColonyMechPlayerControlled)Risk("machinesonly","a non-mech fighting",true);
+                if(job.def==JobDefOf.AttackStatic)
+                {
+                    Risk("melee","firing a ranged weapon",true);
+                    Risk("mindover","firing a ranged weapon",true);
+                }
                 if(target is Pawn victim && victim.RaceProps.Humanlike && pawn.IsFreeColonist)
                     Risk("pacifism","killing a humanlike pawn");
             }

@@ -85,6 +85,7 @@ namespace RimRogue
             }
             if(item is MinifiedThing minified) item=minified.InnerThing;
             if(item==null)return;
+            WorkshopProduct(item);
             var def=item.def;
             if(def.IsWeapon) MarkTrial("jack","weapon");
             if(def.IsApparel) MarkTrial("jack","apparel");
@@ -144,12 +145,18 @@ namespace RimRogue
                 MarkTrial("predator",victim.thingIDNumber.ToString());
         }
 
-        internal void CheckAttack(Thing attacker,bool ranged)
+        internal void CheckAttack(Thing attacker,bool ranged,bool psycast=false)
         {
             if(attacker==null || attacker.Faction!=Faction.OfPlayer)return;
             bool InRaid(string id) => Running(id) is TrialState state && state.raiders.Count>0 &&
                 attacker.MapHeld==TrialMap(state);
             if(ranged && InRaid("melee")) TrialViolation("melee","a ranged weapon was used");
+            if(InRaid("machinesonly"))
+            {
+                if(attacker is Pawn mech && mech.IsColonyMechPlayerControlled) Running("machinesonly").fought=true;
+                else TrialViolation("machinesonly","a non-mech defender fought");
+            }
+            if(ranged && !psycast && InRaid("mindover")) TrialViolation("mindover","a ranged weapon was used");
             if(InRaid("gladiator"))
             {
                 if(attacker==hero) Running("gladiator").fought=true;
