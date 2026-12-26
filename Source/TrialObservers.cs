@@ -48,6 +48,18 @@ namespace RimRogue
             if(__instance.Destroyed && __0?.Faction==Faction.OfPlayer)
             {
                 var run=RogueRun.Live;
+                // Floors finish as terrain, so there is no building to pass to the workshop.
+                if(__instance.def.entityDefToBuild is TerrainDef floor)
+                {
+                    if(run?.Running("build")==null || __state.map==null ||
+                        !(floor.IsFloor || floor.designationCategory==DesignationCategoryDefOf.Floors)) return;
+                    var grid=__state.map.terrainGrid;
+                    var cell=__state.cell;
+                    var placed=floor.isFoundation ? grid.FoundationAt(cell) :
+                        floor.temporary ? grid.TempTerrainAt(cell) : grid.TopTerrainAt(cell);
+                    if(placed==floor) run.TrialCount("build",1);
+                    return;
+                }
                 var def=__instance.def.entityDefToBuild as ThingDef;
                 run?.Built(def);
                 if(run!=null && run.ActiveCount>0 && __state.map!=null && def!=null)

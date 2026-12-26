@@ -470,7 +470,7 @@ Industrialist and Pharmaceutical Empire require an available recipe, a suitable 
 | Scholarly Pursuits | Common | Generate 250 research points. | Quantity | 15 days | 10 |
 | Utopia | Epic | Avoid all colonist mental breaks for 10 days. | Survival | 10 days | 50 |
 | Perfect Society | Epic | Keep at least 15 colonists and maintain average mood above 75% for 5 consecutive days. | Hold | 20 days | 65 |
-| Architect | Common | Construct 50 buildings or structures. | Quantity | 15 days | 6 |
+| Architect | Common | Construct 50 buildings, structures or floor tiles. Each completed tile counts once. | Quantity | 15 days | 6 |
 | Animal Kingdom | Uncommon | Tame 3 wild animals. | Quantity | 20 days | 15 |
 | Field Surgeon | Rare | Perform 3 successful surgeries without any failures. | Quantity | 20 days | 35 |
 | Transhumanism | Epic | Install 3 beneficial artificial parts in the same companion. | Deadline | 30 days | 55 |

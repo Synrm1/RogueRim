@@ -204,7 +204,7 @@ namespace RimRogue
             new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Uncommon,"sales","Merchant Prince","Sell goods for {0:N0} silver.",15,1500,30,35000),
             new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Common,"mine","Gold Rush","Mine {0:N0} units of raw resources.",6,500,15,5000),
             new Trial(TrialGroup.Production,TrialRule.Deadline,TrialTier.Rare,"jack","Jack of All Trades","Make a weapon, apparel, a meal, furniture and art.",25,5,15),
-            new Trial(TrialGroup.Colony,TrialRule.Quantity,TrialTier.Common,"build","Architect","Construct {0} buildings or structures.",6,50,15,350),
+            new Trial(TrialGroup.Colony,TrialRule.Quantity,TrialTier.Common,"build","Architect","Construct {0} buildings, structures or floor tiles.",6,50,15,350),
             new Trial(TrialGroup.Colony,TrialRule.Quantity,TrialTier.Uncommon,"tame","Animal Kingdom","Tame {0} wild animals.",15,3,20,12),
             new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Uncommon,"art","Cultural Renaissance","Create {0} work{3} of art ({2}).",13,5,20,25),
             new Trial(TrialGroup.Combat,TrialRule.Raid,TrialTier.Rare,"odds","Against the Odds","Defeat a raid at 150% of storyteller threat.",35,1,10),
