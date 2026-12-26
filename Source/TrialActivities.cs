@@ -75,12 +75,6 @@ namespace RimRogue
                 MarkTrial("jack","furniture");
         }
 
-        private void CountGraded(string id,Thing item)
-        {
-            if(Running(id) is TrialState state && item.TryGetQuality(out var quality) && quality>=state.minQuality)
-                TrialCount(id,item.stackCount);
-        }
-
         private void Made(Thing item,RecipeDef recipe)
         {
             if(item is Pawn mech)
@@ -93,13 +87,15 @@ namespace RimRogue
             if(item==null)return;
             var def=item.def;
             if(def.IsWeapon) MarkTrial("jack","weapon");
-            if(def.IsApparel)
-            {
-                MarkTrial("jack","apparel");
-                if(def.IsWithinCategory(ThingCategoryDefOf.ApparelArmor) ||
-                    def.thingCategories?.Any(c=>c.defName=="ArmorHeadgear")==true) CountGraded("armor",item);
-            }
-            if(def.ingestible!=null && (def.ingestible.foodType&FoodTypeFlags.Meal)!=0)
+            if(def.IsApparel) MarkTrial("jack","apparel");
+            if(item.TryGetQuality(out var quality))
+                foreach(var state in board.active)
+                {
+                    var order=Trial.Get(state.id);
+                    if(order?.GradedOrder==true && quality>=state.minQuality && FitsOrder(order,def))
+                        TrialCount(state.id,item.stackCount);
+                }
+            if(IsMeal(def))
             {
                 MarkTrial("jack","meal");
                 if(Running("feast") is TrialState feast && def.ingestible.preferability>=Trial.MealTier(feast.minQuality))
@@ -108,11 +104,7 @@ namespace RimRogue
                     TrialCount("feast",def==ThingDefOf.Pemmican ? item.stackCount/16f : item.stackCount);
                 }
             }
-            if(def.IsArt || def.IsWithinCategory(ThingCategoryDefOf.BuildingsArt))
-            {
-                MarkTrial("jack","art");
-                CountGraded("art",item);
-            }
+            if(IsArtwork(def)) MarkTrial("jack","art");
             if(def.designationCategory?.defName=="Furniture")MarkTrial("jack","furniture");
         }
 

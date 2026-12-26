@@ -39,6 +39,11 @@ namespace RimRogue
         private readonly int mpTenths;
         internal readonly bool survival;
         private readonly int maximum;
+        internal readonly TechLevel requiredTech;
+        internal bool WeaponOrder => id is "arms" or "industrialArms" or "spacerArms";
+        internal bool ArmorOrder => id is "armor" or "industrialArmor" or "spacerArmor";
+        internal bool GradedOrder => WeaponOrder || ArmorOrder || id=="art";
+        internal bool SpecialistRaid => id is "marksmen" or "mindstorm" or "vanguard";
         internal bool Raid => rule==TrialRule.Raid;
         internal bool Calamity => group==TrialGroup.Calamity || id=="longwinter";
         internal int WaveDays => id=="rebellion" ? 6 : id=="last" ? 10 : id=="horde" ? 0 : 5;
@@ -49,7 +54,8 @@ namespace RimRogue
             if(id=="odds") return Math.Max(1,TrialWealth.Round(1.5*threat));
             if(target>1) return TrialWealth.Round(Math.Max(100,threat)*(1+.3*scale));
             int baseline=id=="blood" ? 150 : id=="untouched" ? 200 : id=="scrap" ? 350 :
-                id=="army" ? 600 : id=="melee" ? 180 : id=="flawless" ? 200 : 250;
+                id=="army" ? 600 : id=="melee" ? 180 : id=="flawless" ? 200 :
+                id=="marksmen" ? 330 : id=="mindstorm" ? 360 : id=="vanguard" ? 440 : 250;
             double growth=(scale*scale+Math.Max(0,threat-100)/TrialWealth.MaxPoints)/2;
             return TrialWealth.Round(Math.Min(StorytellerUtility.GlobalPointsMax,baseline*(1+12*growth)));
         }
@@ -61,7 +67,7 @@ namespace RimRogue
         }
         internal int Target(double scale)
         {
-            if(id is "arms" or "armor" or "art")
+            if(GradedOrder)
             {
                 var quality=MinimumQuality(scale);
                 if(quality==QualityCategory.Legendary) return 1;
@@ -84,7 +90,7 @@ namespace RimRogue
         }
         // One step per item grade. Fine and Lavish meals use the midpoint and top step.
         private int QualitySteps(double scale) => id switch {
-            "arms" or "armor" or "art" => (int)MinimumQuality(scale),
+            _ when GradedOrder => (int)MinimumQuality(scale),
             "feast" => MealTier(MinimumQuality(scale)) switch {
                 FoodPreferability.MealSimple => 0,
                 FoodPreferability.MealFine => 3,
@@ -124,10 +130,11 @@ namespace RimRogue
         // Offer weights and default deadlines depend on rarity. Tuning permanent MP
         // must not make an offer rarer or give it a different deadline.
         private Trial(TrialGroup group,TrialRule rule,TrialTier tier,string id,string title,string objective,
-            double baseMP,int target=0,int days=0,int maximum=0,string conditionIncident=null)
+            double baseMP,int target=0,int days=0,int maximum=0,string conditionIncident=null,TechLevel requiredTech=TechLevel.Undefined)
         {
             this.group=group; this.rule=rule; this.id=id; this.title=title; this.objective=objective;
             this.conditionIncident=conditionIncident;
+            this.requiredTech=requiredTech;
             this.tier=tier; this.target=target; this.maximum=maximum;
             mpTenths=TrialWealth.Round(baseMP*10);
             this.days=days==0 ? Terms[(int)tier] : days;
@@ -146,6 +153,9 @@ namespace RimRogue
             new Trial(TrialGroup.Combat,TrialRule.Raid,TrialTier.Rare,"melee","Trial by Fire","Win the raid without firing ranged weapons.",25,1,10),
             new Trial(TrialGroup.Combat,TrialRule.Raid,TrialTier.Legendary,"flawless","Flawless Victory","Win the raid without any colonist taking damage.",45,1,10),
             new Trial(TrialGroup.Combat,TrialRule.Raid,TrialTier.Rare,"gladiator","Gladiator","Defeat the raid with only the protagonist fighting.",25,1,10),
+            new Trial(TrialGroup.Combat,TrialRule.Raid,TrialTier.Rare,"marksmen","Longshot","Defeat a raid armed exclusively with sniper rifles.",22,1,10),
+            new Trial(TrialGroup.Combat,TrialRule.Raid,TrialTier.Rare,"mindstorm","Mindstorm","Defeat combat psycasters who use Stun and Burden.",30,1,10),
+            new Trial(TrialGroup.Combat,TrialRule.Raid,TrialTier.Legendary,"vanguard","Steel Vanguard","Defeat elite soldiers on go-juice with at least 16 Shooting and Melee.",40,1,10),
             new Trial(TrialGroup.Combat,TrialRule.Quantity,TrialTier.Uncommon,"predator","Monster Hunter","Hunt and kill {0} wild predators.",10,3,20,8),
             new Trial(TrialGroup.Community,TrialRule.Quantity,TrialTier.Rare,"raider","A Second Chance","Recruit {0} former enemy raiders.",30,2,45,6),
             new Trial(TrialGroup.Community,TrialRule.Deadline,TrialTier.Rare,"lovers","Matchmaker","Form a new couple between two unrelated colonists.",25,1,60),
@@ -188,6 +198,10 @@ namespace RimRogue
             new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Common,"harvest","Stockpiler","Harvest {0:N0} units of edible crops.",3,100,15,5000),
             new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Common,"components","Industrialist","Manufacture {0:N0} components.",5,3,15,75),
             new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Uncommon,"arms","Arms Dealer","Craft {0} weapon{3} ({2}).",7.5,2,15,10),
+            new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Uncommon,"industrialArms","Factory Order","Craft {0} Industrial weapon{3} ({2}).",12,2,15,8,requiredTech:TechLevel.Industrial),
+            new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Uncommon,"industrialArmor","Flak Detail","Craft {0} piece{3} of Industrial armor ({2}).",14,2,20,8,requiredTech:TechLevel.Industrial),
+            new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Rare,"spacerArms","Orbital Arsenal","Craft {0} Spacer weapon{3} ({2}).",20,1,20,6,requiredTech:TechLevel.Spacer),
+            new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Rare,"spacerArmor","Vacuum Rated","Craft {0} piece{3} of Spacer armor ({2}).",22,1,20,6,requiredTech:TechLevel.Spacer),
             new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Uncommon,"medicine","Pharmaceutical Empire","Produce {0:N0} units of medicine.",10,5,20,200),
             new Trial(TrialGroup.Production,TrialRule.Quantity,TrialTier.Rare,"master","Master Craftsman","Craft {0} masterwork or better item{3}.",20,1,30,5),
             new Trial(TrialGroup.Production,TrialRule.Deadline,TrialTier.Legendary,"legend","Divine Inspiration","Craft a legendary item.",45,1,45),
@@ -293,7 +307,7 @@ namespace RimRogue
             if(id=="mood") Scribe_Values.Look(ref moodPercent,"lockedMoodPercent",80);
             // A missing bonus preserves the original payout of an older accepted trial.
             Scribe_Values.Look(ref qualityBonus,"qualityBonus");
-            if(id=="arms" || id=="armor" || id=="art") Scribe_Values.Look(ref minQuality,"weaponQuality",QualityCategory.Excellent);
+            if(Trial.Get(id)?.GradedOrder==true) Scribe_Values.Look(ref minQuality,"weaponQuality",QualityCategory.Excellent);
             // Feast of Kings always required Fine meals before tiered orders.
             if(id=="feast") Scribe_Values.Look(ref minQuality,"mealQuality",QualityCategory.Normal);
             if(Scribe.mode==LoadSaveMode.LoadingVars && goal<0 && Trial.Get(id) is Trial old)

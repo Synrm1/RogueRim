@@ -108,6 +108,8 @@ namespace RimRogue
             parms.points=WavePoints(state.raidPoints,state.wave);
             parms.raidStrategy=RaidStrategyDefOf.ImmediateAttack;
             parms.raidArrivalMode=PawnsArrivalModeDefOf.EdgeWalkIn;
+            var trial=Trial.Get(state.id);
+            if(trial.SpecialistRaid && !PlanSpecialists(trial,parms))return false;
             if(state.id=="scrap")
             {
                 parms.faction=Find.FactionManager.OfMechanoids;
@@ -124,8 +126,10 @@ namespace RimRogue
         internal void TrialRaid(IncidentParms parms,List<Pawn> pawns)
         {
             var state=spawningTrialRaid;
-            if(state!=null && !pawns.NullOrEmpty() && parms.target==TrialMap(state))
-                state.raiders.AddRange(pawns);
+            if(state==null || pawns.NullOrEmpty() || parms.target!=TrialMap(state))return;
+            state.raiders.AddRange(pawns);
+            if(Trial.Get(state.id).SpecialistRaid)
+                foreach(var pawn in pawns) EquipSpecialist(state.id,pawn);
         }
         internal void TrialDamage(Pawn pawn)
         {
@@ -148,6 +152,7 @@ namespace RimRogue
         private void TrackRaids(Map map,Trial t,TrialState state)
         {
             RecordClearedWave(map,state);
+            if(t.id=="mindstorm" && TrialTime(state)>0) CastInBattle(map,state);
             if(TrialTime(state)==0 || state.wave>=state.goal || Now<state.nextWave)return;
             if(t.id=="horde" && state.raiders.Count>0)return;
             if(!LaunchTrialRaid(map,state))state.nextWave=Now+GenDate.TicksPerHour;

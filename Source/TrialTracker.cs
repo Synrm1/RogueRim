@@ -18,6 +18,8 @@ namespace RimRogue
 
         internal static string WavePlan(Trial t,float first)
         {
+            if(t.SpecialistRaid)
+                return "Immediate raid    "+SpecialistCount(t,first)+" attackers    "+first.ToString("N0")+" points";
             return string.Join("\n",Enumerable.Range(0,t.target).Select(i=>
                 "Wave "+(i+1)+"    "+WavePoints(first,i).ToString("N0")+" points    "+
                 (i==0 ? "Immediate" : t.WaveDays==0 ? "After the preceding wave" : "Day "+(i*t.WaveDays))));

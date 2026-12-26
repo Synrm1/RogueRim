@@ -222,7 +222,7 @@ The Cryptoforge stern and bow pay equally in either order. Deadlife pays for the
 
 ## Rogue Trials
 
-Browse **77 standard trials** and up to **4 optional calamity trials** from [event packs](#optional-event-packs).
+Browse **84 standard trials** and up to **4 optional calamity trials** from [event packs](#optional-event-packs).
 
 [Wealth scaling](#wealth-scaling) · [Task targets](#task-targets-by-wealth) · [Combat](#combat-trials) · [Production](#production-trials) · [Colony](#colony-trials) · [Restriction](#restriction-trials) · [Calamity](#calamity-trials) · [Mythical](#mythical-trials) · [Community](#community-trials) · [Exploration](#exploration-trials) · [DLC](#dlc-trials)
 
@@ -290,6 +290,8 @@ These examples show how the formula works between the starting and maximum value
 | Stockpiler | 100 | 5,000 |
 | Industrialist | 3 | 75 |
 | Arms Dealer | 2 Awful or better | 1 Legendary |
+| Factory Order and Flak Detail | 2 Industrial items, Awful or better | 1 Legendary Industrial item |
+| Orbital Arsenal and Vacuum Rated | 1 Spacer item, Awful or better | 1 Legendary Spacer item |
 | Pharmaceutical Empire | 5 | 200 |
 | Master Craftsman | 1 | 5 |
 | Prosperity | 1,000 | 60,000 |
@@ -334,6 +336,8 @@ Against the Odds uses 150% of the storyteller’s current threat budget and a de
 
 Multi-wave trials, including Mythical and Community trials, start with the storyteller’s current threat points (minimum 100) multiplied by `1 + 0.3 × √p`. Each later wave adds 20% of the first wave’s strength.
 
+**Specialist raids** require a hostile humanlike faction with Industrial technology or better that can reach your map. Check the squad size before accepting. The raid budget determines how many attackers arrive. Their special equipment, abilities and training apply only to that squad.
+
 | Trial | Tier | Objective | Scaling | Time limit | Base permanent MP |
 | --- | --- | --- | --- | ---: | ---: |
 | Blood Tribute | Common | Defeat a 150-point raid at home. | Single raid | 10 days | 4 |
@@ -341,6 +345,9 @@ Multi-wave trials, including Mythical and Community trials, start with the story
 | Untouchable | Uncommon | Defeat a 200-point raid without the protagonist taking damage. | Single raid | 15 days | 10 |
 | Extermination | Rare | Defeat a hostile settlement. | Deadline | 20 days | 25 |
 | One Man Army | Rare | Defeat a 600-point raid at home. | Single raid | 20 days | 25 |
+| Longshot | Rare | Defeat snipers with sniper rifles and at least 12 Shooting. | Squad size, 330 base points | 10 days | 22 |
+| Mindstorm | Rare | Defeat psycasters who use Burden and Stun. Requires Royalty. | Squad size, 360 base points | 10 days | 30 |
+| Steel Vanguard | Legendary | Defeat elite soldiers on go-juice with at least 16 Shooting and Melee. | Squad size, 440 base points | 10 days | 40 |
 | Endless Horde | Legendary | Defeat 3 raids. Each victory immediately starts the next wave. | Waves | 30 days | 60 |
 | Against the Odds | Rare | Defeat a raid at 150% of storyteller threat. | Single raid and deadline | 10 days | 25 |
 | Trial by Fire | Rare | Win the raid without firing ranged weapons. | Single raid | 10 days | 25 |
@@ -350,13 +357,17 @@ Multi-wave trials, including Mythical and Community trials, start with the story
 
 ### Production trials
 
-**Arms Dealer, Blacksmith and Cultural Renaissance** use all seven grades from Awful through Legendary. Every item must meet or exceed the stated minimum. Blacksmith accepts armor and armored headgear. Quantities grow with wealth through Excellent. Masterwork orders require one-fifth of the usual quantity, rounded to the nearest item with a minimum of two. Legendary orders require one item and a relevant crafter or artist with Inspired Creativity or a quality-boosting role.
+**Weapon, armor and art orders** use all seven grades from Awful through Legendary. Every item must meet or exceed the stated minimum. Armor orders accept armor and armored headgear. Quantities grow with wealth through Excellent. Masterwork orders require one-fifth of the usual quantity, rounded to the nearest item with a minimum of two. Legendary orders require one item and a relevant crafter or artist with Inspired Creativity or a quality-boosting role.
+
+**Industrial and Spacer orders** require a completed research project at that tier or higher and an unlocked recipe for a matching item. The finished item's technology level must match the order exactly. For example, a Spacer charge rifle counts for Orbital Arsenal. An Industrial assault rifle counts for Factory Order. Both can also count toward Arms Dealer if they meet its quality requirement.
+
+Rim Rogue checks recipes on your current home map when offering a crafting order and again when you accept it. A qualified colonist must be able to reach a usable workbench, with power if needed. Modded recipes and workbenches use the same checks. You can gather ingredients after accepting.
 
 **Feast of Kings** uses the game's meal tier, including for modded meals. Simple orders accept any available cook. Fine orders require Cooking 6 and Lavish orders require Cooking 8. Better meals count toward lower tiers. A batch of four meals counts as four. For pemmican, 16 pieces count as one Simple meal.
 
 The minimum grade is the nearest whole number to `6 × √p`, starting at zero for Awful. Each step adds one-sixth of the starting time and 25% of the wealth-adjusted permanent MP reward. Meal orders use steps 0, 3 and 6. Hover over the payout to see both bonuses. Accepting an order fixes the grade, quantity, deadline and quality bonus for that order.
 
-| Minimum item grade | Meal tier at the same wealth | Arms Dealer days | Blacksmith and art days | Item quality bonus | Meal days / bonus |
+| Minimum item grade | Meal tier at the same wealth | Arms Dealer and Factory Order days | Other gear and art days | Item quality bonus | Meal days / bonus |
 | --- | --- | ---: | ---: | ---: | ---: |
 | Awful | Simple | 15 | 20 | +0% | 15 / +0% |
 | Poor | Simple | 18 | 23 | +25% | 15 / +0% |
@@ -375,6 +386,10 @@ Industrialist and Pharmaceutical Empire require an available recipe, a suitable 
 | Stockpiler | Common | Harvest 100 units of edible crops. | Quantity | 15 days | 3 |
 | Industrialist | Common | Manufacture 3 components. | Quantity | 15 days | 5 |
 | Arms Dealer | Uncommon | Craft 2 weapons (Awful or better). | Quantity, quality and time | 15 days | 8 |
+| Factory Order | Uncommon | Craft 2 Industrial weapons (Awful or better). | Quantity, quality and time | 15 days | 12 |
+| Flak Detail | Uncommon | Craft 2 pieces of Industrial armor (Awful or better). | Quantity, quality and time | 20 days | 14 |
+| Orbital Arsenal | Rare | Craft 1 Spacer weapon (Awful or better). | Quantity, quality and time | 20 days | 20 |
+| Vacuum Rated | Rare | Craft 1 piece of Spacer armor (Awful or better). | Quantity, quality and time | 20 days | 22 |
 | Pharmaceutical Empire | Uncommon | Produce 5 units of medicine. | Quantity | 20 days | 10 |
 | Master Craftsman | Rare | Craft 1 item of masterwork quality or better. | Quantity | 30 days | 20 |
 | Divine Inspiration | Legendary | Craft a legendary item. | Deadline | 45 days | 45 |

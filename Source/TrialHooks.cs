@@ -116,7 +116,6 @@ namespace RimRogue
             Made(item,recipe);
             if(item.def==ThingDefOf.ComponentIndustrial)TrialCount("components",item.stackCount);
             if(item.def.IsMedicine)TrialCount("medicine",item.stackCount);
-            if(item.def.IsWeapon) CountGraded("arms",item);
             if(!item.TryGetQuality(out var q)) return;
             if(q>=QualityCategory.Masterwork)TrialCount("master",1);
             if(q==QualityCategory.Legendary)TrialCount("legend",1);

@@ -81,16 +81,6 @@ namespace RimRogue
             finally { Rand.PopState(); }
         }
 
-        private static string CraftRequirement(Map map,string product)
-        {
-            var recipe=DefDatabase<RecipeDef>.GetNamedSilentFail("Make_"+product);
-            if(recipe==null || !recipe.AvailableNow)return "Unlock the recipe for "+product;
-            if(!recipe.AllRecipeUsers.Any(d=>map.listerBuildings.ColonistsHaveBuilding(d)))
-                return "Requires "+string.Join(" or ",recipe.AllRecipeUsers.Select(d=>d.label));
-            return People.Any(p=>p.skills!=null && !p.skills.GetSkill(SkillDefOf.Crafting).TotallyDisabled &&
-                recipe.PawnSatisfiesSkillRequirements(p)) ? null : "No crafter meets the recipe requirements";
-        }
-
         private static bool SkilledArtisan(Pawn p,bool legendary,SkillDef skill=null)
         {
             if(p.skills==null) return false;
@@ -131,6 +121,8 @@ namespace RimRogue
             if(overlap!=null)return "Conflicts with "+Trial.Get(overlap.id).title;
             if(t.Raid && !RaidsEnabled)return "Raids are disabled";
             if(t.Raid && !CanRaid(map))return "A raid cannot start here right now";
+            if(t.SpecialistRaid)return SpecialistRequirement(t,map);
+            if(t.GradedOrder)return OrderRequirement(t,map);
             if(t.group==TrialGroup.Community)return CommunityRequirement(t);
             bool HasPowers() => !ChallengeActive("mortal") && ModsConfig.AnomalyActive && wallet.shardUpgrades.Count>0;
             bool HasPsy() => ModsConfig.RoyaltyActive && hero.GetPsylinkLevel()>0 &&
@@ -148,18 +140,8 @@ namespace RimRogue
                 case "mine": return Work(SkillDefOf.Mining) ?? Need(map.listerThings.AllThings.Any(item=>item.def.building?.mineableThing!=null),"No mineable resources here");
                 case "build": return Work(SkillDefOf.Construction);
                 case "tame": return Work(SkillDefOf.Animals);
-                case "feast":
-                    var tier=Trial.MealTier(t.MinimumQuality(TrialScale));
-                    if(tier==FoodPreferability.MealSimple) return Work(SkillDefOf.Cooking);
-                    int cooking=tier==FoodPreferability.MealFine ? 6 : 8;
-                    return Need(People.Any(p=>p.skills?.GetSkill(SkillDefOf.Cooking).Level>=cooking &&
-                        !p.skills.GetSkill(SkillDefOf.Cooking).TotallyDisabled),"Requires Cooking "+cooking);
-                case "art": case "armor": case "arms":
-                    var skill=t.id=="art" ? SkillDefOf.Artistic : SkillDefOf.Crafting;
-                    if(t.MinimumQuality(TrialScale)!=QualityCategory.Legendary) return Work(skill);
-                    return Need(People.Any(p=>SkilledArtisan(p,true,skill)),
-                        "Requires "+skill.LabelCap+" with inspired creativity or a quality-boosting role");
-                case "jack": return Work(SkillDefOf.Artistic) ?? Work(SkillDefOf.Crafting) ?? Work(SkillDefOf.Construction) ?? Work(SkillDefOf.Cooking);
+                case "feast": case "jack": case "components": case "medicine": case "master": case "legend":
+                    return OrderRequirement(t,map);
                 case "machines": return Need(ModsConfig.BiotechActive,"Requires Biotech") ??
                     Need(People.Any(p=>MechanitorUtility.IsMechanitor(p)),"Requires a mechanitor") ??
                     Need(map.listerBuildings.AllBuildingsColonistOfClass<Building_MechGestator>().Any(),"Requires a mech gestator here");
@@ -181,10 +163,6 @@ namespace RimRogue
                 case "power": return Need(Tech("Electricity"),"Requires Electricity research") ??
                     Need(map.powerNetManager.AllNetsListForReading.Any(n=>n.powerComps.Count>0),"Requires a power grid here");
                 case "harvest": return Work(SkillDefOf.Plants);
-                case "components": return CraftRequirement(map,"ComponentIndustrial");
-                case "medicine": return CraftRequirement(map,"MedicineIndustrial");
-                case "master": case "legend": return Need(People.Any(p=>SkilledArtisan(p,t.id=="legend")),t.id=="legend" ?
-                    "Requires inspired creativity or a quality-boosting role" : "Requires Crafting 12, Artistic 12 or inspired creativity");
                 case "science": return Need(People.Any(p=>p.skills?.GetSkill(SkillDefOf.Intellectual).TotallyDisabled==false && !p.WorkTypeIsDisabled(WorkTypeDefOf.Research)),
                     "No colonist can research") ?? Need(DefDatabase<ResearchProjectDef>.AllDefs.Where(p=>!p.IsFinished && p.knowledgeCost==0)
                     .Sum(p=>Math.Max(0,p.Cost-p.ProgressReal))>=TrialTarget(t),"Too few research points remain");
