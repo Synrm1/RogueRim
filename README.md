@@ -386,10 +386,10 @@ Industrialist and Pharmaceutical Empire require an available recipe, a suitable 
 | Stockpiler | Common | Harvest 100 units of edible crops. | Quantity | 15 days | 3 |
 | Industrialist | Common | Manufacture 3 components. | Quantity | 15 days | 5 |
 | Arms Dealer | Uncommon | Craft 2 weapons (Awful or better). | Quantity, quality and time | 15 days | 8 |
-| Factory Order | Uncommon | Craft 2 Industrial weapons (Awful or better). | Quantity, quality and time | 15 days | 12 |
-| Flak Detail | Uncommon | Craft 2 pieces of Industrial armor (Awful or better). | Quantity, quality and time | 20 days | 14 |
-| Orbital Arsenal | Rare | Craft 1 Spacer weapon (Awful or better). | Quantity, quality and time | 20 days | 20 |
-| Vacuum Rated | Rare | Craft 1 piece of Spacer armor (Awful or better). | Quantity, quality and time | 20 days | 22 |
+| Factory Order | Uncommon | Craft 2 Industrial weapons (Awful or better). | Quantity, quality and time | 15 days | 16 |
+| Flak Detail | Uncommon | Craft 2 pieces of Industrial armor (Awful or better). | Quantity, quality and time | 20 days | 18 |
+| Orbital Arsenal | Rare | Craft 1 Spacer weapon (Awful or better). | Quantity, quality and time | 20 days | 30 |
+| Vacuum Rated | Rare | Craft 1 piece of Spacer armor (Awful or better). | Quantity, quality and time | 20 days | 35 |
 | Pharmaceutical Empire | Uncommon | Produce 5 units of medicine. | Quantity | 20 days | 10 |
 | Master Craftsman | Rare | Craft 1 item of masterwork quality or better. | Quantity | 30 days | 20 |
 | Divine Inspiration | Legendary | Craft a legendary item. | Deadline | 45 days | 45 |
