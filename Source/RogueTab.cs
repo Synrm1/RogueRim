@@ -177,6 +177,9 @@ namespace RimRogue
 
         private void DrawShop(float w, float h)
         {
+            // Read RimWorld's increment keys before a button consumes the click.
+            int step = GenUI.CurrentAdjustmentMultiplier();
+            const string shortcuts = "Default shortcuts\nCtrl + click   ·   Add 10\nShift + click   ·   Add 100\nCtrl + Shift + click   ·   Add 1,000";
             float left = (float)Math.Floor(w * .46f), right = left + 16, width = w - right;
             string term = Widgets.TextField(new Rect(0, 0, left, 30), search);
             bool changed = itemFilters.Draw(new Rect(0, 36, left, 30), owner.RP * 10m - cart.Silver, out bool edited);
@@ -248,13 +251,16 @@ namespace RimRogue
                 float caption=width<335?35:70, field=Math.Min(78,width*.19f);
                 Widgets.Label(new Rect(right,68,caption,26),width<335?"Qty":"Quantity");
                 Widgets.TextFieldNumeric(new Rect(right+caption,66,field,28),ref quantity,ref quantityText,1,int.MaxValue);
-                if(RogueUI.Button(new Rect(right+caption+field+5,66,width-caption-field-90,28),"Add to cart"))
-                    cart.Add(selected,stuff,quality,quantity,owner.RP,out feedback);
+                int addCount = step == 1 ? quantity : step;
+                if(RogueUI.Button(new Rect(right+caption+field+5,66,width-caption-field-90,28),
+                    step == 1 ? "Add to cart" : "Add " + step.ToString("N0"),
+                    hint:"Click to add the entered quantity.\n"+shortcuts))
+                    cart.Add(selected,stuff,quality,addCount,owner.RP,out feedback);
                 if(RogueUI.Button(new Rect(right+width-80,66,80,28),"Add max",cart.Silver<owner.RP*10m,
                     hint:"Add as many as your remaining RP can buy. You still review the cart before purchase."))
                     cart.AddMaximum(selected,stuff,quality,owner.RP,out feedback);
                 decimal estimate = (decimal)StatDefOf.MarketValue.Worker.GetValue(StatRequest.For(selected, stuff, quality), true);
-                Widgets.Label(new Rect(right, 99, width, 26), "Est. " + estimate.ToString("0.##") + " silver each · " + decimal.Ceiling(estimate * quantity / 10m).ToString("0") + " RP alone");
+                Widgets.Label(new Rect(right, 99, width, 26), "Est. " + estimate.ToString("0.##") + " silver each · " + decimal.Ceiling(estimate * addCount / 10m).ToString("0") + " RP alone");
                 if (installItem != selected)
                 {
                     installItem = selected;
@@ -297,8 +303,8 @@ namespace RimRogue
                 RogueUI.Label(new Rect(descriptionRect.xMax,top,x-descriptionRect.xMax-5,28),price,RogueUI.Muted,GameFont.Small,TextAnchor.MiddleRight);
                 if(RogueUI.Button(new Rect(x,top,26,26),"−",r.quantity>1,hint:"Remove one"))
                     cart.Resize(r,r.quantity-1,owner.RP,out feedback);
-                if(RogueUI.Button(new Rect(x+29,top,26,26),"+",r.quantity<int.MaxValue,hint:"Add one"))
-                    cart.Resize(r,r.quantity+1,owner.RP,out feedback);
+                if(RogueUI.Button(new Rect(x+29,top,26,26),"+",r.quantity<=int.MaxValue-step,hint:"Click to add one.\n"+shortcuts))
+                    cart.Resize(r,r.quantity+step,owner.RP,out feedback);
                 if(RogueUI.Button(new Rect(x+60,top,28,26),"×"))remove=i;
             }
             Widgets.EndScrollView();
