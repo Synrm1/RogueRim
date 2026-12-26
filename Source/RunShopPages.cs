@@ -23,8 +23,9 @@ namespace RimRogue
                 RogueUI.Label(rect,"Genetic Purity  ·  Purchased genes are disabled for this life.",RogueUI.Gold);
                 return;
             }
-            float searchWidth = rect.width - RogueUI.ArchogeneWidth - 12;
+            float searchWidth = rect.width - RogueUI.ArchogeneWidth - 12 - RogueUI.GeneListsWidth;
             RogueUI.ArchogeneHint(rect.xMax, 0, owner);
+            RogueUI.GeneListsButton(searchWidth+6,0,owner,false,()=>foundGenes=null);
             string query = Widgets.TextField(new Rect(0, 0, searchWidth, 30), geneQuery);
             if (query == "") RogueUI.Label(new Rect(7, 0, searchWidth - 14, 30), "Search xenogenes", RogueUI.Muted);
             if (geneCatalog == null)
@@ -56,9 +57,12 @@ namespace RimRogue
                 var row = new Rect(0, i * 46, inside.width, 42);
                 RogueUI.GeneRow(row, i);
                 ShopFilters.GeneIcon(new Rect(5, row.y + 3, 36, 36), gene);
-                RogueUI.Label(new Rect(48, row.y, row.width - 302, 42), ShopFilters.GeneName(gene).Truncate(row.width - 302), Color.white);
+                RogueUI.GeneListToggle(row,owner.xenoDraft,gene);
+                var name=new Rect(84,row.y,row.width-338,42);
+                RogueUI.Label(name,ShopFilters.GeneName(gene).Truncate(name.width),Color.white);
                 RogueUI.Label(new Rect(row.xMax - 245, row.y, 102, 42), gene.biostatCpx + " complexity", RogueUI.Muted);
-                TooltipHandler.TipRegion(row.LeftPart(.63f), () => gene.DescriptionFull, gene.shortHash);
+                TooltipHandler.TipRegion(new Rect(0,row.y,43,42), () => gene.DescriptionFull, gene.shortHash);
+                TooltipHandler.TipRegion(name, () => gene.DescriptionFull, gene.shortHash);
                 long price = owner.GenePrice(gene);
                 var genes = owner.Hero?.genes;
                 bool owned = genes?.HasGene(gene) == true;

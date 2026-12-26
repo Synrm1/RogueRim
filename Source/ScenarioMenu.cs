@@ -64,9 +64,13 @@ namespace RimRogue
             private void Upgrades(Rect area)
             {
                 bool genes=page=="Endogenes";
-                float available=area.width-(genes ? RogueUI.ArchogeneWidth+12 : 0);
+                float available=area.width-(genes ? RogueUI.ArchogeneWidth+12+RogueUI.GeneListsWidth : 0);
                 float searchWidth=genes ? Math.Max(130,available-255) : area.width*.4f;
-                if(genes) RogueUI.ArchogeneHint(area.xMax,area.y,run);
+                if(genes)
+                {
+                    RogueUI.ArchogeneHint(area.xMax,area.y,run);
+                    RogueUI.GeneListsButton(available+6,area.y,run,true,()=>options=null);
+                }
                 string term=Widgets.TextField(new Rect(0,area.y,searchWidth,30),query);
                 if(term=="") RogueUI.Label(new Rect(8,area.y,searchWidth-8,30),"Search "+page.ToLower()+"…",RogueUI.Muted);
                 if (page=="Traits")
@@ -79,7 +83,7 @@ namespace RimRogue
                 else
                 {
                     var note=new Rect(searchWidth+12,area.y,available-searchWidth-12,30);
-                    if(genes) RogueUI.Label(note,"200 MP / complexity + 500 / arc",RogueUI.Muted);
+                    if(genes) RogueUI.Label(note,"200 MP / complexity + 500 / arc".Truncate(note.width),RogueUI.Muted);
                     else
                     {
                         RogueUI.Icon(new Rect(note.x,note.y+4,22,22),RogueUI.Glyph.Shard,RogueUI.Shard);
@@ -121,10 +125,15 @@ namespace RimRogue
                     if(genes) RogueUI.GeneRow(row,i);
                     else if(page=="Anomaly") RogueUI.VoidRow(row,i);
                     else Widgets.DrawBoxSolid(row,i%2==0?RogueUI.Panel:RogueUI.Surface);
-                    if(o.def is GeneDef g) ShopFilters.GeneIcon(new Rect(6,row.y+4,34,34),g);
-                    float x=o.def is GeneDef?48:10;
+                    if(o.def is GeneDef g)
+                    {
+                        ShopFilters.GeneIcon(new Rect(6,row.y+4,34,34),g);
+                        TooltipHandler.TipRegion(new Rect(0,row.y,43,42),o.info);
+                        RogueUI.GeneListToggle(row,run.endoDraft,g);
+                    }
+                    float x=o.def is GeneDef?84:10;
                     RogueUI.Label(new Rect(x,row.y,row.width-x-270,42),o.name.Truncate(row.width-x-270),Color.white);
-                    TooltipHandler.TipRegion(row.LeftPart(.6f),o.info);
+                    TooltipHandler.TipRegion(genes ? new Rect(x,row.y,row.width-x-270,42) : row.LeftPart(.6f),o.info);
                     int reserved=paid ? -delta : o.cost;
                     string Unit(int n)=>run.UsesShards(o) ? (n==1 ? " Shard" : " Shards") : " MP";
                     string price=reserved<0 ? "+"+Math.Abs(reserved)+" MP\nTemporary" : reserved+Unit(reserved);

@@ -57,6 +57,7 @@ namespace RimRogue
         internal HashSet<string> favorites=new HashSet<string>();
         internal List<string> recentPurchases=new List<string>();
         internal List<ShoppingList> shoppingLists=new List<ShoppingList>();
+        internal List<GeneList> geneLists=new List<GeneList>();
 
         private void SaveShopLists()
         {
@@ -64,11 +65,14 @@ namespace RimRogue
             Scribe_Collections.Look(ref favorites,"favoriteItems",LookMode.Value);
             Scribe_Collections.Look(ref recentPurchases,"recentItems",LookMode.Value);
             Scribe_Collections.Look(ref shoppingLists,"shoppingLists",LookMode.Deep);
+            Scribe_Collections.Look(ref geneLists,"geneLists",LookMode.Deep);
             if(Scribe.mode!=LoadSaveMode.PostLoadInit)return;
             eventFavorites??=new HashSet<string>();
             favorites??=new HashSet<string>();
             recentPurchases??=new List<string>();
             shoppingLists??=new List<ShoppingList>();
+            geneLists??=new List<GeneList>();
+            geneLists.RemoveAll(l=>l==null || string.IsNullOrWhiteSpace(l.name));
         }
     }
 

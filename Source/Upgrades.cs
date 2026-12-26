@@ -51,6 +51,8 @@ namespace RimRogue
             }
         }
         internal bool AllowedGene(GeneDef g) => !Filters.Blocked(g) && (g.biostatArc <= 0 || wallet.archo);
+        private static Option EndogeneOption(GeneDef g) =>
+            new Option(g,"g",Math.Max(0,g.biostatCpx)*200 + Math.Max(0,g.biostatArc)*500,ShopFilters.GeneName(g),g.DescriptionFull);
         internal bool RoyalShop => wallet.royalAscents>0;
         internal bool VoidShop => wallet.awakenings>0;
         internal int Shards => wallet.awakenings-wallet.shardUpgrades.Values.Sum();
@@ -108,7 +110,7 @@ namespace RimRogue
             {
                 foreach(var g in DefDatabase<GeneDef>.AllDefs)
                     if (!Filters.Astrogene(g) && (AllowedGene(g) || wallet.upgrades.ContainsKey("g/"+g.defName)))
-                        yield return new Option(g,"g",Math.Max(0,g.biostatCpx)*200 + Math.Max(0,g.biostatArc)*500,ShopFilters.GeneName(g),g.DescriptionFull);
+                        yield return EndogeneOption(g);
             }
             if (page!="Traits" && (page!="Anomaly" || !VoidShop)) yield break;
             foreach(var entry in page=="Traits" ? TraitOptions(false,this) : AnomalyOptions(this))
